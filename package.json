@@ -1,0 +1,43 @@
+{
+  "name": "opastin",
+  "private": true,
+  "description": "A signal-based HTML templating and web component implementation",
+  "main": "index.js",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "nx run-many -p packages/* -t test --all --output-style system"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ausginer/opastin.git"
+  },
+  "author": "Vlad Rindevich <vladrin@vaadin.com> (https://github.com/Lodin)",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/ausginer/opastin/issues"
+  },
+  "homepage": "https://github.com/ausginer/opastin#readme",
+  "overrides": {
+    "vite": "$vite"
+  },
+  "devDependencies": {
+    "@nx/js": "20.8.1",
+    "@types/node": "22.15.3",
+    "@vitest/browser": "3.1.2",
+    "@vitest/coverage-v8": "3.1.2",
+    "@vitest/ui": "3.1.2",
+    "eslint": "8.57.1",
+    "eslint-config-vaadin": "1.0.0-alpha.28",
+    "lint-staged": "15.5.1",
+    "nx": "20.8.1",
+    "playwright": "1.52.0",
+    "prettier": "3.5.3",
+    "simple-git-hooks": "2.13.0",
+    "typescript": "5.8.3",
+    "vite": "6.3.4",
+    "vitest": "3.1.2"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "extends": [
+    "vaadin/typescript-requiring-type-checking",
+    "vaadin/imports-typescript",
+    "vaadin/testing",
+    "vaadin/prettier"
+  ],
+  "ignorePatterns": ["*.snap.ts"]
+}

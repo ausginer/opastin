@@ -1,0 +1,25 @@
+{
+  "name": "@opastin/html",
+  "version": "0.1.0",
+  "description": "A signal-based HTML templating and web component implementation",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "vitest --run",
+    "test:watch": "vitest --inspect --no-file-parallelism"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ausginer/opastin.git",
+    "directory": "packages/opastin-html"
+  },
+  "author": "Vlad Rindevich <vladrin@vaadin.com> (https://github.com/Lodin)",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/ausginer/opastin/issues"
+  },
+  "homepage": "https://github.com/ausginer/opastin#readme",
+  "peerDependencies": {
+    "@preact/signals-core": "^1.8.0"
+  }
+}

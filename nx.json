@@ -1,0 +1,18 @@
+{
+  "workspaceLayout": {
+    "libsDir": "packages"
+  },
+  "affected": {
+    "defaultBase": "main"
+  },
+  "targetDefaults": {
+    "build": {
+      "dependsOn": ["^build"]
+    }
+  },
+  "release": {
+    "projects": [
+      "packages/*"
+    ]
+  }
+}
