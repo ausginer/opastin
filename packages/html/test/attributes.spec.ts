@@ -1,8 +1,13 @@
 import { signal } from '@preact/signals-core';
 import { userEvent } from '@vitest/browser/context';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { html, part, render, type TemplateResult } from '../src/index.js';
-import type { RenderOptions } from '../src/render.js';
+import { part } from '../src/directives/part.js';
+import {
+  html,
+  render,
+  type TemplateResult,
+  type RenderOptions,
+} from '../src/index.js';
 import { cleanup } from './utils.js';
 
 describe('attributes', () => {
@@ -52,7 +57,7 @@ describe('attributes', () => {
     expect(
       renderToContainer(html`<div .a="1" .b=${2} .c=${part(3)} .d=${s}></div>`),
     ).toMatchInlineSnapshot(`"<div></div>"`);
-    const div = container.children[0];
+    const [div] = container.children;
     expect(div).to.have.property('a', '1');
     expect(div).to.have.property('b', '2');
     expect(div).to.have.property('c', 3);
@@ -62,7 +67,7 @@ describe('attributes', () => {
   it('updates value attributes on signal change', () => {
     const s = signal('baz');
     renderToContainer(html`<div .a=${s}></div>`);
-    const div = container.children[0];
+    const [div] = container.children;
     expect(div).to.have.property('a', 'baz');
 
     s.value = 'foo';
@@ -83,7 +88,7 @@ describe('attributes', () => {
           ?f=${s}
         ></div>`,
       ),
-    ).toMatchInlineSnapshot(`"<div b="" c="" f=""></div>"`);
+    ).toMatchInlineSnapshot(`"<div a="" b="" c="" d="" f=""></div>"`);
   });
 
   it('updates boolean attributes on signal change', () => {

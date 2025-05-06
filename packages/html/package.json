@@ -5,8 +5,10 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
+    "build": "tsx ../../.scripts/build.ts",
     "test": "vitest --run",
-    "test:watch": "vitest --inspect --no-file-parallelism"
+    "test:watch": "vitest --inspect --no-file-parallelism",
+    "size-limit": "npm run build && size-limit"
   },
   "repository": {
     "type": "git",
@@ -21,5 +23,10 @@
   "homepage": "https://github.com/ausginer/opastin#readme",
   "peerDependencies": {
     "@preact/signals-core": "^1.8.0"
-  }
+  },
+  "size-limit": [
+    {
+      "path": "index.js"
+    }
+  ]
 }

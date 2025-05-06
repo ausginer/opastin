@@ -1,10 +1,12 @@
-import { Signal } from '@preact/signals-core';
+/* eslint-disable @typescript-eslint/no-unsafe-function-type */ import { Signal } from '@preact/signals-core';
+import { type Directive, isDirective } from './directive.js';
 import { isTemplateResult, type TemplateResult } from './html.js';
-import { isPart } from './part.js';
 import {
   type CustomElement,
+  isSignal,
   observe,
   type Observer,
+  type Unsubscribe,
   type Values,
   walkTree,
 } from './utils.js';
@@ -12,33 +14,71 @@ import {
 type TemplateData = readonly [element: HTMLTemplateElement, values: Values];
 
 const TEMPLATES = new WeakMap<TemplateStringsArray, TemplateData>();
+const ID_PATTERN = /(\{\{opastin-([a-z0-9-]+)\}\})/dgiu;
 
-function bind<T>(
-  value: T,
-  owner: ParentNode,
-  update: (value: T) => void,
-): Observer | undefined {
-  if (value instanceof Signal) {
-    const unsubscribe = value.subscribe(update);
-
-    return (record: MutationRecord) => {
-      if (
-        record.removedNodes
-          .values()
-          .flatMap((node) => walkTree(node, NodeFilter.SHOW_ELEMENT))
-          .some((node) => node === owner)
-      ) {
-        unsubscribe();
-      }
-    };
-  } else {
-    update(value);
+function assert(
+  condition: boolean,
+  expected: string,
+  actual: string,
+): asserts condition {
+  if (!condition) {
+    throw new TypeError(`Expected type: ${expected}, but got: ${actual}`);
   }
 }
 
-function bindAttribute(node: Attr, values: Values) {
-  const owner = node.ownerElement as CustomElement;
-  const name = node.name;
+function createObserver(node: ParentNode, callback: () => void) {
+  return (record: MutationRecord) => {
+    if (
+      record.removedNodes
+        .values()
+        .flatMap((n) => walkTree(n, NodeFilter.SHOW_ELEMENT))
+        .some((n) => n === node)
+    ) {
+      callback();
+    }
+  };
+}
+
+function bindDirective(directive: Directive, host: Node) {
+  const disconnectable = directive.call(host);
+  if (disconnectable) {
+    return () => disconnectable.hostDisconnected?.();
+  }
+}
+
+function bind(
+  attribute: Attr,
+  value: unknown,
+  update: (value: unknown) => void = () => {},
+  keep = false,
+) {
+  const host = attribute.ownerElement!;
+  let result: Unsubscribe | undefined;
+
+  if (isDirective(value)) {
+    result = bindDirective(value, attribute);
+  } else if (isSignal(value)) {
+    result = value.subscribe(update);
+  } else {
+    update(value);
+  }
+
+  if (!keep) {
+    host.removeAttribute(attribute.name);
+  }
+
+  return result ? createObserver(host, result) : undefined;
+}
+
+function bindAttribute(attribute: Attr, value: unknown) {
+  const host = attribute.ownerElement as CustomElement;
+  const { name } = attribute;
+
+  // In-element directive binding.
+  if (ID_PATTERN.test(name)) {
+    assert(isDirective(value), 'Directive', typeof value);
+    return bind(attribute, value);
+  }
 
   // Value attribute binding:
   //
@@ -48,21 +88,10 @@ function bindAttribute(node: Attr, values: Values) {
   // html`<input .value=${value}>`;
   // ```
   if (name.startsWith('.')) {
-    let value: unknown;
+    const _name = name.substring(1);
 
-    if (node.value in values) {
-      const v = values[node.value];
-      value = isPart(v) ? v.value : v;
-    } else {
-      value = owner.getAttribute(name);
-    }
-
-    owner.removeAttribute(name);
-
-    const _name = name.slice(1);
-
-    return bind(value, owner, (value) => {
-      owner[_name] = value;
+    return bind(attribute, value, (v) => {
+      host[_name] = v;
     });
   }
 
@@ -74,24 +103,13 @@ function bindAttribute(node: Attr, values: Values) {
   // html`<dialog ?open=${isOpen}></dialog>`;
   // ```
   if (name.startsWith('?')) {
-    let value: unknown;
+    const _name = name.substring(1);
 
-    if (node.value in values) {
-      const v = values[node.value];
-      value = isPart(v) ? v.value : v;
-    } else {
-      value = owner.getAttribute(name) !== 'false';
-    }
-
-    owner.removeAttribute(name);
-
-    const _name = name.slice(1);
-
-    return bind(value, owner, (value) => {
-      if (value) {
-        owner.setAttribute(_name, '');
+    return bind(attribute, value, (v) => {
+      if (v) {
+        host.setAttribute(_name, '');
       } else {
-        owner.removeAttribute(_name);
+        host.removeAttribute(_name);
       }
     });
   }
@@ -104,64 +122,84 @@ function bindAttribute(node: Attr, values: Values) {
   // html`<button @click=${onClick}></button>`;
   // ```
   if (name.startsWith('@')) {
-    const value = values[node.value];
-    owner.removeAttribute(name);
-
-    const _name = name.slice(1);
+    const _name = name.substring(1);
 
     const listenerObject: EventListenerObject = {
       handleEvent(_: Event) {},
     };
 
-    owner.addEventListener(_name, listenerObject);
+    host.addEventListener(_name, listenerObject);
 
-    return bind(value, owner, (value) => {
-      if (typeof value !== 'function') {
-        throw new TypeError(`Expected a function, got ${typeof value}`);
-      }
-
-      listenerObject.handleEvent = value as EventListenerObject['handleEvent'];
+    return bind(attribute, value, (v) => {
+      assert(typeof v === 'function', 'function', typeof v);
+      listenerObject.handleEvent = v as EventListenerObject['handleEvent'];
     });
   }
 
-  if (node.value in values) {
-    // Default attribute binding:
-    //
-    // @example
-    // ```ts
-    // const id = signal('str');
-    // html`<div id=${id}></div>`;
-    // ```
-    const value = values[node.value];
-    return bind(value, owner, (value) => {
-      node.value = String(value);
-    });
-  }
+  // Default attribute binding:
+  //
+  // @example
+  // ```ts
+  // const id = signal('str');
+  // html`<div id=${id}></div>`;
+  // ```
+  return bind(
+    attribute,
+    value,
+    (v) => {
+      attribute.value = String(v);
+    },
+    true,
+  );
 }
 
-function bindText(node: Text, values: Values) {
+function bindText(
+  node: Text,
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  value: unknown,
+) {
+  assert(
+    isDirective(value) || isTemplateResult(value) || isSignal(value),
+    'Directive, Signal or TemplateResult',
+    typeof value,
+  );
+
   const id = node.data.trim();
-  const value = values[id];
+  const host = node.parentNode!;
+  let replaceableChildren: Node[] = [];
 
-  if (value instanceof Signal) {
-    const owner = node.parentNode!;
-    let replaceableChildren: Node[] = [];
+  const comment = document.createComment(id);
+  host.replaceChild(comment, node);
 
-    const comment = document.createComment(id);
-    owner.replaceChild(comment, node);
+  if (isTemplateResult(value)) {
+    render(value, host, {
+      renderer(fragment) {
+        replaceableChildren = Array.from(fragment.children);
+        comment.after(fragment);
+      },
+    });
 
-    return bind(value, owner, (_value) => {
-      replaceableChildren.forEach((el) => owner.removeChild(el));
+    return undefined;
+  }
 
-      if (isTemplateResult(_value)) {
-        render(_value, owner, {
+  let unsubscribe: Unsubscribe | undefined;
+
+  if (isDirective(value)) {
+    unsubscribe = bindDirective(value, host);
+  } else {
+    value.subscribe((v) => {
+      replaceableChildren.forEach((el) => host.removeChild(el));
+
+      if (isTemplateResult(v)) {
+        render(v, host, {
           renderer(fragment) {
             replaceableChildren = Array.from(fragment.children);
             comment.after(fragment);
           },
         });
-      } else if (_value != null) {
-        const textNode = document.createTextNode(String(_value));
+      } else if (v != null) {
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string
+        const textNode = document.createTextNode(String(v));
         replaceableChildren = [textNode];
         comment.after(textNode);
       } else {
@@ -169,6 +207,8 @@ function bindText(node: Text, values: Values) {
       }
     });
   }
+
+  return unsubscribe ? createObserver(host, unsubscribe) : undefined;
 }
 
 function defaultRenderer(fragment: DocumentFragment, container: ParentNode) {
@@ -185,26 +225,43 @@ function getTemplate({ strings, values }: TemplateResult) {
     const template = document.createElement('template');
 
     let str = '';
-    let map: Record<string, unknown> = {};
+    const map: Record<string, unknown> = {};
 
     for (let i = 0; i < strings.length; i++) {
       const string = strings[i];
       const value = values[i];
 
-      if (isTemplateResult(value)) {
-        const [_template, _map] = getTemplate(value);
-        str += string + _template.innerHTML;
-        Object.assign(map, _map);
-      } else if (value instanceof Signal || isPart(value)) {
-        const id = `opastin-${crypto.randomUUID()}`;
+      if (
+        value instanceof Signal ||
+        isDirective(value) ||
+        isTemplateResult(value) ||
+        typeof value === 'function'
+      ) {
+        const id = `{{opastin-${crypto.randomUUID().substring(12)}}}`;
         str += string + id;
         map[id] = value;
       } else {
-        str += string + (value != null ? value : '');
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string,@typescript-eslint/restrict-plus-operands
+        str += string + (value ?? '');
       }
     }
 
     template.innerHTML = str;
+
+    for (const node of walkTree(template.content, NodeFilter.SHOW_TEXT)) {
+      let match: RegExpExecArray | null;
+      while ((match = ID_PATTERN.exec((node as Text).data)) !== null) {
+        const [, [start, end]] = match.indices!;
+        if (start !== 0) {
+          (node as Text).splitText(start);
+        }
+
+        if (end < (node as Text).length) {
+          (node as Text).splitText(end);
+        }
+      }
+    }
+
     TEMPLATES.set(strings, [template, map]);
   }
 
@@ -223,17 +280,29 @@ export function render(
 
   for (const node of walkTree(
     fragment,
+    // eslint-disable-next-line no-bitwise
     NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
   )) {
+    // eslint-disable-next-line default-case
     switch (node.nodeType) {
       case Node.TEXT_NODE: {
-        observers.push(bindText(node as Text, values));
+        const id = (node as Text).data;
+        if (id in values) {
+          observers.push(bindText(node as Text, values[id] as any));
+        }
         break;
       }
       case Node.ELEMENT_NODE:
-        {
-          for (const attr of [...(node as Element).attributes]) {
-            observers.push(bindAttribute(attr, values));
+        for (const attribute of [...(node as Element).attributes]) {
+          const value =
+            attribute.name in values
+              ? values[attribute.name]
+              : attribute.value in values
+                ? values[attribute.value]
+                : attribute.value;
+
+          if (value) {
+            observers.push(bindAttribute(attribute, value as any));
           }
         }
         break;

@@ -1,4 +1,4 @@
-const $templateResult = Symbol('TemplateResult');
+const $templateResult: unique symbol = Symbol('TemplateResult');
 
 export type TemplateResult = Readonly<{
   brand: typeof $templateResult;

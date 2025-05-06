@@ -5,5 +5,20 @@
     "vaadin/testing",
     "vaadin/prettier"
   ],
-  "ignorePatterns": ["*.snap.ts"]
+  "ignorePatterns": ["*.snap.ts"],
+  "rules": {
+    "@typescript-eslint/no-useless-template-literals": "off",
+    "@typescript-eslint/no-shadow": "off",
+    "@typescript-eslint/consistent-return": "off",
+    "@typescript-eslint/no-use-before-define": "off",
+    "@typescript-eslint/switch-exhaustiveness-check": [
+      "error",
+      {
+        "allowDefaultCaseForExhaustiveSwitch": true,
+        "considerDefaultExhaustiveForUnions": true
+      }
+    ],
+    "import/no-extraneous-dependencies": "off",
+    "import/prefer-default-export": "off"
+  }
 }
