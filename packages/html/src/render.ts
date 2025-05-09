@@ -1,215 +1,23 @@
 /* eslint-disable @typescript-eslint/no-unsafe-function-type */ import { Signal } from '@preact/signals-core';
-import { type Directive, isDirective } from './directive.js';
+import { isDirective } from './directive.js';
+import Disconnector from './disconnector.js';
 import { isTemplateResult, type TemplateResult } from './html.js';
 import {
-  type CustomElement,
-  isSignal,
-  observe,
-  type Observer,
-  type Unsubscribe,
-  type Values,
-  walkTree,
-} from './utils.js';
+  createAttributePart,
+  createBooleanAttributePart,
+  createChildPart,
+  createElementPart,
+  createEventPart,
+  createPropertyPart,
+  type Part,
+  PartType,
+} from './parts.js';
+import { nothing, type Values, walkTree } from './utils.js';
 
 type TemplateData = readonly [element: HTMLTemplateElement, values: Values];
 
 const TEMPLATES = new WeakMap<TemplateStringsArray, TemplateData>();
-const ID_PATTERN = /(\{\{opastin-([a-z0-9-]+)\}\})/dgiu;
-
-function assert(
-  condition: boolean,
-  expected: string,
-  actual: string,
-): asserts condition {
-  if (!condition) {
-    throw new TypeError(`Expected type: ${expected}, but got: ${actual}`);
-  }
-}
-
-function createObserver(node: ParentNode, callback: () => void) {
-  return (record: MutationRecord) => {
-    if (
-      record.removedNodes
-        .values()
-        .flatMap((n) => walkTree(n, NodeFilter.SHOW_ELEMENT))
-        .some((n) => n === node)
-    ) {
-      callback();
-    }
-  };
-}
-
-function bindDirective(directive: Directive, host: Node) {
-  const disconnectable = directive.call(host);
-  if (disconnectable) {
-    return () => disconnectable.hostDisconnected?.();
-  }
-}
-
-function bind(
-  attribute: Attr,
-  value: unknown,
-  update: (value: unknown) => void = () => {},
-  keep = false,
-) {
-  const host = attribute.ownerElement!;
-  let result: Unsubscribe | undefined;
-
-  if (isDirective(value)) {
-    result = bindDirective(value, attribute);
-  } else if (isSignal(value)) {
-    result = value.subscribe(update);
-  } else {
-    update(value);
-  }
-
-  if (!keep) {
-    host.removeAttribute(attribute.name);
-  }
-
-  return result ? createObserver(host, result) : undefined;
-}
-
-function bindAttribute(attribute: Attr, value: unknown) {
-  const host = attribute.ownerElement as CustomElement;
-  const { name } = attribute;
-
-  // In-element directive binding.
-  if (ID_PATTERN.test(name)) {
-    assert(isDirective(value), 'Directive', typeof value);
-    return bind(attribute, value);
-  }
-
-  // Value attribute binding:
-  //
-  // @example
-  // ```ts
-  // const value = signal('str');
-  // html`<input .value=${value}>`;
-  // ```
-  if (name.startsWith('.')) {
-    const _name = name.substring(1);
-
-    return bind(attribute, value, (v) => {
-      host[_name] = v;
-    });
-  }
-
-  // Boolean attribute binding:
-  //
-  // @example
-  // ```ts
-  // const isOpen = signal(false);
-  // html`<dialog ?open=${isOpen}></dialog>`;
-  // ```
-  if (name.startsWith('?')) {
-    const _name = name.substring(1);
-
-    return bind(attribute, value, (v) => {
-      if (v) {
-        host.setAttribute(_name, '');
-      } else {
-        host.removeAttribute(_name);
-      }
-    });
-  }
-
-  // Event attribute binding:
-  //
-  // @example
-  // ```ts
-  // const onClick = signal(() => {});
-  // html`<button @click=${onClick}></button>`;
-  // ```
-  if (name.startsWith('@')) {
-    const _name = name.substring(1);
-
-    const listenerObject: EventListenerObject = {
-      handleEvent(_: Event) {},
-    };
-
-    host.addEventListener(_name, listenerObject);
-
-    return bind(attribute, value, (v) => {
-      assert(typeof v === 'function', 'function', typeof v);
-      listenerObject.handleEvent = v as EventListenerObject['handleEvent'];
-    });
-  }
-
-  // Default attribute binding:
-  //
-  // @example
-  // ```ts
-  // const id = signal('str');
-  // html`<div id=${id}></div>`;
-  // ```
-  return bind(
-    attribute,
-    value,
-    (v) => {
-      attribute.value = String(v);
-    },
-    true,
-  );
-}
-
-function bindText(
-  node: Text,
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
-  value: unknown,
-) {
-  assert(
-    isDirective(value) || isTemplateResult(value) || isSignal(value),
-    'Directive, Signal or TemplateResult',
-    typeof value,
-  );
-
-  const id = node.data.trim();
-  const host = node.parentNode!;
-  let replaceableChildren: Node[] = [];
-
-  const comment = document.createComment(id);
-  host.replaceChild(comment, node);
-
-  if (isTemplateResult(value)) {
-    render(value, host, {
-      renderer(fragment) {
-        replaceableChildren = Array.from(fragment.children);
-        comment.after(fragment);
-      },
-    });
-
-    return undefined;
-  }
-
-  let unsubscribe: Unsubscribe | undefined;
-
-  if (isDirective(value)) {
-    unsubscribe = bindDirective(value, host);
-  } else {
-    value.subscribe((v) => {
-      replaceableChildren.forEach((el) => host.removeChild(el));
-
-      if (isTemplateResult(v)) {
-        render(v, host, {
-          renderer(fragment) {
-            replaceableChildren = Array.from(fragment.children);
-            comment.after(fragment);
-          },
-        });
-      } else if (v != null) {
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string
-        const textNode = document.createTextNode(String(v));
-        replaceableChildren = [textNode];
-        comment.after(textNode);
-      } else {
-        replaceableChildren = [];
-      }
-    });
-  }
-
-  return unsubscribe ? createObserver(host, unsubscribe) : undefined;
-}
+const ID_PATTERN = /(\{\{opastin-[a-z0-9-]+\}\})/giu;
 
 function defaultRenderer(fragment: DocumentFragment, container: ParentNode) {
   container.replaceChildren(fragment);
@@ -248,18 +56,27 @@ function getTemplate({ strings, values }: TemplateResult) {
 
     template.innerHTML = str;
 
-    for (const node of walkTree(template.content, NodeFilter.SHOW_TEXT)) {
-      let match: RegExpExecArray | null;
-      while ((match = ID_PATTERN.exec((node as Text).data)) !== null) {
-        const [, [start, end]] = match.indices!;
-        if (start !== 0) {
-          (node as Text).splitText(start);
-        }
+    const nodes = Array.from(
+      walkTree(template.content, NodeFilter.SHOW_TEXT, (node) =>
+        ID_PATTERN.test((node as Text).data)
+          ? NodeFilter.FILTER_ACCEPT
+          : NodeFilter.FILTER_REJECT,
+      ),
+    );
 
-        if (end < (node as Text).length) {
-          (node as Text).splitText(end);
-        }
-      }
+    for (const node of nodes) {
+      const fragment = document.createDocumentFragment();
+      fragment.append(
+        ...(node as Text).data
+          .split(ID_PATTERN)
+          .map((section, i) =>
+            i % 2 !== 0
+              ? document.createComment(section)
+              : document.createTextNode(section),
+          ),
+      );
+
+      node.parentNode!.replaceChild(fragment, node);
     }
 
     TEMPLATES.set(strings, [template, map]);
@@ -268,50 +85,110 @@ function getTemplate({ strings, values }: TemplateResult) {
   return TEMPLATES.get(strings)!;
 }
 
-export function render(
-  result: TemplateResult,
-  container: ParentNode,
-  options?: RenderOptions,
-): void {
-  const [template, values] = getTemplate(result);
+function setValue(part: Part, value: unknown, disconnector: Disconnector) {
+  if (isTemplateResult(value) && part.type === PartType.CHILD) {
+    part.set(renderRaw(value, disconnector));
+  } else if (value instanceof Signal) {
+    disconnector.subscribe(
+      part,
+      value.subscribe((newValue) => {
+        setValue(part, newValue, disconnector);
+      }),
+    );
+  } else if (isDirective(value)) {
+    const unsubscribe = value.call(part);
+    if (unsubscribe) {
+      disconnector.subscribe(part, unsubscribe);
+    }
+  } else if (value !== nothing) {
+    part.set(value);
+  }
+}
 
-  const fragment = template.content.cloneNode(true) as DocumentFragment;
-  const observers: Array<Observer | undefined> = [];
+function processNode(
+  node: Attr | Comment,
+  values: Values,
+  disconnector: Disconnector,
+) {
+  let value: unknown;
+  let part: Part | undefined;
 
-  for (const node of walkTree(
-    fragment,
-    // eslint-disable-next-line no-bitwise
-    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
-  )) {
-    // eslint-disable-next-line default-case
-    switch (node.nodeType) {
-      case Node.TEXT_NODE: {
-        const id = (node as Text).data;
-        if (id in values) {
-          observers.push(bindText(node as Text, values[id] as any));
-        }
+  if (node instanceof Comment) {
+    if (node.data in values) {
+      part = createChildPart(node);
+      value = values[node.data];
+    }
+  } else if (node.name in values) {
+    part = createElementPart(node);
+    value = values[node.name];
+  } else {
+    value = node.value in values ? values[node.value] : node.value;
+
+    switch (node.name.charAt(0)) {
+      case '.':
+        part = createPropertyPart(node);
         break;
-      }
-      case Node.ELEMENT_NODE:
-        for (const attribute of [...(node as Element).attributes]) {
-          const value =
-            attribute.name in values
-              ? values[attribute.name]
-              : attribute.value in values
-                ? values[attribute.value]
-                : attribute.value;
-
-          if (value) {
-            observers.push(bindAttribute(attribute, value as any));
-          }
+      case '?':
+        part = createBooleanAttributePart(node);
+        break;
+      case '@':
+        part = createEventPart(node);
+        break;
+      default:
+        // We don't want to handle attributes that do not change.
+        if (node.value in values) {
+          part = createAttributePart(node);
         }
         break;
     }
   }
 
+  if (!part) {
+    return;
+  }
+
+  setValue(part, value, disconnector);
+}
+
+export function renderRaw(
+  result: TemplateResult,
+  disconnector: Disconnector,
+): DocumentFragment {
+  const [template, values] = getTemplate(result);
+
+  const fragment = template.content.cloneNode(true) as DocumentFragment;
+
+  for (const node of walkTree(
+    fragment,
+    // eslint-disable-next-line no-bitwise
+    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_COMMENT,
+  )) {
+    // eslint-disable-next-line default-case
+    switch (node.nodeType) {
+      case Node.COMMENT_NODE: {
+        processNode(node as Comment, values, disconnector);
+        break;
+      }
+      case Node.ELEMENT_NODE:
+        for (const attribute of [...(node as Element).attributes]) {
+          processNode(attribute, values, disconnector);
+        }
+        break;
+    }
+  }
+
+  return fragment;
+}
+
+export function render(
+  result: TemplateResult,
+  container: ParentNode,
+  options?: RenderOptions,
+): void {
+  const disconnector: Disconnector = new Disconnector();
+  const fragment = renderRaw(result, disconnector);
+
   (options?.renderer ?? defaultRenderer)(fragment, container);
-  observe(
-    container,
-    observers.filter((fn) => fn != null),
-  );
+
+  disconnector.observe(container);
 }

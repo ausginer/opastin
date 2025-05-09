@@ -1,17 +1,14 @@
-export interface Disconnectable {
-  hostDisconnected?(): void;
-}
+import type { Part } from './parts.js';
+import type { Unsubscribe } from './utils.js';
 
 const $directive: unique symbol = Symbol('directive');
 
 export type Directive = Readonly<{
   brand: typeof $directive;
-  call(node: Node): Disconnectable | undefined;
+  call(part: Part): Unsubscribe | undefined;
 }>;
 
-export function directive(
-  callback: (node: Node) => Disconnectable | undefined,
-): Directive {
+export function directive(callback: Directive['call']): Directive {
   return {
     brand: $directive,
     call: callback,

@@ -5,6 +5,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
+    "clean": "git clean -fx .",
     "build": "tsx ../../.scripts/build.ts",
     "test": "vitest --run",
     "test:watch": "vitest --inspect --no-file-parallelism",
