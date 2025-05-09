@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-function-type */ import { Signal } from '@preact/signals-core';
+import { Signal } from '@preact/signals-core';
 import { isDirective } from './directive.js';
 import Disconnector from './disconnector.js';
 import { isTemplateResult, type TemplateResult } from './html.js';
@@ -17,7 +17,7 @@ import { nothing, type Values, walkTree } from './utils.js';
 type TemplateData = readonly [element: HTMLTemplateElement, values: Values];
 
 const TEMPLATES = new WeakMap<TemplateStringsArray, TemplateData>();
-const ID_PATTERN = /(\{\{opastin-[a-z0-9-]+\}\})/giu;
+const ID_PATTERN = /(\{\{opastin-[0-9]+\}\})/giu;
 
 function defaultRenderer(fragment: DocumentFragment, container: ParentNode) {
   container.replaceChildren(fragment);
@@ -45,7 +45,7 @@ function getTemplate({ strings, values }: TemplateResult) {
         isTemplateResult(value) ||
         typeof value === 'function'
       ) {
-        const id = `{{opastin-${crypto.randomUUID().substring(12)}}}`;
+        const id = `{{opastin-${crypto.getRandomValues(new Uint8Array(5)).join('')}}}`;
         str += string + id;
         map[id] = value;
       } else {
