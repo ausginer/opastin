@@ -121,8 +121,8 @@ function processNode(
   } else if (node.name in values) {
     part = createElementPart(node);
     value = values[node.name];
-  } else {
-    value = node.value in values ? values[node.value] : node.value;
+  } else if (node.value in values) {
+    value = values[node.value];
 
     switch (node.name.charAt(0)) {
       case '.':
@@ -135,10 +135,7 @@ function processNode(
         part = createEventPart(node);
         break;
       default:
-        // We don't want to handle attributes that do not change.
-        if (node.value in values) {
-          part = createAttributePart(node);
-        }
+        part = createAttributePart(node);
         break;
     }
   }

@@ -5,7 +5,7 @@ const $directive: unique symbol = Symbol('directive');
 
 export type Directive = Readonly<{
   brand: typeof $directive;
-  call(part: Part): Unsubscribe | undefined;
+  call(part: Part): Unsubscribe | undefined | void;
 }>;
 
 export function directive(callback: Directive['call']): Directive {

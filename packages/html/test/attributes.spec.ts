@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals-core';
 import { userEvent } from '@vitest/browser/context';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { val } from '../src/directives/val.js';
 import {
   html,
   render,
@@ -54,12 +55,11 @@ describe('attributes', () => {
   it('sets value attributes', () => {
     const s = signal('baz');
     expect(
-      renderToContainer(html`<div .a="1" .b=${2} .c=${s}></div>`),
-    ).toMatchInlineSnapshot(`"<div></div>"`);
+      renderToContainer(html`<div .a="1" .b=${2} .c=${s} .d=${val(5)}></div>`),
+    ).toMatchInlineSnapshot(`"<div .a="1" .b="2"></div>"`);
     const [div] = container.children;
-    expect(div).to.have.property('a', '1');
-    expect(div).to.have.property('b', '2');
     expect(div).to.have.property('c', 'baz');
+    expect(div).to.have.property('d', 5);
   });
 
   it('updates value attributes on signal change', () => {
@@ -77,9 +77,17 @@ describe('attributes', () => {
     const s = signal(true);
     expect(
       renderToContainer(
-        html`<div ?a="false" ?b="true" ?c=${true} ?d=${false} ?e=${s}></div>`,
+        html`<div
+          ?a="false"
+          ?b="true"
+          ?c=${false}
+          ?d=${val(true)}
+          ?e=${s}
+        ></div>`,
       ),
-    ).toMatchInlineSnapshot(`"<div a="" b="" c="" d="" e=""></div>"`);
+    ).toMatchInlineSnapshot(
+      `"<div ?a="false" ?b="true" ?c="false" d="" e=""></div>"`,
+    );
   });
 
   it('updates boolean attributes on signal change', () => {
