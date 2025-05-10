@@ -1,7 +1,5 @@
 import { assert, type CustomElement, nothing } from './utils.js';
 
-const noop = () => {};
-
 export const PartType = {
   ATTRIBUTE: 1,
   CHILD: 2,
@@ -13,10 +11,10 @@ export const PartType = {
 
 export type PartType = (typeof PartType)[keyof typeof PartType];
 
-export type Part<T extends PartType = PartType, V = unknown> = Readonly<{
+export type Part<T extends PartType = PartType, newValue = unknown> = Readonly<{
   type: T;
   host: ParentNode;
-  set(value: V): void;
+  set(value: newValue): void;
 }>;
 
 export type AttributePart = Part<typeof PartType.ATTRIBUTE, string>;
@@ -37,22 +35,15 @@ export type EventPart = Part<typeof PartType.EVENT, EventListener>;
 
 export type ElementPart = Part<typeof PartType.ELEMENT, Element>;
 
-// eslint-disable-next-line @typescript-eslint/max-params
-function createPart<T extends PartType, V>(
-  type: T,
-  host: ParentNode,
-  setter: (value: V) => void = noop,
-): Part<T, V> {
-  return Object.freeze({
-    type,
-    host,
-    set: setter,
-  });
-}
+const { freeze } = Object;
 
 export function createAttributePart(base: Attr): AttributePart {
-  return createPart(PartType.ATTRIBUTE, base.ownerElement!, (v) => {
-    base.value = v;
+  return freeze({
+    type: PartType.ATTRIBUTE,
+    host: base.ownerElement!,
+    set(newValue) {
+      base.value = newValue;
+    },
   });
 }
 
@@ -60,31 +51,35 @@ export function createChildPart(base: Comment): ChildPart {
   const host = base.parentNode!;
   let currentNodes: Node[] = [];
 
-  return createPart(PartType.CHILD, host, (v) => {
-    if (v === nothing) {
-      return;
-    }
+  return freeze({
+    type: PartType.CHILD,
+    host,
+    set(newValue) {
+      if (newValue === nothing) {
+        return;
+      }
 
-    currentNodes.forEach((node) => host.removeChild(node));
+      currentNodes.forEach((node) => host.removeChild(node));
 
-    if (v == null) {
-      return;
-    }
+      if (newValue == null) {
+        return;
+      }
 
-    let newNodes: Node;
+      let newNodes: Node;
 
-    if (v instanceof Node) {
-      newNodes = v;
-    } else {
-      newNodes = document.createTextNode(String(v));
-    }
+      if (newValue instanceof Node) {
+        newNodes = newValue;
+      } else {
+        newNodes = document.createTextNode(String(newValue));
+      }
 
-    currentNodes =
-      newNodes instanceof DocumentFragment
-        ? Array.from(newNodes.childNodes)
-        : [newNodes];
+      currentNodes =
+        newNodes instanceof DocumentFragment
+          ? Array.from(newNodes.childNodes)
+          : [newNodes];
 
-    base.after(newNodes);
+      base.after(newNodes);
+    },
   });
 }
 
@@ -93,8 +88,12 @@ export function createPropertyPart(base: Attr): PropertyPart {
   const host = base.ownerElement as CustomElement;
 
   host.removeAttribute(base.name);
-  return createPart(PartType.PROPERTY, host, (v) => {
-    host[name] = v;
+  return freeze({
+    type: PartType.PROPERTY,
+    host,
+    set(newValue) {
+      host[name] = newValue;
+    },
   });
 }
 
@@ -103,12 +102,17 @@ export function createBooleanAttributePart(base: Attr): BooleanAttributePart {
   const host = base.ownerElement!;
 
   host.removeAttribute(base.name);
-  return createPart(PartType.BOOLEAN_ATTRIBUTE, host, (v) => {
-    if (v) {
-      host.setAttribute(name, '');
-    } else {
-      host.removeAttribute(name);
-    }
+
+  return freeze({
+    type: PartType.BOOLEAN_ATTRIBUTE,
+    host,
+    set(newValue) {
+      if (newValue) {
+        host.setAttribute(name, '');
+      } else {
+        host.removeAttribute(name);
+      }
+    },
   });
 }
 
@@ -123,14 +127,29 @@ export function createEventPart(base: Attr): EventPart {
   host.addEventListener(name, listenerObject);
 
   host.removeAttribute(base.name);
-  return createPart(PartType.EVENT, host, (v) => {
-    assert(typeof v === 'function', 'Event listener must be a function');
-    listenerObject.handleEvent = v as EventListenerObject['handleEvent'];
+
+  return freeze({
+    type: PartType.EVENT,
+    host,
+    set(newValue) {
+      assert(
+        typeof newValue === 'function',
+        'Event listener must be a function',
+      );
+      listenerObject.handleEvent =
+        newValue as EventListenerObject['handleEvent'];
+    },
   });
 }
 
 export function createElementPart(base: Attr): ElementPart {
   const host = base.ownerElement!;
+
   host.removeAttribute(base.name);
-  return createPart(PartType.ELEMENT, host);
+
+  return freeze({
+    type: PartType.ELEMENT,
+    host,
+    set() {},
+  });
 }
