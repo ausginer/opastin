@@ -11,10 +11,10 @@ export const PartType = {
 
 export type PartType = (typeof PartType)[keyof typeof PartType];
 
-export type Part<T extends PartType = PartType, newValue = unknown> = Readonly<{
+export type Part<T extends PartType = PartType, V = unknown> = Readonly<{
   type: T;
   host: ParentNode;
-  set(value: newValue): void;
+  set(value: V): void;
 }>;
 
 export type AttributePart = Part<typeof PartType.ATTRIBUTE, string>;
