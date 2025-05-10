@@ -17,7 +17,10 @@ export type Part<T extends PartType = PartType, V = unknown> = Readonly<{
   set(value: V): void;
 }>;
 
-export type AttributePart = Part<typeof PartType.ATTRIBUTE, string>;
+export type AttributePart = Part<
+  typeof PartType.ATTRIBUTE,
+  string | typeof nothing
+>;
 
 export type ChildPart = Part<
   typeof PartType.CHILD,
@@ -28,10 +31,13 @@ export type PropertyPart = Part<typeof PartType.PROPERTY>;
 
 export type BooleanAttributePart = Part<
   typeof PartType.BOOLEAN_ATTRIBUTE,
-  boolean
+  boolean | typeof nothing
 >;
 
-export type EventPart = Part<typeof PartType.EVENT, EventListener>;
+export type EventPart = Part<
+  typeof PartType.EVENT,
+  EventListener | typeof nothing
+>;
 
 export type ElementPart = Part<typeof PartType.ELEMENT, Element>;
 
@@ -42,6 +48,10 @@ export function createAttributePart(base: Attr): AttributePart {
     type: PartType.ATTRIBUTE,
     host: base.ownerElement!,
     set(newValue) {
+      if (newValue === nothing) {
+        return;
+      }
+
       base.value = newValue;
     },
   });
@@ -92,6 +102,10 @@ export function createPropertyPart(base: Attr): PropertyPart {
     type: PartType.PROPERTY,
     host,
     set(newValue) {
+      if (newValue === nothing) {
+        return;
+      }
+
       host[name] = newValue;
     },
   });
@@ -107,6 +121,10 @@ export function createBooleanAttributePart(base: Attr): BooleanAttributePart {
     type: PartType.BOOLEAN_ATTRIBUTE,
     host,
     set(newValue) {
+      if (newValue === nothing) {
+        return;
+      }
+
       if (newValue) {
         host.setAttribute(name, '');
       } else {
@@ -132,6 +150,10 @@ export function createEventPart(base: Attr): EventPart {
     type: PartType.EVENT,
     host,
     set(newValue) {
+      if (newValue === nothing) {
+        return;
+      }
+
       assert(
         typeof newValue === 'function',
         'Event listener must be a function',

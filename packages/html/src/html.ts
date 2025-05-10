@@ -14,6 +14,12 @@ export function isTemplateResult(value: unknown): value is TemplateResult {
   );
 }
 
+export function isTemplateResultArray(
+  value: unknown,
+): value is readonly TemplateResult[] {
+  return Array.isArray(value) && value.every((item) => isTemplateResult(item));
+}
+
 export function html(
   strings: TemplateStringsArray,
   ...values: readonly unknown[]

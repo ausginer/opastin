@@ -1,7 +1,11 @@
 import { Signal } from '@preact/signals-core';
 import { isDirective } from './directive.js';
 import Disconnector from './disconnector.js';
-import { isTemplateResult, type TemplateResult } from './html.js';
+import {
+  isTemplateResult,
+  isTemplateResultArray,
+  type TemplateResult,
+} from './html.js';
 import {
   createAttributePart,
   createBooleanAttributePart,
@@ -42,8 +46,11 @@ function getTemplate({ strings, values }: TemplateResult) {
       if (
         value instanceof Signal ||
         isDirective(value) ||
+        isTemplateResultArray(value) ||
         isTemplateResult(value) ||
-        typeof value === 'function'
+        typeof value === 'function' ||
+        value instanceof Node ||
+        value === nothing
       ) {
         const id = `{{opastin-${crypto.getRandomValues(new Uint8Array(5)).join('')}}}`;
         str += string + id;
@@ -86,9 +93,7 @@ function getTemplate({ strings, values }: TemplateResult) {
 }
 
 function setValue(part: Part, value: unknown, disconnector: Disconnector) {
-  if (isTemplateResult(value) && part.type === PartType.CHILD) {
-    part.set(renderRaw(value, disconnector));
-  } else if (value instanceof Signal) {
+  if (value instanceof Signal) {
     disconnector.subscribe(
       part,
       value.subscribe((newValue) => {
@@ -100,7 +105,22 @@ function setValue(part: Part, value: unknown, disconnector: Disconnector) {
     if (unsubscribe) {
       disconnector.subscribe(part, unsubscribe);
     }
-  } else if (value !== nothing) {
+  } else if (part.type === PartType.CHILD) {
+    if (isTemplateResultArray(value)) {
+      part.set(
+        value
+          .map((item) => renderRaw(item, disconnector))
+          .reduce((acc, fragment) => {
+            acc.append(fragment);
+            return acc;
+          }, document.createDocumentFragment()),
+      );
+    } else if (isTemplateResult(value)) {
+      part.set(renderRaw(value, disconnector));
+    } else {
+      part.set(value);
+    }
+  } else {
     part.set(value);
   }
 }
@@ -162,10 +182,9 @@ export function renderRaw(
   )) {
     // eslint-disable-next-line default-case
     switch (node.nodeType) {
-      case Node.COMMENT_NODE: {
+      case Node.COMMENT_NODE:
         processNode(node as Comment, values, disconnector);
         break;
-      }
       case Node.ELEMENT_NODE:
         for (const attribute of [...(node as Element).attributes]) {
           processNode(attribute, values, disconnector);
