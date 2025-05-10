@@ -10,3 +10,4 @@ export {
   type ElementPart,
   type EventPart,
 } from './parts.js';
+export { directive, type Directive, isDirective } from './directive.js';

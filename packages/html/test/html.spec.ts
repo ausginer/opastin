@@ -149,7 +149,9 @@ describe('HTML', () => {
   it('renders next templates with preceding elements', () => {
     expect(
       renderToContainer(html`<a>${'foo'}</a>${html`<h1>${'bar'}</h1>`}`),
-    ).toMatchInlineSnapshot(`"<a>foo</a><h1>bar</h1>"`);
+    ).toMatchInlineSnapshot(
+      `"<a>foo</a><!--{{opastin-placeholder}}--><h1>bar</h1>"`,
+    );
   });
 
   it('renders expressions with preceding elements', () => {
