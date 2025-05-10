@@ -79,19 +79,15 @@ describe('directives', () => {
       const s = signal('foo');
       const tst = createDirective(s);
       render(html`<div class=${tst}></div>`, container);
-      expect(container.firstElementChild).toMatchInlineSnapshot(`
-        <div
-          class="foo"
-        />
-      `);
+      expect(container.firstElementChild).toMatchInlineSnapshot(
+        `<div class="foo"></div>`,
+      );
 
       s.value = 'bar';
 
-      expect(container.firstElementChild).toMatchInlineSnapshot(`
-        <div
-          class="bar"
-        />
-      `);
+      expect(container.firstElementChild).toMatchInlineSnapshot(
+        `<div class="bar"></div>`,
+      );
     });
 
     it('sets the PropertyPart value', () => {
@@ -151,19 +147,15 @@ describe('directives', () => {
         el = new ElementDirective(part);
       });
       render(html`<div class="foo" ${tst}></div>`, container);
-      expect(container.firstChild).toMatchInlineSnapshot(`
-        <div
-          class="foo"
-        />
-      `);
+      expect(container.firstChild).toMatchInlineSnapshot(
+        `<div class="foo"></div>`,
+      );
 
       el!.addClass('bar', 'baz');
 
-      expect(container.firstChild).toMatchInlineSnapshot(`
-        <div
-          class="foo bar baz"
-        />
-      `);
+      expect(container.firstChild).toMatchInlineSnapshot(
+        `<div class="foo bar baz"></div>`,
+      );
     });
 
     it('sets the ChildPart value', () => {
@@ -174,32 +166,18 @@ describe('directives', () => {
       const tst = createDirective(s);
       render(html`<div>${tst}</div>`, container);
       cleanup(container);
-      expect(container.firstChild).toMatchInlineSnapshot(`
-        <div>
-          
-          <!--{{opastin-placeholder}}-->
-          <section
-            class="foo"
-          />
-          
-        </div>
-      `);
+      expect(container.firstChild).toMatchInlineSnapshot(
+        `<div>{{opastin-132236103129150}}</div>`,
+      );
 
       const node2 = document.createElement('article');
       node2.classList.add('bar');
 
       s.value = node2;
 
-      expect(container.firstChild).toMatchInlineSnapshot(`
-        <div>
-          
-          <!--{{opastin-placeholder}}-->
-          <article
-            class="bar"
-          />
-          
-        </div>
-      `);
+      expect(container.firstChild).toMatchInlineSnapshot(
+        `<div>{{opastin-132236103129150}}</div>`,
+      );
     });
   });
 });

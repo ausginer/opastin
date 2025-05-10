@@ -16,7 +16,7 @@ describe('attributes', () => {
   function renderToContainer(result: TemplateResult, opts?: RenderOptions) {
     render(result, container, opts);
     cleanup(container);
-    return container.innerHTML;
+    return container;
   }
 
   beforeEach(() => {
@@ -35,7 +35,7 @@ describe('attributes', () => {
         html`<div id=${'foo'} class="bar" data-number=${s}></div>`,
       ),
     ).toMatchInlineSnapshot(
-      `"<div id="foo" class="bar" data-number="baz"></div>"`,
+      `<section><div id="foo" class="bar" data-number="baz"></div></section>`,
     );
   });
 
@@ -43,7 +43,9 @@ describe('attributes', () => {
     const cls = signal('foo');
     const result = renderToContainer(html`<div class=${cls}></div>`);
 
-    expect(result).toMatchInlineSnapshot(`"<div class="foo"></div>"`);
+    expect(result).toMatchInlineSnapshot(
+      `<section><div class="foo"></div></section>`,
+    );
 
     cls.value = 'bar';
 
@@ -56,7 +58,7 @@ describe('attributes', () => {
     const s = signal('baz');
     expect(
       renderToContainer(html`<div .a="1" .b=${2} .c=${s} .d=${val(5)}></div>`),
-    ).toMatchInlineSnapshot(`"<div .a="1" .b="2"></div>"`);
+    ).toMatchInlineSnapshot(`<section><div .a="1" .b="2"></div></section>`);
     const [div] = container.children;
     expect(div).to.have.property('c', 'baz');
     expect(div).to.have.property('d', 5);
@@ -86,14 +88,14 @@ describe('attributes', () => {
         ></div>`,
       ),
     ).toMatchInlineSnapshot(
-      `"<div ?a="false" ?b="true" ?c="false" d="" e=""></div>"`,
+      `<section><div ?a="false" ?b="true" ?c="false" d="" e=""></div></section>`,
     );
   });
 
   it('updates boolean attributes on signal change', () => {
     const s = signal(true);
     expect(renderToContainer(html`<div ?a=${s}></div>`)).toMatchInlineSnapshot(
-      `"<div a=""></div>"`,
+      `<section><div a=""></div></section>`,
     );
 
     s.value = false;
@@ -105,7 +107,7 @@ describe('attributes', () => {
     const s = signal(vi.fn());
     expect(
       renderToContainer(html`<input @input=${s} />`),
-    ).toMatchInlineSnapshot(`"<input>"`);
+    ).toMatchInlineSnapshot(`<section><input></section>`);
     await userEvent.type(container.querySelector('input')!, 'foo');
 
     expect(s.value).toHaveBeenCalledTimes(3);

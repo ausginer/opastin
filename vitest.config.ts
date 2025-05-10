@@ -1,8 +1,11 @@
 /// <reference types="vitest/node" />
-import { defineConfig, mergeConfig, type ViteUserConfig } from 'vitest/config';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, type ViteUserConfig } from 'vitest/config';
 import type { BrowserProviderOptions } from 'vitest/node';
 
 export const isCI = process.env.CI === 'true';
+
+const root = new URL('./', import.meta.url);
 
 function getBrowserProviderOptions(): BrowserProviderOptions {
   const { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD, CHROME_BIN } = process.env;
@@ -43,6 +46,12 @@ export default defineConfig({
     },
   },
   test: {
+    snapshotFormat: {
+      indent: 2,
+    },
+    snapshotSerializers: [
+      fileURLToPath(new URL('./.scripts/DOMSnapshotSerializer.ts', root)),
+    ],
     includeSource: ['src/**/*.spec.{js,ts}'],
     coverage: {
       enabled: false,
