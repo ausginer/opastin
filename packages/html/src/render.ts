@@ -1,5 +1,5 @@
 import { Signal } from '@preact/signals-core';
-import { isDirective } from './directive.js';
+import { type Directive, isDirective } from './directive.js';
 import Disconnector from './disconnector.js';
 import {
   isTemplateResult,
@@ -14,7 +14,8 @@ import {
   createEventPart,
   createPropertyPart,
   type Part,
-  PartType,
+  type PartValue,
+  type StripExternalValueTypes,
 } from './parts.js';
 import { nothing, type Values, walkTree } from './utils.js';
 
@@ -92,37 +93,37 @@ function getTemplate({ strings, values }: TemplateResult) {
   return TEMPLATES.get(strings)!;
 }
 
-function setValue(part: Part, value: unknown, disconnector: Disconnector) {
+function processSignal<P extends Part>(
+  part: P,
+  value: unknown,
+  setter: (this: P, value: PartValue<P>) => void,
+  disconnector: Disconnector,
+): value is Signal {
   if (value instanceof Signal) {
     disconnector.subscribe(
       part,
-      value.subscribe((newValue) => {
-        setValue(part, newValue, disconnector);
-      }),
+      value.subscribe((newValue) => setter.call(part, newValue)),
     );
-  } else if (isDirective(value)) {
+    return true;
+  }
+
+  return false;
+}
+
+function processDirective<P extends Part>(
+  part: P,
+  value: unknown,
+  disconnector: Disconnector,
+): value is Directive {
+  if (isDirective(value)) {
     const unsubscribe = value.call(part);
     if (unsubscribe) {
       disconnector.subscribe(part, unsubscribe);
     }
-  } else if (part.type === PartType.CHILD) {
-    if (isTemplateResultArray(value)) {
-      part.set(
-        value
-          .map((item) => renderRaw(item, disconnector))
-          .reduce((acc, fragment) => {
-            acc.append(fragment);
-            return acc;
-          }, document.createDocumentFragment()),
-      );
-    } else if (isTemplateResult(value)) {
-      part.set(renderRaw(value, disconnector));
-    } else {
-      part.set(value);
-    }
-  } else {
-    part.set(value);
+    return true;
   }
+
+  return false;
 }
 
 function processNode(
@@ -135,27 +136,71 @@ function processNode(
 
   if (node instanceof Comment) {
     if (node.data in values) {
-      part = createChildPart(node);
+      part = createChildPart(
+        node,
+        (set) =>
+          function setter(this, value) {
+            if (value === nothing) {
+              return;
+            }
+
+            if (
+              !processSignal(this, value, setter, disconnector) &&
+              !processDirective(this, value, disconnector)
+            ) {
+              if (isTemplateResultArray(value)) {
+                set(
+                  value
+                    .map((item) => renderRaw(item, disconnector))
+                    .reduce((acc, fragment) => {
+                      acc.append(fragment);
+                      return acc;
+                    }, document.createDocumentFragment()),
+                );
+              } else if (isTemplateResult(value)) {
+                set(renderRaw(value, disconnector));
+              } else {
+                set(value);
+              }
+            }
+          },
+      );
       value = values[node.data];
     }
   } else if (node.name in values) {
     part = createElementPart(node);
     value = values[node.name];
   } else if (node.value in values) {
+    const createSetter = <P extends Part>(
+      set: (newValue: StripExternalValueTypes<PartValue<P>>) => void,
+    ) =>
+      function setter(this: P, value: PartValue<P>) {
+        if (value === nothing) {
+          return;
+        }
+
+        if (
+          !processSignal(this, value, setter, disconnector) &&
+          !processDirective(this, value, disconnector)
+        ) {
+          set(value as StripExternalValueTypes<PartValue<P>>);
+        }
+      };
+
     value = values[node.value];
 
     switch (node.name.charAt(0)) {
       case '.':
-        part = createPropertyPart(node);
+        part = createPropertyPart(node, createSetter);
         break;
       case '?':
-        part = createBooleanAttributePart(node);
+        part = createBooleanAttributePart(node, createSetter);
         break;
       case '@':
-        part = createEventPart(node);
+        part = createEventPart(node, createSetter);
         break;
       default:
-        part = createAttributePart(node);
+        part = createAttributePart(node, createSetter);
         break;
     }
   }
@@ -164,7 +209,7 @@ function processNode(
     return;
   }
 
-  setValue(part, value, disconnector);
+  part.set(value);
 }
 
 export function renderRaw(

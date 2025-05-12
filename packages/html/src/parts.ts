@@ -1,4 +1,11 @@
-import { assert, type CustomElement, nothing } from './utils.js';
+import type { Signal } from '@preact/signals-core';
+import type { TemplateResult } from './html.js';
+import {
+  assert,
+  type CustomElement,
+  type MaybeSignal,
+  type nothing,
+} from './utils.js';
 
 export const PartType = {
   ATTRIBUTE: 1,
@@ -17,58 +24,77 @@ export type Part<T extends PartType = PartType, V = unknown> = Readonly<{
   set(value: V): void;
 }>;
 
-export type AttributePart = Part<
-  typeof PartType.ATTRIBUTE,
-  string | typeof nothing
+export type PartValue<P extends Part> =
+  P extends Part<PartType, infer V> ? V : never;
+
+export type StripExternalValueTypes<T> = Exclude<
+  T,
+  Signal | TemplateResult | readonly TemplateResult[] | typeof nothing
 >;
 
-export type ChildPart = Part<
-  typeof PartType.CHILD,
-  Node | string | null | undefined | boolean | number | typeof nothing
+export type SetterCreator<P extends Part> = (
+  set: (newValue: StripExternalValueTypes<PartValue<P>>) => void,
+) => (this: P, newValue: PartValue<P>) => void;
+
+export type AttributePartValue = MaybeSignal<string | typeof nothing>;
+
+export type AttributePart = Part<typeof PartType.ATTRIBUTE, AttributePartValue>;
+
+export type ChildPartValue = MaybeSignal<
+  | TemplateResult
+  | readonly TemplateResult[]
+  | Node
+  | string
+  | null
+  | undefined
+  | boolean
+  | number
+  | typeof nothing
 >;
+
+export type ChildPart = Part<typeof PartType.CHILD, ChildPartValue>;
 
 export type PropertyPart = Part<typeof PartType.PROPERTY>;
 
+export type BooleanAttributePartValue = MaybeSignal<boolean | typeof nothing>;
+
 export type BooleanAttributePart = Part<
   typeof PartType.BOOLEAN_ATTRIBUTE,
-  boolean | typeof nothing
+  BooleanAttributePartValue
 >;
 
-export type EventPart = Part<
-  typeof PartType.EVENT,
-  EventListener | typeof nothing
->;
+export type EventPartValue = MaybeSignal<EventListener | typeof nothing>;
 
-export type ElementPart = Part<typeof PartType.ELEMENT, Element>;
+export type EventPart = Part<typeof PartType.EVENT, EventPartValue>;
+
+export type ElementPart = Part<typeof PartType.ELEMENT, never>;
 
 const { freeze } = Object;
 
-export function createAttributePart(base: Attr): AttributePart {
+export function createAttributePart(
+  base: Attr,
+  createSetter: SetterCreator<AttributePart>,
+): AttributePart {
   return freeze({
     type: PartType.ATTRIBUTE,
     host: base.ownerElement!,
-    set(newValue) {
-      if (newValue === nothing) {
-        return;
-      }
-
+    set: createSetter((newValue) => {
       base.value = newValue;
-    },
+    }),
   });
 }
 
-export function createChildPart(base: Comment): ChildPart {
+export function createChildPart(
+  base: Comment,
+  createSetter: SetterCreator<ChildPart>,
+): ChildPart {
   const host = base.parentNode!;
   let currentNodes: Node[] = [];
 
   return freeze({
     type: PartType.CHILD,
     host,
-    set(newValue) {
-      if (newValue === nothing) {
-        return;
-      }
-
+    set: createSetter((newValue) => {
       currentNodes.forEach((node) => host.removeChild(node));
 
       if (newValue == null) {
@@ -89,11 +115,14 @@ export function createChildPart(base: Comment): ChildPart {
           : [newNodes];
 
       base.after(newNodes);
-    },
+    }),
   });
 }
 
-export function createPropertyPart(base: Attr): PropertyPart {
+export function createPropertyPart(
+  base: Attr,
+  createSetter: SetterCreator<PropertyPart>,
+): PropertyPart {
   const name = base.name.substring(1);
   const host = base.ownerElement as CustomElement;
 
@@ -101,17 +130,16 @@ export function createPropertyPart(base: Attr): PropertyPart {
   return freeze({
     type: PartType.PROPERTY,
     host,
-    set(newValue) {
-      if (newValue === nothing) {
-        return;
-      }
-
+    set: createSetter((newValue) => {
       host[name] = newValue;
-    },
+    }),
   });
 }
 
-export function createBooleanAttributePart(base: Attr): BooleanAttributePart {
+export function createBooleanAttributePart(
+  base: Attr,
+  createSetter: SetterCreator<BooleanAttributePart>,
+): BooleanAttributePart {
   const name = base.name.substring(1);
   const host = base.ownerElement!;
 
@@ -120,21 +148,20 @@ export function createBooleanAttributePart(base: Attr): BooleanAttributePart {
   return freeze({
     type: PartType.BOOLEAN_ATTRIBUTE,
     host,
-    set(newValue) {
-      if (newValue === nothing) {
-        return;
-      }
-
+    set: createSetter((newValue) => {
       if (newValue) {
         host.setAttribute(name, '');
       } else {
         host.removeAttribute(name);
       }
-    },
+    }),
   });
 }
 
-export function createEventPart(base: Attr): EventPart {
+export function createEventPart(
+  base: Attr,
+  createSetter: SetterCreator<EventPart>,
+): EventPart {
   const name = base.name.substring(1);
   const host = base.ownerElement!;
 
@@ -149,18 +176,14 @@ export function createEventPart(base: Attr): EventPart {
   return freeze({
     type: PartType.EVENT,
     host,
-    set(newValue) {
-      if (newValue === nothing) {
-        return;
-      }
-
+    set: createSetter((newValue) => {
       assert(
         typeof newValue === 'function',
         'Event listener must be a function',
       );
       listenerObject.handleEvent =
         newValue as EventListenerObject['handleEvent'];
-    },
+    }),
   });
 }
 

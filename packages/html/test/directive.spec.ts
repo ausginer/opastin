@@ -50,18 +50,22 @@ describe('directives', () => {
         PartType.PROPERTY,
         (d: Directive) => html`<div .value=${d}></div>`,
       ));
+
     it('runs directive with BooleanAttributePart', () =>
       runPartTest(
         PartType.BOOLEAN_ATTRIBUTE,
         (d: Directive) => html`<div ?bool=${d}></div>`,
       ));
+
     it('runs directive with EventPart', () =>
       runPartTest(
         PartType.EVENT,
         (d: Directive) => html`<div @evt=${d}></div>`,
       ));
+
     it('runs directive with ElementPart', () =>
       runPartTest(PartType.ELEMENT, (d: Directive) => html`<div ${d}></div>`));
+
     it('runs directive with ChildPart', () =>
       runPartTest(PartType.CHILD, (d: Directive) => html`<div>${d}</div>`));
   });
@@ -167,7 +171,7 @@ describe('directives', () => {
       render(html`<div>${tst}</div>`, container);
       cleanup(container);
       expect(container.firstChild).toMatchInlineSnapshot(
-        `<div>{{opastin-132236103129150}}</div>`,
+        `<div><!--{{opastin-placeholder}}--><section class="foo"></section></div>`,
       );
 
       const node2 = document.createElement('article');
@@ -176,7 +180,7 @@ describe('directives', () => {
       s.value = node2;
 
       expect(container.firstChild).toMatchInlineSnapshot(
-        `<div>{{opastin-132236103129150}}</div>`,
+        `<div><!--{{opastin-placeholder}}--><article class="bar"></article></div>`,
       );
     });
   });
