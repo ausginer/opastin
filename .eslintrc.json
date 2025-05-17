@@ -11,6 +11,7 @@
     "@typescript-eslint/no-shadow": "off",
     "@typescript-eslint/consistent-return": "off",
     "@typescript-eslint/no-use-before-define": "off",
+    "@typescript-eslint/triple-slash-reference": "off",
     "@typescript-eslint/switch-exhaustiveness-check": [
       "error",
       {
@@ -20,6 +21,7 @@
     ],
     "import/no-extraneous-dependencies": "off",
     "import/prefer-default-export": "off",
+    "max-classes-per-file": "off",
     "@typescript-eslint/no-invalid-void-type": "off"
   }
 }

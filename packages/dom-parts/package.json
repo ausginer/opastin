@@ -1,0 +1,30 @@
+{
+  "name": "@opastin/dom-parts",
+  "version": "0.1.0",
+  "description": "An implementation of the DOM Parts proposal",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "clean": "git clean -fx .",
+    "build": "tsx ../../.scripts/build.ts",
+    "test": "vitest --run",
+    "test:watch": "vitest --inspect --no-file-parallelism",
+    "size-limit": "npm run build && size-limit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ausginer/opastin.git",
+    "directory": "packages/dom-parts"
+  },
+  "author": "Vlad Rindevich <vladrin@vaadin.com> (https://github.com/Lodin)",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/ausginer/opastin/issues"
+  },
+  "homepage": "https://github.com/ausginer/opastin#readme",
+  "size-limit": [
+    {
+      "path": "index.js"
+    }
+  ]
+}

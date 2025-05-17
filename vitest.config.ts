@@ -1,11 +1,23 @@
 /// <reference types="vitest/node" />
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { defineConfig, type ViteUserConfig } from 'vitest/config';
 import type { BrowserProviderOptions } from 'vitest/node';
 
 export const isCI = process.env.CI === 'true';
 
 const root = new URL('./', import.meta.url);
+
+const {
+  values: { inspect },
+} = parseArgs({
+  options: {
+    inspect: {
+      type: 'boolean',
+    },
+  },
+  strict: false,
+});
 
 function getBrowserProviderOptions(): BrowserProviderOptions {
   const { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD, CHROME_BIN } = process.env;
@@ -70,11 +82,14 @@ export default defineConfig({
       screenshotFailures: isCI,
       provider: 'playwright',
       enabled: true,
-      headless: true,
+      headless: !inspect,
       instances: [
         {
           browser: 'chromium',
           ...getBrowserProviderOptions(),
+          context: {
+            colorScheme: 'dark',
+          },
         },
       ],
     },

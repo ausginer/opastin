@@ -1,15 +1,6 @@
-import { effect, type Signal, signal } from '@preact/signals-core';
-import { userEvent } from '@vitest/browser/context';
-import { describe, it, beforeEach, afterEach, vi, expect } from 'vitest';
-import {
-  type Directive,
-  directive,
-  type ElementPart,
-  html,
-  PartType,
-  render as _render,
-  type TemplateResult,
-} from '../src/index.js';
+import { type Signal, signal } from '@preact/signals-core';
+import { describe, it, beforeEach, afterEach, expect } from 'vitest';
+import { html, render as _render, type TemplateResult } from '../src/index.js';
 import { nothing } from '../src/utils.js';
 import { cleanup } from './utils.js';
 
@@ -79,7 +70,7 @@ describe('child', () => {
     it('renders nothing', () => {
       render(html`<div>${nothing}</div>`, container);
       expect(container).toMatchInlineSnapshot(
-        `<section><div>{{opastin-1012291128227}}</div></section>`,
+        `<section><div><!--{{opastin-placeholder}}--></div></section>`,
       );
     });
   });
@@ -92,7 +83,7 @@ describe('child', () => {
       render(html`<div>${s}</div>`, container);
     });
 
-    it('removes content on null', () => {
+    it('removes content if null', () => {
       expect(container).toMatchInlineSnapshot(
         `<section><div><!--{{opastin-placeholder}}-->foo</div></section>`,
       );
@@ -102,9 +93,9 @@ describe('child', () => {
       );
     });
 
-    it('removes content on undefined', () => {
+    it('removes content if undefined', () => {
       expect(container).toMatchInlineSnapshot(
-        `<section><div><!--{{opastin-placeholder}}--></div></section>`,
+        `<section><div><!--{{opastin-placeholder}}-->foo</div></section>`,
       );
       s.value = undefined;
       expect(container).toMatchInlineSnapshot(
@@ -112,13 +103,13 @@ describe('child', () => {
       );
     });
 
-    it('does nothing on "nothing"', () => {
+    it('does nothing if "nothing"', () => {
       expect(container).toMatchInlineSnapshot(
-        `<section><div><!--{{opastin-placeholder}}--></div></section>`,
+        `<section><div><!--{{opastin-placeholder}}-->foo</div></section>`,
       );
       s.value = nothing;
       expect(container).toMatchInlineSnapshot(
-        `<section><div><!--{{opastin-placeholder}}--></div></section>`,
+        `<section><div><!--{{opastin-placeholder}}-->foo</div></section>`,
       );
     });
   });

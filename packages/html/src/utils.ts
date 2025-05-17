@@ -1,4 +1,5 @@
 import type { Signal } from '@preact/signals-core';
+
 export type CustomElement = HTMLElement & Record<string, unknown>;
 
 export type Values = Readonly<Record<string, unknown>>;

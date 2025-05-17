@@ -187,7 +187,10 @@ export function createEventPart(
   });
 }
 
-export function createElementPart(base: Attr): ElementPart {
+export function createElementPart(
+  base: Attr,
+  createSetter: SetterCreator<ElementPart>,
+): ElementPart {
   const host = base.ownerElement!;
 
   host.removeAttribute(base.name);
@@ -195,6 +198,6 @@ export function createElementPart(base: Attr): ElementPart {
   return freeze({
     type: PartType.ELEMENT,
     host,
-    set() {},
+    set: createSetter(() => {}),
   });
 }
