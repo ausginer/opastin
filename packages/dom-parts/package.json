@@ -1,27 +1,44 @@
 {
   "name": "@opastin/dom-parts",
   "version": "0.1.0",
+  "private": true,
   "description": "An implementation of the DOM Parts proposal",
-  "main": "index.js",
-  "type": "module",
-  "scripts": {
-    "clean": "git clean -fx .",
-    "build": "tsx ../../.scripts/build.ts",
-    "test": "vitest --run",
-    "test:watch": "vitest --inspect --no-file-parallelism",
-    "size-limit": "npm run build && size-limit"
+  "homepage": "https://github.com/ausginer/opastin/tree/main/packages/dom-parts#readme",
+  "bugs": {
+    "url": "https://github.com/ausginer/opastin/issues"
   },
+  "license": "Apache-2.0",
+  "author": "Vlad Rindevich <vladrin@vaadin.com> (https://github.com/Lodin)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ausginer/opastin.git",
     "directory": "packages/dom-parts"
   },
-  "author": "Vlad Rindevich <vladrin@vaadin.com> (https://github.com/Lodin)",
-  "license": "Apache-2.0",
-  "bugs": {
-    "url": "https://github.com/ausginer/opastin/issues"
+  "files": [
+    "**/*.js",
+    "**/*.js.map",
+    "**/*.d.ts"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
   },
-  "homepage": "https://github.com/ausginer/opastin#readme",
+  "scripts": {
+    "build": "just build",
+    "clean:build": "just clean-build",
+    "fmt": "just fmt",
+    "fmt:check": "just fmt-check",
+    "lint": "just lint",
+    "lint:fix": "just lint-fix",
+    "size": "just size",
+    "test": "just test",
+    "typecheck": "just typecheck"
+  },
   "size-limit": [
     {
       "path": "index.js"

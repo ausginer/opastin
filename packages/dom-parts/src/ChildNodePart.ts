@@ -1,4 +1,4 @@
-import { Part } from './Part.js';
+import { Part } from './Part.ts';
 
 const $partsByNodes = new WeakMap<Node, ChildNodePart>();
 
@@ -50,7 +50,7 @@ export class ChildNodePart extends Part {
   }
 
   get previousSibling(): Node | ChildNodePart | null {
-    const [{ previousSibling }] = this.#controlledNodes;
+    const { previousSibling } = this.#controlledNodes[0]!;
 
     if (!previousSibling) {
       return null;
@@ -73,7 +73,7 @@ export class ChildNodePart extends Part {
     const element = this.#element;
 
     const value = transformToNode(this.value);
-    const [marker] = this.#controlledNodes;
+    const marker = this.#controlledNodes[0]!;
 
     if (marker.parentNode !== element) {
       throw new Error('Element children were modified outside of the part.');
@@ -84,7 +84,9 @@ export class ChildNodePart extends Part {
       // Skipping the first node, which is the marker.
       // We'll remove it later.
       .drop(1)
-      .forEach((node) => element.removeChild(node));
+      .forEach((node) => {
+        element.removeChild(node);
+      });
 
     if (value == null) {
       const newMarker = document.createTextNode('');

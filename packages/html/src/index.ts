@@ -1,5 +1,5 @@
-export { html, isTemplateResult, type TemplateResult } from './html.js';
-export { render, type RenderOptions } from './render.js';
+export { html, isTemplateResult, type TemplateResult } from './html.ts';
+export { render, type RenderOptions } from './render.ts';
 export {
   type Part,
   PartType,
@@ -9,5 +9,5 @@ export {
   type BooleanAttributePart,
   type ElementPart,
   type EventPart,
-} from './parts.js';
-export { directive, type Directive, isDirective } from './directive.js';
+} from './parts.ts';
+export { directive, type Directive, isDirective } from './directive.ts';

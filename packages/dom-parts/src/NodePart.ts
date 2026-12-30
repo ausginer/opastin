@@ -1,4 +1,4 @@
-import { Part } from './Part.js';
+import { Part } from './Part.ts';
 
 export class NodePart extends Part {
   readonly #node: Node;

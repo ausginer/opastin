@@ -1,4 +1,4 @@
-import { Part } from './Part.js';
+import { Part } from './Part.ts';
 
 export class EventListenerPart extends Part {
   readonly #element: Element;

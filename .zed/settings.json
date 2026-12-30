@@ -1,0 +1,10 @@
+{
+  "lsp": {
+    "typescript-ls": {
+      "binary": {
+        "path": "/workspaces/opastin/node_modules/.bin/tsrs",
+        "arguments": ["--lsp", "--stdio"]
+      }
+    }
+  }
+}

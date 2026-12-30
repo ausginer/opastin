@@ -22,7 +22,7 @@ export function createProtectedProperty<T = unknown>(
   return ((instance, value) => {
     if (value !== undefined) {
       map.set(instance, value);
-      return;
+      return undefined;
     }
 
     return map.get(instance) ?? defaultValue;

@@ -1,4 +1,4 @@
-import type { Committable, HasValue } from './utils.js';
+import type { Committable, HasValue } from './utils.ts';
 
 export abstract class Part<T = unknown> implements HasValue<T>, Committable {
   #value: T;

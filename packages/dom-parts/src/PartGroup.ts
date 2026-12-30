@@ -1,11 +1,11 @@
-import type { Committable, HasValue } from './utils.js';
+import type { Committable, HasValue } from './utils.ts';
 
 let setDirty: (group: PartGroup) => void;
 let setGroup: (fragment: PartFragment, group: PartGroup) => void;
 
 export class PartFragment<T = unknown> implements HasValue<T> {
   static {
-    setGroup = (fragment, group) => {
+    setGroup = (fragment: PartFragment, group: PartGroup): void => {
       fragment.#group = group;
     };
   }
@@ -36,7 +36,7 @@ export class PartFragment<T = unknown> implements HasValue<T> {
 
 export abstract class PartGroup<T = unknown> implements Committable {
   static {
-    setDirty = (group) => {
+    setDirty = (group: PartGroup): void => {
       group.#dirty = true;
     };
   }

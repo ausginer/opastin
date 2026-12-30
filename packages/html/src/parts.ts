@@ -1,11 +1,11 @@
 import type { Signal } from '@preact/signals-core';
-import type { TemplateResult } from './html.js';
+import type { TemplateResult } from './html.ts';
 import {
   assert,
   type CustomElement,
   type MaybeSignal,
   type nothing,
-} from './utils.js';
+} from './utils.ts';
 
 export const PartType = {
   ATTRIBUTE: 1,
@@ -95,7 +95,9 @@ export function createChildPart(
     type: PartType.CHILD,
     host,
     set: createSetter((newValue) => {
-      currentNodes.forEach((node) => host.removeChild(node));
+      currentNodes.forEach((node) => {
+        host.removeChild(node);
+      });
 
       if (newValue == null) {
         return;
@@ -181,8 +183,7 @@ export function createEventPart(
         typeof newValue === 'function',
         'Event listener must be a function',
       );
-      listenerObject.handleEvent =
-        newValue as EventListenerObject['handleEvent'];
+      listenerObject.handleEvent = newValue;
     }),
   });
 }

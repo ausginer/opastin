@@ -1,11 +1,11 @@
 import { Signal } from '@preact/signals-core';
-import { isDirective } from './directive.js';
-import Disconnector from './disconnector.js';
+import { isDirective } from './directive.ts';
+import Disconnector from './disconnector.ts';
 import {
   isTemplateResult,
   isTemplateResultArray,
   type TemplateResult,
-} from './html.js';
+} from './html.ts';
 import {
   createAttributePart,
   createBooleanAttributePart,
@@ -16,8 +16,8 @@ import {
   type Part,
   type PartValue,
   type StripExternalValueTypes,
-} from './parts.js';
-import { nothing, type Values, walkTree } from './utils.js';
+} from './parts.ts';
+import { nothing, type Values, walkTree } from './utils.ts';
 
 const ID_PATTERN = /(\{\{opastin-[0-9]+\}\})/iu;
 
@@ -140,7 +140,7 @@ export function renderRaw(
   const values: Record<string, unknown> = {};
 
   for (let i = 0; i < strings.length; i++) {
-    const string = strings[i];
+    const string = strings[i]!;
     const value = _v[i];
 
     if (
@@ -156,7 +156,7 @@ export function renderRaw(
       str += string + id;
       values[id] = value;
     } else {
-      // eslint-disable-next-line @typescript-eslint/no-base-to-string,@typescript-eslint/restrict-plus-operands
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-plus-operands
       str += string + (value ?? '');
     }
   }
@@ -190,10 +190,11 @@ export function renderRaw(
 
   for (const node of walkTree(
     fragment,
-    // eslint-disable-next-line no-bitwise
+
+    // oxlint-disable-next-line no-bitwise
     NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_COMMENT,
   )) {
-    // eslint-disable-next-line default-case
+    // oxlint-disable-next-line default-case
     switch (node.nodeType) {
       case Node.COMMENT_NODE:
         processNode(node as Comment, values, disconnector);

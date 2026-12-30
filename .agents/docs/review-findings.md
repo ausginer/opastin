@@ -1,0 +1,47 @@
+# Review findings
+
+> Retrieved before writing anything into a review report, including a report with no findings.
+
+What a finding is, and how a review pass reports it.
+
+## Problem reports
+
+- Finding
+- Current behavior / contract
+- Why it is a problem
+- Evidence / reproduction
+- Required property
+
+Describe **what is wrong and what property must hold**, not how to fix it. Avoid putting proposed fixes into review documents unless choosing the fix is itself the task.
+
+## Artifacts
+
+`packages/<pkg>/.plan/reviews/<round>/<topic>-<author>.md`; consolidation as `<round>-summary.md`. A round whose subject is the repository rather than one package writes to `.plan/reviews/<round>/` instead.
+
+A report carries three things, because the consolidator decides with each of them:
+
+- **the commit files were read at** — reports from different trees cannot be merged;
+- **scope** — what the pass covered and what it did not, so a silent area is distinguishable from a clean one;
+- **findings** — each with a reviewer-local id (`cleanup-1`, `integrity-3`), a tier, a one-line claim, and its evidence.
+
+A null result is a result and is stated explicitly. _The forward pass found no surviving machinery_ is an outcome; silence is not.
+
+**A number comes from its allocator, and no review allocates one.** A decision's number, and each number of a family that a scope's row in `entry.ts` names as `minted`, comes from `.scripts/next-id.sh`, which an architect runs when the entry is recorded. A finding's number is its issue's, which GitHub allocates. A summary proposes a decision without a number.
+
+**No pass or summary gives a finding a number.** A finding that the reviewed branch repairs keeps its local id in the review file. A finding that outlives the branch is an issue, which the architect opens as [`findings.md`](findings.md#registering) says. The summary maps it as `Local → #N`, filled in when the issue exists.
+
+**One series, one allocating register, and the register is the scope's.** The repository's record allocates its `RD-`, and each decision is a file in `.plan/decisions/`. A repository-level finding proposed into a package's register is the wrong family and the wrong home, and is refused there rather than renumbered.
+
+**A summary's headings must not claim the ids they propose.** `#### RD-39` and a pass-local `### reviewer-1` both open with something matching `[A-Za-z][A-Za-z0-9]*-\d+`, so both claim it wherever they sit; a proposal that claims an id it was not given leaves a canonical sighting behind that no register carries. Keep the identifier out of the heading's opening position, or put the local name outside the grammar — a letter after the hyphen, as `TE-D12` does.
+
+## Tier
+
+**Tier is assigned by consequence.** Never by provenance, and never by how many lenses reported it.
+
+| Tier | What it means |
+| --- | --- |
+| **A** | A correctly integrated consumer observes something different at runtime: rendering, behaviour, timing, or a published value |
+| **B** | No program behaviour changes, but a correct integrator can be misled by what the package says, **or** an instrument the repository relies on is unsound |
+| **C** | Internal only: no consumer-observable effect, and nothing the repository relies on depends on it |
+
+A finding that is _systematic_ rather than isolated does not change tier — it changes priority **within** one. That distinction is the whole of the vocabulary's job: without it, passes split on identical evidence, one arguing from consequence and another from provenance.

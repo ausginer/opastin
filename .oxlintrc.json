@@ -1,0 +1,67 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./.oxlintrc.migrated.json"],
+  "plugins": ["typescript", "unicorn", "import"],
+  "categories": {
+    "correctness": "off"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "ignorePatterns": [
+    "**/.plan/**/*",
+    ".nx/**/*",
+    ".vite/**/*",
+    ".claude/worktrees/**/*",
+    "packages/**/*.js",
+    "packages/**/*.js.map",
+    "packages/*/*.d.ts",
+    "packages/*/*.d.ts.map",
+    "packages/*/directives/**/*"
+  ],
+  "rules": {
+    // The repository's source doesn't meet these two type-aware rules yet:
+    // each reports in most packages, and turning one on is a source change of
+    // its own. ESLint turns both off in `eslint.config.ts` as rules that oxlint
+    // runs, so this is the one place that decides them.
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/promise-function-async": "off"
+  },
+  "overrides": [
+    {
+      // Custom rules.
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        "max-params": "allow",
+        "import/no-unassigned-import": "allow",
+        "typescript/no-empty-object-type": "allow",
+        // The type-aware form of `no-empty-object-type`: it reports a type
+        // that resolves to `{}` rather than one written as `{}`.
+        "typescript/no-generated-empty-object-type": "allow",
+        "prefer-default-export": "allow",
+        "preserve-caught-error": "allow",
+        "no-void": "allow",
+        "no-shadow": "allow",
+        // Broken. Cannot disable inline
+        "import/unambiguous": "allow",
+        // Broken. Many false positives
+        "typescript/no-unnecessary-condition": "allow",
+        // The owner's decision on these two: "`import/no-duplicates`
+        // оставляем (включаем), а `no-use-before-define` предлагаю
+        // выключить." ("We keep `import/no-duplicates` (turn it on), and I
+        // suggest turning `no-use-before-define` off.")
+        // `eslint.base.config.ts` turns off ESLint's forms of both, so oxlint
+        // is the only linter that would run them.
+        "no-use-before-define": "off",
+        "import/no-duplicates": ["error", { "prefer-inline": true }],
+        // `void` as a `this` parameter, which a `@bind` method read detached
+        // declares, passes, and `void` elsewhere is still reported.
+        //
+        "typescript/no-invalid-void-type": [
+          "error",
+          { "allowAsThisParameter": true }
+        ]
+      }
+    }
+  ]
+}
