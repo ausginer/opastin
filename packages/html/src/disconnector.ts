@@ -1,6 +1,6 @@
 import { signal, type Signal } from '@preact/signals-core';
-import type { Part } from './parts.js';
-import { walkTree } from './utils.js';
+import type { Part } from './parts.ts';
+import { walkTree } from './utils.ts';
 
 export default class Disconnector {
   readonly #signal: Signal<readonly MutationRecord[]> = signal([]);

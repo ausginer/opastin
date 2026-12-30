@@ -1,0 +1,12 @@
+# A text file has LF on disk whatever `core.autocrlf` and `core.eol` say: a
+# shell script doesn't start with CRLF, and oxfmt refuses it. Git finds the
+# binary files itself.
+* text=auto eol=lf
+
+# Saved transcripts under a record's checks/ keep their output byte for byte,
+# so git converts no line end in them, and `git diff --check` doesn't report
+# their trailing whitespace.
+**/.plan/**/checks/** -text -whitespace
+
+# The screens that the test of clear-session.sh reads, as a terminal gave them.
+.scripts/clear-session-screens/** -text -whitespace

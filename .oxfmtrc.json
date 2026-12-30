@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": ["**/.plan/**/checks/**"],
+  "singleQuote": true,
+  "printWidth": 80,
+  "trailingComma": "all",
+  "embeddedLanguageFormatting": "off",
+  "proseWrap": "never",
+  "insertFinalNewline": true
+}

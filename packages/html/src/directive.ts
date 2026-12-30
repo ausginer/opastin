@@ -1,10 +1,11 @@
-import type { Part } from './parts.js';
-import type { Unsubscribe } from './utils.js';
+import type { Part } from './parts.ts';
+import type { Unsubscribe } from './utils.ts';
 
 const $directive: unique symbol = Symbol('directive');
 
 export type Directive = Readonly<{
   brand: typeof $directive;
+  // oxlint-disable-next-line typescript/no-invalid-void-type
   call(part: Part): Unsubscribe | undefined | void;
 }>;
 

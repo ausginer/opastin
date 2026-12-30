@@ -1,18 +1,21 @@
 {
-  "workspaceLayout": {
-    "libsDir": "packages"
-  },
-  "affected": {
-    "defaultBase": "main"
-  },
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "targetDefaults": {
     "build": {
       "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "lint:fix": {
+      "dependsOn": ["^build"]
+    },
+    "size": {
+      "dependsOn": ["^build"]
     }
   },
-  "release": {
-    "projects": [
-      "packages/*"
-    ]
-  }
+  "analytics": false
 }

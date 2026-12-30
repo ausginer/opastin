@@ -1,0 +1,321 @@
+# The repository's verification: formatting, lint and types, and the test suite
+# in Chromium, Firefox and Playwright's WebKit, on Linux and headless. `scope`
+# gives each run one of three modes. A `full` run has every job but `records`:
+# the merge queue's, one started by hand, and a pull request's that changes how
+# the engines are installed, configured or chosen. A `chromium` run leaves out
+# `firefox` and `webkit`: every other pull request's, and the push run of a
+# commit that has passed a full run. A run whose head commit carries `[noci]`,
+# and whose changes since the last verified commit are records or Markdown, is
+# `reduced`: only `records` runs.
+# `verify` is the one check that the branch rule requires. `system-deps`
+# fetches the engines' system packages before any test job starts, and each job
+# that launches a browser installs them offline from the cache.
+# A `merge_group` run is the merge queue's `verify` for an entry, on the merge
+# group's commit.
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+# A newer run for the same pull request cancels the older one. A run for a push
+# to `main`, and a `merge_group` run, has the group of its own commit and is
+# never cancelled.
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 26
+  # The aube that `package.json`'s `packageManager` names. Each job installs it
+  # with npm's one command, outside the checkout, so that npm doesn't read the
+  # repository's `.npmrc`.
+  AUBE_VERSION: 2.10.0
+
+# The timeouts are upper bounds chosen before any run. Set each to about twice
+# the job's longest run once there are some.
+jobs:
+  # Decides the run's mode, by the rules at the top of the script. It installs
+  # nothing: the script uses Node's built-in modules, `git` and `gh`. It also
+  # fails when the record claims one address twice, because it is the job that a
+  # run of every mode requires.
+  scope:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: node .scripts/checks/ci-scope.ts
+      - run: .scripts/entry.sh --duplicates
+
+  # A reduced run's checks: the gate's checks that read records and Markdown.
+  # `oxfmt` formats both, and the record resolver's tests resolve an entry of
+  # the real record.
+  records:
+    needs: scope
+    if: github.event.pull_request.draft != true && needs.scope.outputs.mode == 'reduced'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install aube
+        id: aube
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install -g "@endevco/aube@$AUBE_VERSION"
+          echo "store=$(aube store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.aube.outputs.store }}
+          key: aube-${{ runner.os }}-${{ env.AUBE_VERSION }}-${{ hashFiles('package-lock.json') }}
+      - run: aube ci
+      - run: aube exec just fmt-check
+      - run: aube exec -- just test --project repo .scripts/records/entry.node.test.ts
+
+  # Fetches each engine's system packages once per cache key, before any test
+  # job starts, and installs nothing. Playwright still chooses the packages: apt runs its
+  # `install-deps` in download-only mode, so it downloads what Playwright's
+  # install would on this image. A hit ends after the lookup. Each leg saves its own engine, so a re-run after a
+  # timeout doesn't fetch that engine again. A set that the image already has
+  # saves an empty directory, which `actions/cache` stores, and the test jobs
+  # read it as a hit. The limit covers WebKit's 125 MB from a slow mirror. When
+  # every test job's restore hits, it is the only place a slow mirror can fail
+  # a run. A test job whose own restore misses falls back to the mirror, and on
+  # a slow one it can time out. A `chromium` run
+  # fetches all three sets too: other branches restore what `main`'s runs saved,
+  # and those are `chromium` runs.
+  system-deps:
+    needs: scope
+    if: github.event.pull_request.draft != true && needs.scope.outputs.mode != 'reduced'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: key
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: .github/actions/browser/key.sh "$ENGINE"
+      - id: lookup
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.key.outputs.dir }}
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - if: steps.lookup.outputs.cache-hit != 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - if: steps.lookup.outputs.cache-hit != 'true'
+        name: Install aube
+        id: aube
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install -g "@endevco/aube@$AUBE_VERSION"
+          echo "store=$(aube store path)" >> "$GITHUB_OUTPUT"
+      - if: steps.lookup.outputs.cache-hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.aube.outputs.store }}
+          key: aube-${{ runner.os }}-${{ env.AUBE_VERSION }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.lookup.outputs.cache-hit != 'true'
+        run: aube ci
+      # apt reads the configuration as root, under Playwright's sudo, and
+      # leaves its lock and partial downloads beside the archives.
+      - if: steps.lookup.outputs.cache-hit != 'true'
+        name: Download the system packages
+        env:
+          ENGINE: ${{ matrix.engine }}
+          DIR: ${{ steps.key.outputs.dir }}
+        run: |
+          echo "ImageOS: $ImageOS, ImageVersion: $ImageVersion"
+          mkdir -p "${DIR:?}/partial"
+          printf 'APT::Get::Download-Only "true";\nDir::Cache::archives "%s/";\n' "$DIR" |
+            sudo tee /etc/apt/apt.conf.d/99-system-deps
+          aube exec -- playwright install-deps "$ENGINE"
+          sudo rm -rf /etc/apt/apt.conf.d/99-system-deps "${DIR:?}/partial" "${DIR:?}/lock"
+          sudo chown -R "$(id -un)" "$DIR"
+          echo "$(find "$DIR" -name '*.deb' | wc -l) archives, $(du -sh "$DIR" | cut -f1)"
+      - if: steps.lookup.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.key.outputs.dir }}
+          key: ${{ steps.key.outputs.key }}
+
+  static:
+    needs: scope
+    if: github.event.pull_request.draft != true && needs.scope.outputs.mode != 'reduced'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install aube
+        id: aube
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install -g "@endevco/aube@$AUBE_VERSION"
+          echo "store=$(aube store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.aube.outputs.store }}
+          key: aube-${{ runner.os }}-${{ env.AUBE_VERSION }}-${{ hashFiles('package-lock.json') }}
+      - run: aube ci
+      - run: aube exec just fmt-check
+      - run: aube exec just lint
+      - run: aube exec just typecheck
+
+  chromium:
+    needs: [scope, system-deps]
+    if: github.event.pull_request.draft != true && needs.scope.outputs.mode != 'reduced'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install aube
+        id: aube
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install -g "@endevco/aube@$AUBE_VERSION"
+          echo "store=$(aube store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.aube.outputs.store }}
+          key: aube-${{ runner.os }}-${{ env.AUBE_VERSION }}-${{ hashFiles('package-lock.json') }}
+      - run: aube ci
+      - uses: ./.github/actions/browser
+        with:
+          engine: chromium
+      - run: aube exec -- just test
+
+  firefox:
+    needs: [scope, system-deps]
+    if: github.event.pull_request.draft != true && needs.scope.outputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install aube
+        id: aube
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install -g "@endevco/aube@$AUBE_VERSION"
+          echo "store=$(aube store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.aube.outputs.store }}
+          key: aube-${{ runner.os }}-${{ env.AUBE_VERSION }}-${{ hashFiles('package-lock.json') }}
+      - run: aube ci
+      - uses: ./.github/actions/browser
+        with:
+          engine: firefox
+      - run: aube exec -- just test --project '*/firefox'
+        env:
+          OP_TEST_ENGINES: firefox
+
+  # Playwright's WebKit build, headless on Linux, through the provider that
+  # Chromium and Firefox use.
+  webkit:
+    needs: [scope, system-deps]
+    if: github.event.pull_request.draft != true && needs.scope.outputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install aube
+        id: aube
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install -g "@endevco/aube@$AUBE_VERSION"
+          echo "store=$(aube store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.aube.outputs.store }}
+          key: aube-${{ runner.os }}-${{ env.AUBE_VERSION }}-${{ hashFiles('package-lock.json') }}
+      - run: aube ci
+      - uses: ./.github/actions/browser
+        with:
+          engine: webkit
+      - run: aube exec -- just test --project '*/webkit'
+        env:
+          OP_TEST_ENGINES: webkit
+
+  # Succeeds only if `scope` succeeded and named a mode, every job of that mode
+  # succeeded, and every other job of the gate was skipped. A cancelled or failed
+  # job fails it in every mode.
+  verify:
+    if: always() && github.event.pull_request.draft != true
+    needs: [scope, records, system-deps, static, chromium, firefox, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+          MODE: ${{ needs.scope.outputs.mode }}
+        run: |
+          failed=0
+          expect() {
+            result="$(jq -r --arg job "$1" '.[$job].result' <<< "$NEEDS")"
+            echo "$1: $result, expected $2"
+            [ "$result" = "$2" ] || failed=1
+          }
+          chromium='system-deps static chromium'
+          case "$MODE" in
+            full) ran="$chromium firefox webkit" ;;
+            chromium) ran="$chromium" ;;
+            reduced) ran=records ;;
+            *)
+              echo "scope named no mode: '$MODE'"
+              ran=
+              failed=1
+              ;;
+          esac
+          for job in scope $ran; do expect "$job" success; done
+          for job in $(jq -r 'keys[]' <<< "$NEEDS"); do
+            case " scope $ran " in
+              *" $job "*) ;;
+              *) expect "$job" skipped ;;
+            esac
+          done
+          exit "$failed"

@@ -1,5 +1,5 @@
-import { Part } from './Part.js';
-import type { CustomElement } from './utils.js';
+import { Part } from './Part.ts';
+import type { CustomElement } from './utils.ts';
 
 export class PropertyPart extends Part {
   readonly #element: Element;

@@ -1,6 +1,6 @@
 import type { AbstractConstructor } from 'type-fest';
-import { Part } from './Part.js';
-import { PartFragment, PartGroup } from './PartGroup.js';
+import { Part } from './Part.ts';
+import { PartFragment, PartGroup } from './PartGroup.ts';
 
 function withBase<T extends AbstractConstructor<object>>(
   ctr: T,
@@ -37,7 +37,7 @@ const AbstractAttributePart: AbstractConstructor<
 
 export class AttributePart extends AbstractAttributePart {
   static {
-    attributePartOriginalGetter = (instance: AttributePart) =>
+    attributePartOriginalGetter = (instance: AttributePart): Attr =>
       instance.#original;
   }
 
@@ -76,7 +76,7 @@ const AbstractAttributePartGroup: AbstractConstructor<PartGroup<string>> =
 
 export class AttributePartGroup extends AbstractAttributePartGroup {
   static {
-    attributePartGroupOriginalGetter = (instance: AttributePartGroup) =>
+    attributePartGroupOriginalGetter = (instance: AttributePartGroup): Attr =>
       instance.#original;
   }
 
