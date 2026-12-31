@@ -1,11 +1,10 @@
 # opastin
 
-A signal-based HTML templating and web component implementation.
+A signal-based component framework that renders on the server and hydrates in the browser.
 
 | Package | What it is |
 | --- | --- |
-| [`@opastin/html`](packages/html) | Tagged HTML templates whose values can be signals and directives |
-| [`@opastin/dom-parts`](packages/dom-parts) | An experiment with the DOM Parts proposal. It exports nothing yet |
+| [`@opastinjs/parts`](packages/parts) | The template format, a template's HTML on the server, and the parts that write into the DOM. It exports nothing yet |
 
 Nothing here is released.
 

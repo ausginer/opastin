@@ -26,6 +26,10 @@
 *.tgz
 *.patch
 
+# The coordinator's own files, in the main checkout.
+/.coordinator/
+/owner-stack.md
+
 .agents/codex
 .claude/worktrees
 .claude/settings.local.json
