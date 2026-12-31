@@ -1,0 +1,10 @@
+import { mount, effect, signal } from '../parts/reactive.js';
+import * as CountrySearch from './nested/CountrySearch.js';
+import { Translate, en, toRussian } from './translate.js';
+const { countries, props } = JSON.parse(document.getElementById('d').textContent);
+const translate = signal(en);
+const { refs } = mount(CountrySearch, { countries, ...props }, document.getElementById('app'), { hydrate: true, provide: new Map([[Translate, translate]]) });
+window.signal = { runs: 0, size: 0, fi: null };
+effect(() => { const m = refs.row.value; window.signal = { runs: window.signal.runs + 1, size: m.size, fi: m.get('FI')?.querySelector('input').checked ?? null, empty: refs.empty.value !== null }; });
+window.language = (l) => (translate.value = l === 'ru' ? toRussian : en);
+window.ready = true;

@@ -1,0 +1,1 @@
+{"compilerOptions":{"strict":true,"jsx":"react-jsx","jsxImportSource":"ui","module":"nodenext","target":"esnext","rootDir":"src","outDir":"out","types":[],"lib":["esnext","dom"],"skipLibCheck":true},"include":["src"]}

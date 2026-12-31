@@ -1,0 +1,15 @@
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+const pw = createRequire('/workspaces/material-x/package.json')('playwright');
+const b = await pw.webkit.launch(), p = await b.newPage(), log = [];
+p.on('pageerror', (e) => log.push('error ' + e.message));
+p.on('console', (m) => log.push('console ' + m.text()));
+p.on('request', (r) => log.push('request ' + r.url()));
+const headers = process.argv[2] === 'plain' ? {} : { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' };
+await p.route('**/*', (r) => { const path = new URL(r.request().url()).pathname; log.push('route ' + path);
+  return path === '/' ? r.fulfill({ headers, contentType: 'text/html', body: '<!doctype html><meta charset=utf-8><div id=main></div><script>window.inline=1</script><script type=module src=/ours.js></script>' }) : r.fulfill({ headers, contentType: 'text/javascript', body: readFileSync('dist' + path) }); });
+const t0 = Date.now();
+await p.goto('http://bench.test/', { waitUntil: 'commit', timeout: 10000 }).catch((e) => log.push('goto ' + e.message.split('\n')[0]));
+await p.waitForTimeout(8000);
+log.push('state ' + JSON.stringify(await p.evaluate(() => ({ inline: window.inline, result: !!window.result, rows: document.querySelectorAll('tr').length, url: location.href })).catch((e) => e.message)));
+console.log(log.join('\n')); await b.close();
