@@ -1,0 +1,104 @@
+VARIANT=nested (exit 0)
+chromium fresh 80/80  | updates 80/80  | hydration: mutations 0 elements/7 text, 0 elements/7 text, 0 elements/7 text, 0 elements/7 text… max 0 comments 0,0,0,0,0,0,0,0,0,0,0,0 nodes kept true next same | early input "same" | controls {"wrongModel":"detected","foreignReorder":"detected"} | leaks {"all":1010,"finl":14,"zz":11,"back":1010,"again":14,"runsWhenOneRowIsShownAndTripChanges":5,"afterDispose":0}
+    mismatch {"case":"fewer countries","detected":2,"mainKept":true,"result":"same"}
+    mismatch {"case":"another language","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"one row differs","detected":1,"mainKept":true,"result":"same"}
+    typed land before the script   {"status":"29 found","rows":29,"checked":"Finland","chips":"Finland","signal":{"runs":1,"size":29,"fi":true,"empty":false}}
+    checked Iceland                {"status":"29 found","rows":29,"checked":"Finland,Iceland","chips":"Finland,Iceland","signal":{"runs":1,"size":29,"fi":true,"empty":false}}
+    removed the Finland chip       {"status":"29 found","rows":29,"checked":"Iceland","chips":"Iceland","signal":{"runs":1,"size":29,"fi":true,"empty":false}}
+    cleared the query              {"status":"250 found","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false,"empty":false}}
+    switched the language          {"status":"250 найдено","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false,"empty":false},"trip":"Ваша поездка","heading":"Результаты"}
+    typed zz                       {"status":"0 найдено","rows":0,"checked":"","chips":"Iceland","signal":{"runs":3,"size":0,"fi":null,"empty":true},"note":"Ничего не найдено"}
+    errors none
+firefox  fresh 80/80  | updates 80/80  | hydration: mutations 0 elements/7 text, 0 elements/7 text, 0 elements/7 text, 0 elements/7 text… max 0 comments 0,0,0,0,0,0,0,0,0,0,0,0 nodes kept true next same | early input "same" | controls {"wrongModel":"detected","foreignReorder":"detected"} | leaks {"all":1010,"finl":14,"zz":11,"back":1010,"again":14,"runsWhenOneRowIsShownAndTripChanges":5,"afterDispose":0}
+    mismatch {"case":"fewer countries","detected":2,"mainKept":true,"result":"same"}
+    mismatch {"case":"another language","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"one row differs","detected":1,"mainKept":true,"result":"same"}
+    typed land before the script   {"status":"29 found","rows":29,"checked":"Finland","chips":"Finland","signal":{"runs":1,"size":29,"fi":true,"empty":false}}
+    checked Iceland                {"status":"29 found","rows":29,"checked":"Finland,Iceland","chips":"Finland,Iceland","signal":{"runs":1,"size":29,"fi":true,"empty":false}}
+    removed the Finland chip       {"status":"29 found","rows":29,"checked":"Iceland","chips":"Iceland","signal":{"runs":1,"size":29,"fi":true,"empty":false}}
+    cleared the query              {"status":"250 found","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false,"empty":false}}
+    switched the language          {"status":"250 найдено","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false,"empty":false},"trip":"Ваша поездка","heading":"Результаты"}
+    typed zz                       {"status":"0 найдено","rows":0,"checked":"","chips":"Iceland","signal":{"runs":3,"size":0,"fi":null,"empty":true},"note":"Ничего не найдено"}
+    errors none
+webkit   fresh 80/80  | updates 80/80  | hydration: mutations 0 elements/7 text, 0 elements/7 text, 0 elements/7 text, 0 elements/7 text… max 0 comments 0,0,0,0,0,0,0,0,0,0,0,0 nodes kept true next same | early input "same" | controls {"wrongModel":"detected","foreignReorder":"detected"} | leaks {"all":1010,"finl":14,"zz":11,"back":1010,"again":14,"runsWhenOneRowIsShownAndTripChanges":5,"afterDispose":0}
+    mismatch {"case":"fewer countries","detected":2,"mainKept":true,"result":"same"}
+    mismatch {"case":"another language","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"one row differs","detected":1,"mainKept":true,"result":"same"}
+    typed land before the script   {"status":"29 found","rows":29,"checked":"Finland","chips":"Finland","signal":{"runs":1,"size":29,"fi":true,"empty":false}}
+    checked Iceland                {"status":"29 found","rows":29,"checked":"Finland,Iceland","chips":"Finland,Iceland","signal":{"runs":1,"size":29,"fi":true,"empty":false}}
+    removed the Finland chip       {"status":"29 found","rows":29,"checked":"Iceland","chips":"Iceland","signal":{"runs":1,"size":29,"fi":true,"empty":false}}
+    cleared the query              {"status":"250 found","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false,"empty":false}}
+    switched the language          {"status":"250 найдено","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false,"empty":false},"trip":"Ваша поездка","heading":"Результаты"}
+    typed zz                       {"status":"0 найдено","rows":0,"checked":"","chips":"Iceland","signal":{"runs":3,"size":0,"fi":null,"empty":true},"note":"Ничего не найдено"}
+    errors none
+
+VARIANT=parts-preact (exit 0)
+chromium fresh 80/80  | updates 80/80  | hydration: mutations 0 elements/6 text, 0 elements/6 text, 0 elements/6 text, 0 elements/6 text… max 0 comments 0,0,0,0,0,0,0,0,0,0,0,0 nodes kept true next same | early input "same" | controls {"wrongModel":"detected","foreignReorder":"detected"} | leaks {"all":1007,"finl":11,"zz":7,"back":1007,"again":11,"runsWhenOneRowIsShownAndTripChanges":3,"afterDispose":0}
+    mismatch {"case":"fewer countries","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"another language","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"one row differs","detected":1,"mainKept":false,"result":"same"}
+    typed land before the script   {"status":"29 found","rows":29,"checked":"Finland","chips":"Finland","signal":{"runs":1,"size":29,"fi":true}}
+    checked Iceland                {"status":"29 found","rows":29,"checked":"Finland,Iceland","chips":"Finland,Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    removed the Finland chip       {"status":"29 found","rows":29,"checked":"Iceland","chips":"Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    cleared the query              {"status":"250 found","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false}}
+    switched the language          {"status":"250 найдено","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false},"trip":"Ваша поездка","heading":null}
+    typed zz                       {"status":"0 найдено","rows":0,"checked":"","chips":"Iceland","signal":{"runs":3,"size":0,"fi":null},"note":""}
+    errors none
+firefox  fresh 80/80  | updates 80/80  | hydration: mutations 0 elements/6 text, 0 elements/6 text, 0 elements/6 text, 0 elements/6 text… max 0 comments 0,0,0,0,0,0,0,0,0,0,0,0 nodes kept true next same | early input "same" | controls {"wrongModel":"detected","foreignReorder":"detected"} | leaks {"all":1007,"finl":11,"zz":7,"back":1007,"again":11,"runsWhenOneRowIsShownAndTripChanges":3,"afterDispose":0}
+    mismatch {"case":"fewer countries","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"another language","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"one row differs","detected":1,"mainKept":false,"result":"same"}
+    typed land before the script   {"status":"29 found","rows":29,"checked":"Finland","chips":"Finland","signal":{"runs":1,"size":29,"fi":true}}
+    checked Iceland                {"status":"29 found","rows":29,"checked":"Finland,Iceland","chips":"Finland,Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    removed the Finland chip       {"status":"29 found","rows":29,"checked":"Iceland","chips":"Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    cleared the query              {"status":"250 found","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false}}
+    switched the language          {"status":"250 найдено","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false},"trip":"Ваша поездка","heading":null}
+    typed zz                       {"status":"0 найдено","rows":0,"checked":"","chips":"Iceland","signal":{"runs":3,"size":0,"fi":null},"note":""}
+    errors none
+webkit   fresh 80/80  | updates 80/80  | hydration: mutations 0 elements/6 text, 0 elements/6 text, 0 elements/6 text, 0 elements/6 text… max 0 comments 0,0,0,0,0,0,0,0,0,0,0,0 nodes kept true next same | early input "same" | controls {"wrongModel":"detected","foreignReorder":"detected"} | leaks {"all":1007,"finl":11,"zz":7,"back":1007,"again":11,"runsWhenOneRowIsShownAndTripChanges":3,"afterDispose":0}
+    mismatch {"case":"fewer countries","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"another language","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"one row differs","detected":1,"mainKept":false,"result":"same"}
+    typed land before the script   {"status":"29 found","rows":29,"checked":"Finland","chips":"Finland","signal":{"runs":1,"size":29,"fi":true}}
+    checked Iceland                {"status":"29 found","rows":29,"checked":"Finland,Iceland","chips":"Finland,Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    removed the Finland chip       {"status":"29 found","rows":29,"checked":"Iceland","chips":"Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    cleared the query              {"status":"250 found","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false}}
+    switched the language          {"status":"250 найдено","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false},"trip":"Ваша поездка","heading":null}
+    typed zz                       {"status":"0 найдено","rows":0,"checked":"","chips":"Iceland","signal":{"runs":3,"size":0,"fi":null},"note":""}
+    errors none
+
+VARIANT=parts-alien (exit 0)
+chromium fresh 80/80  | updates 80/80  | hydration: mutations 0 elements/6 text, 0 elements/6 text, 0 elements/6 text, 0 elements/6 text… max 0 comments 0,0,0,0,0,0,0,0,0,0,0,0 nodes kept true next same | early input "same" | controls {"wrongModel":"detected","foreignReorder":"detected"} | leaks {"all":1007,"finl":11,"zz":7,"back":1007,"again":11,"runsWhenOneRowIsShownAndTripChanges":3,"afterDispose":0}
+    mismatch {"case":"fewer countries","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"another language","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"one row differs","detected":1,"mainKept":false,"result":"same"}
+    typed land before the script   {"status":"29 found","rows":29,"checked":"Finland","chips":"Finland","signal":{"runs":1,"size":29,"fi":true}}
+    checked Iceland                {"status":"29 found","rows":29,"checked":"Finland,Iceland","chips":"Finland,Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    removed the Finland chip       {"status":"29 found","rows":29,"checked":"Iceland","chips":"Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    cleared the query              {"status":"250 found","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false}}
+    switched the language          {"status":"250 найдено","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false},"trip":"Ваша поездка","heading":null}
+    typed zz                       {"status":"0 найдено","rows":0,"checked":"","chips":"Iceland","signal":{"runs":3,"size":0,"fi":null},"note":""}
+    errors none
+firefox  fresh 80/80  | updates 80/80  | hydration: mutations 0 elements/6 text, 0 elements/6 text, 0 elements/6 text, 0 elements/6 text… max 0 comments 0,0,0,0,0,0,0,0,0,0,0,0 nodes kept true next same | early input "same" | controls {"wrongModel":"detected","foreignReorder":"detected"} | leaks {"all":1007,"finl":11,"zz":7,"back":1007,"again":11,"runsWhenOneRowIsShownAndTripChanges":3,"afterDispose":0}
+    mismatch {"case":"fewer countries","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"another language","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"one row differs","detected":1,"mainKept":false,"result":"same"}
+    typed land before the script   {"status":"29 found","rows":29,"checked":"Finland","chips":"Finland","signal":{"runs":1,"size":29,"fi":true}}
+    checked Iceland                {"status":"29 found","rows":29,"checked":"Finland,Iceland","chips":"Finland,Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    removed the Finland chip       {"status":"29 found","rows":29,"checked":"Iceland","chips":"Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    cleared the query              {"status":"250 found","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false}}
+    switched the language          {"status":"250 найдено","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false},"trip":"Ваша поездка","heading":null}
+    typed zz                       {"status":"0 найдено","rows":0,"checked":"","chips":"Iceland","signal":{"runs":3,"size":0,"fi":null},"note":""}
+    errors none
+webkit   fresh 80/80  | updates 80/80  | hydration: mutations 0 elements/6 text, 0 elements/6 text, 0 elements/6 text, 0 elements/6 text… max 0 comments 0,0,0,0,0,0,0,0,0,0,0,0 nodes kept true next same | early input "same" | controls {"wrongModel":"detected","foreignReorder":"detected"} | leaks {"all":1007,"finl":11,"zz":7,"back":1007,"again":11,"runsWhenOneRowIsShownAndTripChanges":3,"afterDispose":0}
+    mismatch {"case":"fewer countries","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"another language","detected":1,"mainKept":false,"result":"same"}
+    mismatch {"case":"one row differs","detected":1,"mainKept":false,"result":"same"}
+    typed land before the script   {"status":"29 found","rows":29,"checked":"Finland","chips":"Finland","signal":{"runs":1,"size":29,"fi":true}}
+    checked Iceland                {"status":"29 found","rows":29,"checked":"Finland,Iceland","chips":"Finland,Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    removed the Finland chip       {"status":"29 found","rows":29,"checked":"Iceland","chips":"Iceland","signal":{"runs":1,"size":29,"fi":true}}
+    cleared the query              {"status":"250 found","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false}}
+    switched the language          {"status":"250 найдено","rows":250,"checked":"Iceland","chips":"Iceland","signal":{"runs":2,"size":250,"fi":false},"trip":"Ваша поездка","heading":null}
+    typed zz                       {"status":"0 найдено","rows":0,"checked":"","chips":"Iceland","signal":{"runs":3,"size":0,"fi":null},"note":""}
+    errors none
