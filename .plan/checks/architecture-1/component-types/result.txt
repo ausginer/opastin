@@ -1,0 +1,6 @@
+tsc 6.0.3 and tsrs 7.1.0-beta.tsrs8, tsc -p tsconfig.json: the same two errors, both in wrongorder.tsx, where runtime stands before view. The @ts-expect-error lines in the other files are the negative controls.
+
+wrongorder.tsx(5,50): error TS2339: Property 'p' does not exist on type 'Live<{}>'.
+wrongorder.tsx(6,2): error TS2322: Type '(_: { query?: string | undefined; }, { query }: { query: string; }, refs: { p: HTMLParagraphElement; }) => unknown' is not assignable to type '(props: { query?: string | undefined; }, model: { query: string; }, refs: {}) => unknown'.
+  Types of parameters 'refs' and 'refs' are incompatible.
+    Property 'p' is missing in type '{}' but required in type '{ p: HTMLParagraphElement; }'.

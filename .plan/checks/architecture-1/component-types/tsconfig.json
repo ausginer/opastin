@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"esnext","module":"nodenext","moduleResolution":"nodenext","lib":["esnext","dom","dom.iterable"],"strict":true,"jsx":"preserve","noEmit":true,"allowImportingTsExtensions":true,"skipLibCheck":true,"types":[],"noUncheckedIndexedAccess":true},"include":["*.ts","*.tsx"]}

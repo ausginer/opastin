@@ -1,0 +1,51 @@
+chromium 158.0.8127.18
+   crlfRaw            DIFFERS "a\nb"                           innerHTML same     | prototype child: mismatch | only: mismatch
+   crlfRef            equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   crRef              equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   pre                DIFFERS "b"                              innerHTML same     | prototype child: mismatch | only: mismatch
+   preDoubled         equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   textarea           DIFFERS "b"                              innerHTML same     | prototype child: mismatch | only: mismatch
+   textareaDoubled    equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   textareaEscaped    equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   nul                DIFFERS "ab"                             innerHTML same     | prototype child: mismatch | only: mismatch
+   nulRef             DIFFERS "a�b"                            innerHTML same     | prototype child: mismatch | only: mismatch
+   long               equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   styleEscaped       DIFFERS "a&lt;b"                         innerHTML same     | prototype child: mismatch | only: mismatch
+   attr               ["a\nb","a\r\nb","a\rb","ab"]            innerHTML same     | prototype child: undefined | only: undefined
+   text that arrives in three chunks, nodes [ 10001 ]
+   {"cloneNode":{"shadowed":true,"setterSaw":null},"importNode":{"shadowed":false,"setterSaw":5},"definedLater":{"shadowed":true,"setterSaw":null},"svgRowNamespace":"http://www.w3.org/1999/xhtml","table":"<table><tbody><tr><td>x</td></tr></tbody></table>","moveBefore":"function"}
+   ms per 1000 rows, cloned and appended to an element of the page's document {"clone1":7.82,"import1":7.84,"clone2":8.39,"import2":6.86}
+firefox 159.0
+   crlfRaw            DIFFERS "a\nb"                           innerHTML same     | prototype child: mismatch | only: mismatch
+   crlfRef            equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   crRef              equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   pre                DIFFERS "b"                              innerHTML same     | prototype child: mismatch | only: mismatch
+   preDoubled         equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   textarea           DIFFERS "b"                              innerHTML same     | prototype child: mismatch | only: mismatch
+   textareaDoubled    equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   textareaEscaped    equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   nul                DIFFERS "ab"                             innerHTML same     | prototype child: mismatch | only: mismatch
+   nulRef             DIFFERS "a�b"                            innerHTML same     | prototype child: mismatch | only: mismatch
+   long               equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   styleEscaped       DIFFERS "a&lt;b"                         innerHTML same     | prototype child: mismatch | only: mismatch
+   attr               ["a\nb","a\r\nb","a\rb","ab"]            innerHTML same     | prototype child: undefined | only: undefined
+   text that arrives in three chunks, nodes [ 10001 ]
+   {"cloneNode":{"shadowed":true,"setterSaw":null},"importNode":{"shadowed":false,"setterSaw":5},"definedLater":{"shadowed":true,"setterSaw":null},"svgRowNamespace":"http://www.w3.org/1999/xhtml","table":"<table><tbody><tr><td>x</td></tr></tbody></table>","moveBefore":"function"}
+   ms per 1000 rows, cloned and appended to an element of the page's document {"clone1":18.4,"import1":12.3,"clone2":15.5,"import2":10.5}
+webkit 27.2
+   crlfRaw            DIFFERS "a\nb"                           innerHTML same     | prototype child: mismatch | only: mismatch
+   crlfRef            equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   crRef              equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   pre                DIFFERS "b"                              innerHTML same     | prototype child: mismatch | only: mismatch
+   preDoubled         equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   textarea           DIFFERS "b"                              innerHTML same     | prototype child: mismatch | only: mismatch
+   textareaDoubled    equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   textareaEscaped    equal                                    innerHTML same     | prototype child: ok 1 | only: ok 
+   nul                DIFFERS "ab"                             innerHTML same     | prototype child: mismatch | only: mismatch
+   nulRef             DIFFERS "a�b"                            innerHTML same     | prototype child: mismatch | only: mismatch
+   long               equal nodes 65536,65536,65536,3392       innerHTML same     | prototype child: mismatch | only: ok 
+   styleEscaped       DIFFERS "a&lt;b"                         innerHTML same     | prototype child: mismatch | only: mismatch
+   attr               ["a\nb","a\r\nb","a\rb","ab"]            innerHTML same     | prototype child: undefined | only: undefined
+   text that arrives in three chunks, nodes [ 10001 ]
+   {"cloneNode":{"shadowed":true,"setterSaw":null},"importNode":{"shadowed":false,"setterSaw":5},"definedLater":{"shadowed":true,"setterSaw":null},"svgRowNamespace":"http://www.w3.org/1999/xhtml","table":"<table><tbody><tr><td>x</td></tr></tbody></table>","moveBefore":"undefined"}
+   ms per 1000 rows, cloned and appended to an element of the page's document {"clone1":12.2,"import1":14.4,"clone2":11.6,"import2":10.2}

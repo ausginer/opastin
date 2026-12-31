@@ -1,0 +1,18 @@
+chromium
+   late             {"connectedWhenRuntimeRuns":[true,false],"effectRunsAfterDispose":2}
+   copied           {"start":"a","parentChanged":"a","parentSetsTheSame":"typed","parentChangedAgain":"typed","sameElement":true}
+   linked           {"start":"a","parentChanged":"b","parentSetsTheSame":"typed","parentChangedAgain":"c","sameElement":true}
+   linkedHydrated   {"start":"typed early","parentChanged":"b","parentSetsTheSame":"typed","parentChangedAgain":"c","sameElement":true}
+   keyed            {"start":"a","parentChanged":"b","parentSetsTheSame":"typed","parentChangedAgain":"c","sameElement":false}
+firefox
+   late             {"connectedWhenRuntimeRuns":[true,false],"effectRunsAfterDispose":2}
+   copied           {"start":"a","parentChanged":"a","parentSetsTheSame":"typed","parentChangedAgain":"typed","sameElement":true}
+   linked           {"start":"a","parentChanged":"b","parentSetsTheSame":"typed","parentChangedAgain":"c","sameElement":true}
+   linkedHydrated   {"start":"typed early","parentChanged":"b","parentSetsTheSame":"typed","parentChangedAgain":"c","sameElement":true}
+   keyed            {"start":"a","parentChanged":"b","parentSetsTheSame":"typed","parentChangedAgain":"c","sameElement":false}
+webkit
+   late             {"connectedWhenRuntimeRuns":[true,false],"effectRunsAfterDispose":2}
+   copied           {"start":"a","parentChanged":"a","parentSetsTheSame":"typed","parentChangedAgain":"typed","sameElement":true}
+   linked           {"start":"a","parentChanged":"b","parentSetsTheSame":"typed","parentChangedAgain":"c","sameElement":true}
+   linkedHydrated   {"start":"typed early","parentChanged":"b","parentSetsTheSame":"typed","parentChangedAgain":"c","sameElement":true}
+   keyed            {"start":"a","parentChanged":"b","parentSetsTheSame":"typed","parentChangedAgain":"c","sameElement":false}
