@@ -1,0 +1,3 @@
+chromium  {"page":1,"innerHTML":1}
+firefox   {"page":1,"innerHTML":1}
+webkit    {"page":4,"innerHTML":4}

@@ -1,0 +1,137 @@
+The mutations that the feature proof repeated, each with the test files that its rows are in:
+  node .plan/checks/parts-1/witnesses.mjs <engine> <name> <test files>
+
+chromium
+
+fails | 3 | the old nodes stay | 138 rows
+fails | 4 | no escape of & | 2 rows
+fails | 4 | no escape of < | 1 rows
+fails | 4 | no escape of " | 1 rows
+fails | 4 | no escape of a carriage return | 4 rows
+fails | 4 | no second line feed in pre | 5 rows
+fails | 4 | no second line feed in listing | 1 rows
+fails | 4 | no second line feed in textarea | 1 rows
+fails | 6 | a hole in the place of its neighbor | 9 rows
+fails | 7 | a removed row stays | 22 rows
+fails | 7 | a row does not move | 52 rows
+fails | 8 | an element is replaced by its clone | 1 rows
+fails | 8 | an empty text node, hydrated | 39 rows
+fails | 8 | an empty text node, after an update | 63 rows
+fails | 8 | an empty text node, fresh | 41 rows
+fails | 8 | a property is written during hydration | 9 rows
+fails | 8 | a property without HTML is not set | 2 rows
+fails | 9 | another attribute | 6 rows
+fails | 9 | another element | 2 rows
+fails | 9 | another text | 3 rows
+fails | 9 | a node left in an element | 4 rows
+fails | 9 | a node left in the host | 1 rows
+fails | 9 | a property is set before the end | 26 rows
+fails | 6, 9 | the element's own attributes are compared | 1 rows
+fails | 9 | a property is not compared with its attribute | 3 rows
+fails | 9 | a property is not compared with its text | 4 rows
+fails | 9 | every property is compared | 1 rows
+SURVIVED | 10 | only the first text node | 0 rows
+fails | 11 | the last written value is compared | 3 rows
+fails | 11 | the change is not reported | 5 rows
+fails | 12 | new rows each time | 56 rows
+fails | 12 | every kept row moves when one does | 24 rows
+fails | 3, 12 | only the first and the last node of a row move | 8 rows
+fails | 3, 12 | a row goes before the last node of the next one | 8 rows
+fails | 13 | cloneNode | 2 rows
+fails | 14 | a template is not told | 3 rows
+fails | 14 | a row is not told | 8 rows
+fails | 14 | a new row that never appears is not told | 2 rows
+fails | 14 | a row that stays is told when another throws | 2 rows
+fails | 15 | the old template goes first | 7 rows
+fails | 15 | the function is kept although it threw | 7 rows
+fails | 15 | the removed rows go first | 32 rows
+
+firefox
+
+fails | 3 | the old nodes stay | 138 rows
+fails | 4 | no escape of & | 2 rows
+fails | 4 | no escape of < | 1 rows
+fails | 4 | no escape of " | 1 rows
+fails | 4 | no escape of a carriage return | 4 rows
+fails | 4 | no second line feed in pre | 5 rows
+fails | 4 | no second line feed in listing | 1 rows
+fails | 4 | no second line feed in textarea | 1 rows
+fails | 6 | a hole in the place of its neighbor | 9 rows
+fails | 7 | a removed row stays | 22 rows
+fails | 7 | a row does not move | 52 rows
+fails | 8 | an element is replaced by its clone | 1 rows
+fails | 8 | an empty text node, hydrated | 39 rows
+fails | 8 | an empty text node, after an update | 63 rows
+fails | 8 | an empty text node, fresh | 41 rows
+fails | 8 | a property is written during hydration | 9 rows
+fails | 8 | a property without HTML is not set | 2 rows
+fails | 9 | another attribute | 6 rows
+fails | 9 | another element | 2 rows
+fails | 9 | another text | 3 rows
+fails | 9 | a node left in an element | 4 rows
+fails | 9 | a node left in the host | 1 rows
+fails | 9 | a property is set before the end | 26 rows
+fails | 6, 9 | the element's own attributes are compared | 1 rows
+fails | 9 | a property is not compared with its attribute | 3 rows
+fails | 9 | a property is not compared with its text | 4 rows
+fails | 9 | every property is compared | 1 rows
+SURVIVED | 10 | only the first text node | 0 rows
+fails | 11 | the last written value is compared | 3 rows
+fails | 11 | the change is not reported | 5 rows
+fails | 12 | new rows each time | 56 rows
+fails | 12 | every kept row moves when one does | 24 rows
+fails | 3, 12 | only the first and the last node of a row move | 8 rows
+fails | 3, 12 | a row goes before the last node of the next one | 8 rows
+fails | 13 | cloneNode | 2 rows
+fails | 14 | a template is not told | 3 rows
+fails | 14 | a row is not told | 8 rows
+fails | 14 | a new row that never appears is not told | 2 rows
+fails | 14 | a row that stays is told when another throws | 2 rows
+fails | 15 | the old template goes first | 7 rows
+fails | 15 | the function is kept although it threw | 7 rows
+fails | 15 | the removed rows go first | 32 rows
+
+webkit
+
+fails | 3 | the old nodes stay | 138 rows
+fails | 4 | no escape of & | 2 rows
+fails | 4 | no escape of < | 1 rows
+fails | 4 | no escape of " | 1 rows
+fails | 4 | no escape of a carriage return | 4 rows
+fails | 4 | no second line feed in pre | 5 rows
+fails | 4 | no second line feed in listing | 1 rows
+fails | 4 | no second line feed in textarea | 1 rows
+fails | 6 | a hole in the place of its neighbor | 9 rows
+fails | 7 | a removed row stays | 22 rows
+fails | 7 | a row does not move | 52 rows
+fails | 8 | an element is replaced by its clone | 1 rows
+fails | 8 | an empty text node, hydrated | 39 rows
+fails | 8 | an empty text node, after an update | 63 rows
+fails | 8 | an empty text node, fresh | 41 rows
+fails | 8 | a property is written during hydration | 9 rows
+fails | 8 | a property without HTML is not set | 2 rows
+fails | 9 | another attribute | 6 rows
+fails | 9 | another element | 2 rows
+fails | 9 | another text | 3 rows
+fails | 9 | a node left in an element | 4 rows
+fails | 9 | a node left in the host | 1 rows
+fails | 9 | a property is set before the end | 26 rows
+fails | 6, 9 | the element's own attributes are compared | 1 rows
+fails | 9 | a property is not compared with its attribute | 3 rows
+fails | 9 | a property is not compared with its text | 4 rows
+fails | 9 | every property is compared | 1 rows
+fails | 10 | only the first text node | 2 rows
+fails | 11 | the last written value is compared | 3 rows
+fails | 11 | the change is not reported | 5 rows
+fails | 12 | new rows each time | 56 rows
+fails | 12 | every kept row moves when one does | 24 rows
+fails | 3, 12 | only the first and the last node of a row move | 8 rows
+fails | 3, 12 | a row goes before the last node of the next one | 8 rows
+fails | 13 | cloneNode | 2 rows
+fails | 14 | a template is not told | 3 rows
+fails | 14 | a row is not told | 8 rows
+fails | 14 | a new row that never appears is not told | 2 rows
+fails | 14 | a row that stays is told when another throws | 2 rows
+fails | 15 | the old template goes first | 7 rows
+fails | 15 | the function is kept although it threw | 7 rows
+fails | 15 | the removed rows go first | 32 rows
