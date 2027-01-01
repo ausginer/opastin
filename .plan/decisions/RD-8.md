@@ -6,22 +6,24 @@
 
 ```tsx
 export const Reader = component({
-  init: (_: { id: string }) => ({ text: null as Text | null, failed: false }),
-  view: (_, { text, failed }) => (
+  init: (_: { id: string }) => ({ text: 'loading' as Text | 'loading' | 'failed' }),
+  view: (_, { text }) => (
     <main>
-      {failed && <p>The text can't be read</p>}
-      {text ? text.sentences.map((s) => <p key={s.id}>{s.finnish}</p>) : <p>Loading</p>}
+      {text === 'loading' && <p>Loading</p>}
+      {text === 'failed' && <p>The text can't be read</p>}
+      {typeof text === 'object' && text.sentences.map((s) => <p key={s.id}>{s.finnish}</p>)}
     </main>
   ),
-  runtime: ({ id }, { text, failed }) => {
+  runtime: ({ id }, { text }) => {
     effect(() => {
       const loading = new AbortController();
+      text.value = 'loading';
       readText(id.value, loading.signal).then(
         (value) => {
           if (!loading.signal.aborted) text.value = value;
         },
         () => {
-          failed.value = !loading.signal.aborted;
+          if (!loading.signal.aborted) text.value = 'failed';
         },
       );
       return () => loading.abort();
@@ -29,6 +31,8 @@ export const Reader = component({
   },
 });
 ```
+
+**The example was corrected** on 2027-01-01, after the [feature proof](../reviews/runtime-1/feature-proof-reviewer.md) of #6. It had a field `text` and a field `failed`, and nothing set `failed` back. So after a failed load and then a good one, the page showed the error beside the text. One field holds one state at a time, and each load starts with _loading_, so the text of the last `id` isn't shown for the next one. No property changed.
 
 ##### RD-8 §Properties
 

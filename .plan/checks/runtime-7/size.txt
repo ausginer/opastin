@@ -1,0 +1,22 @@
+The package at 35cb6d2, then with candidate.diff. Bytes, by ../runtime-4/size.mjs.
+
+                               minified brotli  has
+mount                              6426   2442  
+mount, a view with text            7712   2860  
+mount, a view with attributes      8272   3014  Mismatch
+mount, every kind of hole         12317   4269  Mismatch
+hydrate                           10532   3648  Mismatch, ServerCursor, ServerNodes
+hydrate, every kind of hole       15155   5057  Mismatch, ServerCursor, ServerNodes
+both, every kind of hole          15290   5085  Mismatch, ServerCursor, ServerNodes
+renderToString                     1432    710  
+renderToString, components         1640    795
+                               minified brotli  has
+mount                              6771   2550  
+mount, a view with text            8115   2974  
+mount, a view with attributes      8675   3127  Mismatch
+mount, every kind of hole         12720   4394  Mismatch
+hydrate                           11102   3823  Mismatch, ServerCursor, ServerNodes
+hydrate, every kind of hole       15725   5221  Mismatch, ServerCursor, ServerNodes
+both, every kind of hole          15860   5246  Mismatch, ServerCursor, ServerNodes
+renderToString                     1432    710  
+renderToString, components         1640    795

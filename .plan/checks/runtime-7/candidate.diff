@@ -1,0 +1,186 @@
+diff --git a/packages/runtime/src/bindings.ts b/packages/runtime/src/bindings.ts
+index 9b324cb..57ed86f 100644
+--- a/packages/runtime/src/bindings.ts
++++ b/packages/runtime/src/bindings.ts
+@@ -23,6 +23,7 @@ import {
+ import {
+   attempt,
+   noteRerun,
++  remember,
+   writeLater,
+   type WaitingWrite,
+ } from './updates.ts';
+@@ -95,7 +96,7 @@ function connect<T>(block: Block, source: Source<T>, target: Target<T>): void {
+   block.onEnd(
+     engineEffect(() => {
+       if (isFirst) {
+-        run();
++        remember(source as () => T, run);
+       } else {
+         noteRerun();
+         attempt(block, run);
+diff --git a/packages/runtime/src/hydrate.ts b/packages/runtime/src/hydrate.ts
+index 7033305..e98003f 100644
+--- a/packages/runtime/src/hydrate.ts
++++ b/packages/runtime/src/hydrate.ts
+@@ -72,10 +72,20 @@ export function hydrate<P extends object>(
+       attempt?.end();
+ 
+       if (!(error instanceof Mismatch)) {
++        hydration.undoRepairs();
+         throw error;
+       }
+ 
+-      host.replaceChildren(create().nodes.root!);
++      let fresh: Block;
++
++      try {
++        fresh = create();
++      } catch (secondError) {
++        hydration.undoRepairs();
++        throw secondError;
++      }
++
++      host.replaceChildren(fresh.nodes.root!);
+       reportError(error);
+     }
+ 
+diff --git a/packages/runtime/src/hydration.ts b/packages/runtime/src/hydration.ts
+index cb7e192..d40b0d0 100644
+--- a/packages/runtime/src/hydration.ts
++++ b/packages/runtime/src/hydration.ts
+@@ -15,6 +15,15 @@ export class Hydration extends ServerCursor {
+   /** The components that were rendered again. */
+   readonly #repaired = new Map<Block, Mismatch>();
+ 
++  readonly #replaced: Array<readonly [Element, Block]> = [];
++
++  /** Puts the server's elements back. */
++  undoRepairs(): void {
++    for (const [element, { nodes }] of this.#replaced.reverse()) {
++      nodes.first.replaceWith(element);
++    }
++  }
++
+   /** The elements whose value the model doesn't know, without the dropped ones. */
+   get changed(): readonly Element[] {
+     return [...this.#changed]
+@@ -56,6 +65,7 @@ export class Hydration extends ServerCursor {
+       const block = create();
+       start.replaceWith(block.nodes.root!);
+       this.#repaired.set(block, error);
++      this.#replaced.push([start, block]);
+       return block;
+     }
+   }
+diff --git a/packages/runtime/src/instance.ts b/packages/runtime/src/instance.ts
+index dfcbe2d..c2b5a74 100644
+--- a/packages/runtime/src/instance.ts
++++ b/packages/runtime/src/instance.ts
+@@ -14,7 +14,7 @@ import {
+   type ReadonlySignal,
+   type Signal,
+ } from './signals.ts';
+-import { runReported } from './updates.ts';
++import { remember, runReported } from './updates.ts';
+ 
+ type Props = Readonly<Record<string, ReadonlySignal>>;
+ type Model = Readonly<Record<string, Signal>>;
+@@ -92,7 +92,14 @@ export function instance(
+   return {
+     create(outer, hydration, item) {
+       const props = createProps(sources);
+-      const model = createModel(component, props, outer.mount.use);
++      const { use } = outer.mount;
++      return remember(() => {
++        const values = Object.fromEntries(
++          Object.entries(props).map(([name, prop]) => [name, prop.value]),
++        );
++        component.init?.(values, use);
++      }, () => {
++      const model = createModel(component, props, use);
+       let refs: unknown;
+ 
+       const create = (walk: typeof hydration) =>
+@@ -136,6 +143,7 @@ export function instance(
+       }
+ 
+       return block;
++      });
+     },
+   };
+ }
+diff --git a/packages/runtime/src/root.ts b/packages/runtime/src/root.ts
+index f3479f1..36aaac0 100644
+--- a/packages/runtime/src/root.ts
++++ b/packages/runtime/src/root.ts
+@@ -11,10 +11,25 @@ export type RenderOptions = Readonly<{
+ 
+ /** Tells the listeners of elements that they have a value that the model doesn't know. */
+ function dispatchInput(elements: Iterable<Element>): void {
++  const targets = new Set<Element>();
++
+   for (const element of elements) {
+-    element.dispatchEvent(new Event('input', { bubbles: true }));
+-    element.dispatchEvent(new Event('change', { bubbles: true }));
++    const { type, checked } = element as HTMLInputElement;
++
++    if (type !== 'radio' || checked) {
++      targets.add(
++        (element instanceof HTMLOptionElement && element.closest('select')) ||
++          element,
++      );
++    }
+   }
++
++  untracked(() => {
++    for (const element of targets) {
++      element.dispatchEvent(new Event('input', { bubbles: true }));
++      element.dispatchEvent(new Event('change', { bubbles: true }));
++    }
++  });
+ }
+ 
+ /** The instances of one host. */
+diff --git a/packages/runtime/src/updates.ts b/packages/runtime/src/updates.ts
+index 3048732..50dce1d 100644
+--- a/packages/runtime/src/updates.ts
++++ b/packages/runtime/src/updates.ts
+@@ -20,6 +20,19 @@ export interface WaitingWrite {
+   writeLast(): void;
+ }
+ 
++/** What the code read that failed while it made something, from the inside out. */
++const failedReads: Array<() => unknown> = [];
++
++/** Runs a first step, and keeps what it reads when it fails. */
++export function remember<T>(read: () => unknown, run: () => T): T {
++  try {
++    return run();
++  } catch (error) {
++    failedReads.push(read);
++    throw error;
++  }
++}
++
+ type Failure = Readonly<{ owner: Owner; error: unknown }>;
+ 
+ const writes = new Set<WaitingWrite>();
+@@ -176,9 +189,17 @@ export function attempt(owner: Owner, run: () => void): void {
+     failures.delete(run);
+   }
+ 
++  failedReads.length = 0;
++
+   try {
+     run();
+   } catch (error) {
++    for (const read of failedReads.splice(0)) {
++      try {
++        read();
++      } catch {}
++    }
++
+     failures.set(run, { owner, error });
+     wait();
+   }

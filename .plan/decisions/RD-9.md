@@ -1,6 +1,6 @@
 #### RD-9 — An error is reported, and the place that it hit stays as it was
 
-2027-01-01. Unimplemented: #6 implements it, by the [plan](../runtime-plan.md). **Implemented** by #15.
+2027-01-01. Unimplemented: #6 implements it, by the [plan](../runtime-plan.md). **Implemented** by #15. **Superseded** by `repo:RD-22` on the same day. Its reasons and its readings stand.
 
 **Decision.** An error that comes from a component after its mount goes to the platform's `reportError`, and everything else goes on. An error during the first render goes to the caller. There is no error boundary.
 

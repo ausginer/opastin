@@ -1,0 +1,27 @@
+The package at 35cb6d2, Chromium.
+
+selected, the user chose a of a, b, c (model b), listener reads currentTarget: page a model a events ["input at option","change at option","input at option","change at option"]
+selected, the user chose c of a, b, c (model b), listener reads currentTarget: page c model c events ["input at option","change at option","input at option","change at option"]
+selected, the user chose a of a, b, c (model b), listener reads target: page b model b events ["input at option","change at option","input at option","change at option"]
+selected, the user chose c of a, b, c (model b), listener reads target: page c model c events ["input at option","change at option","input at option","change at option"]
+selected, random options, orders, models and choices, fresh: 0 of 600 states wrong
+selected, random options, orders, models and choices, hydrated: 0 of 600 states wrong
+selected, options come later, fresh: page b after pageshow b model b
+selected, options come later, hydrated: page b after pageshow b model b
+selected, no option is the model's, fresh: page and model ["a","none"] after pageshow ["a","a"]
+selected, no option is the model's, hydrated: page and model ["a","a"] after pageshow ["a","a"]
+radio buttons, the user chose a of a, b, c (model b): page b model b change at ["a","b"]
+radio buttons, the user chose c of a, b, c (model b): page c model c change at ["b","c"]
+a new component fails, fresh, then the data changes in a later update: <main></main> -> <main></main> | server <main><div><p>x</p></div></main> | errors 1 then 0
+a new component fails, fresh, then a prop that init copied changes in a later update: <main></main> -> <main></main> | server <main><div><p>y</p></div></main> | errors 1 then 0
+a new component fails, fresh, then the condition inside changes in a later update: <main></main> -> <main></main> | server <main><div></div></main> | errors 1 then 0
+a new component fails, fresh, then a signal that init read changes in a later update: <main></main> -> <main></main> | server <main><div><p>y</p></div></main> | errors 1 then 0
+a new component fails, hydrated, then the data changes in a later update: <main></main> -> <main></main> | server <main><div><p>x</p></div></main> | errors 1 then 0
+a new component fails, hydrated, then a prop that init copied changes in a later update: <main></main> -> <main></main> | server <main><div><p>y</p></div></main> | errors 1 then 0
+a new component fails, hydrated, then the condition inside changes in a later update: <main></main> -> <main></main> | server <main><div></div></main> | errors 1 then 0
+a new component fails, hydrated, then a signal that init read changes in a later update: <main></main> -> <main></main> | server <main><div><p>y</p></div></main> | errors 1 then 0
+a branch with a real defect that reads the position, 5 changes of it: attempts 1 errors 1
+hydration throws after one repair: Error: init | host <main><p>new</p><p>b</p></main> | the same elements false | errors []
+hydration throws after a repair inside a repair: Error: init | host <main><section><p>new</p>same</section><p>b</p></main> | the same elements false | errors []
+hydration throws after the host is rendered again: Error: init | host <main><p>new</p><i></i></main> | the same elements false | errors []
+new rows with a list inside, whose data an effect sets: <main><div><p>a</p></div></main> | errors ["Cannot read properties of undefined (reading 'title')"]
