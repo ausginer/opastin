@@ -11,7 +11,7 @@ grep -h '^#### ' .plan/decisions/*.md | sort -V
 ## Plans
 
 - [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-16`. Its readings are in [`checks/parts-1/`](checks/parts-1/README.md).
-- [`template-conditions-plan.md`](template-conditions-plan.md): what the static HTML of a template has to be, for #13. Its contract is `repo:RD-17`, which supersedes `repo:RD-16`. Its reading is in [`checks/parts-6/`](checks/parts-6/README.md).
+- [`template-conditions-plan.md`](template-conditions-plan.md): what the static HTML of a template has to be, for #13. Its contract is `repo:RD-18`, which supersedes `repo:RD-17` and `repo:RD-16`. Its readings are in [`checks/parts-6/`](checks/parts-6/README.md) and [`checks/parts-8/`](checks/parts-8/README.md).
 
 ## Open questions
 
