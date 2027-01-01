@@ -7,6 +7,7 @@ import {
   instance,
   keyed,
   list,
+  property,
   renderComponent,
   type Block,
   type Fragment,
@@ -28,6 +29,7 @@ import {
   REF,
   toBrowser,
   toServer,
+  VALUE,
   type Compiled,
 } from './support/define.ts';
 import { createHost, readHtml, renderFresh, WAYS } from './support/page.ts';
@@ -183,7 +185,7 @@ describe('the runtimes of one later update', () => {
 describe.each([
   ['mount', mount],
   ['hydrate', hydrate],
-])('%s', (_, render) => {
+])('%s', (name, render) => {
   it('should not subscribe the effect that calls it', () => {
     const source = signal('a');
     let runs = 0;
@@ -203,6 +205,104 @@ describe.each([
     source.value = 'b';
     expect(runs).toBe(1);
     end();
+  });
+
+  it('should not subscribe the effect that calls it to what a listener reads', () => {
+    const source = signal('a');
+    const seen: string[] = [];
+    let runs = 0;
+    const page = define<{}, {}, { field: HTMLInputElement }>({
+      template: html`<input${REF}${VALUE}>`,
+      view: () => [undefined, 'model'],
+      connect(block) {
+        const field = elementRef(block) as HTMLInputElement;
+        property(block, VALUE, () => 'model');
+        return { field };
+      },
+      runtime(_props, _model, { field }) {
+        field.addEventListener('input', () => {
+          seen.push(source.value);
+        });
+        field.dispatchEvent(new Event('input'));
+      },
+    });
+    const host = createHost(renderToString(page.server, {}));
+    host.querySelector('input')!.value = 'typed';
+    const end = engineEffect(() => {
+      runs += 1;
+      render(page.browser, {}, host);
+    });
+    source.value = 'b';
+    // `hydrate` tells it of the text that was typed before, too.
+    expect(seen).toEqual(name === 'hydrate' ? ['a', 'a'] : ['a']);
+    expect(runs).toBe(1);
+    end();
+  });
+});
+
+describe('the end of a mount', () => {
+  it('should not subscribe the effect that calls it', () => {
+    const source = signal('a');
+    const seen: string[] = [];
+    const page = createParent(
+      () => false,
+      (block) => {
+        content(
+          block,
+          fragment(html`<life-leaver></life-leaver>`, () => {}),
+        );
+      },
+      () => () => {
+        seen.push(`the returned function ${source.value}`);
+      },
+    );
+    LifeLeaver.onLeave = () => {
+      seen.push(`an element that leaves ${source.value}`);
+    };
+    const endMount = mount(page.browser, {}, createHost());
+    let runs = 0;
+    const end = engineEffect(() => {
+      runs += 1;
+      endMount();
+    });
+    source.value = 'b';
+    expect(seen).toEqual([
+      'an element that leaves a',
+      'the returned function a',
+    ]);
+    expect(runs).toBe(1);
+    end();
+  });
+
+  it('should run no effect of an instance that ends after the writer', () => {
+    const source = signal('a');
+    let runs = 0;
+    const writer = createChild(() => () => {
+      source.value = 'b';
+    });
+    const reader = createChild(
+      () => {},
+      () => {
+        runs += 1;
+        return source.value;
+      },
+    );
+    const end = mount(
+      define({
+        template: html`<main>${PLACE}${PLACE}</main>`,
+        view: () => [],
+        connect(block) {
+          content(block, use(writer));
+          content(block, use(reader));
+        },
+      }).browser,
+      {},
+      createHost(),
+    );
+    runs = 0;
+    end();
+    expect(source.value).toBe('b');
+    expect(runs).toBe(0);
   });
 });
 
@@ -621,3 +721,14 @@ describe('a component whose whole view is a place', () => {
     expect(readHtml(host)).toBe('<b>child</b>');
   });
 });
+
+/** An element of a library that does something when it leaves the document. */
+class LifeLeaver extends HTMLElement {
+  static onLeave: (element: Element) => void = () => {};
+
+  disconnectedCallback(): void {
+    LifeLeaver.onLeave(this);
+  }
+}
+
+customElements.define('life-leaver', LifeLeaver);

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { hydrate, provide, renderToString } from '../src/index.ts';
+import { effect, hydrate, provide, renderToString } from '../src/index.ts';
 import { batch, signal } from '../src/signals.ts';
 import { withModel } from './support/define.ts';
 import {
@@ -10,8 +10,11 @@ import {
   describeServer,
   listElements,
   renderFresh,
+  watchErrors,
+  WAYS,
 } from './support/page.ts';
 import {
+  createNotes,
   createReader,
   PlayerContext,
   type Sentence,
@@ -50,13 +53,17 @@ const createText = (): Text => ({
     })),
 });
 
-const createModel = () => ({
-  text: pick([null, createText(), createText(), createText()]),
-  query: pick(['', 'a', 'b <c>']),
-  failed: pick([false, true]),
-  subtitles: pick([false, true]),
-  position: random(7),
-});
+const createModel = () => {
+  const text = pick([null, createText(), createText(), createText()]);
+  return {
+    text,
+    notes: createNotes(text),
+    query: pick(['', 'a', 'b <c>']),
+    failed: pick([false, true]),
+    subtitles: pick([false, true]),
+    position: random(7),
+  };
+};
 
 const models = Array.from({ length: MODELS }, createModel);
 
@@ -80,34 +87,46 @@ describe('random models', () => {
     }
   });
 
-  it('should give the DOM of the server after each update', () => {
-    let started: Started | undefined;
-    const position = signal(0);
-    const reader = createReader((value) => {
-      started = value;
-    });
-    const { host } = renderFresh(
-      reader,
-      { text: null },
-      { contexts: [provide(PlayerContext, { position })] },
-    );
-
-    const fields: object = started!.model;
-
-    for (const model of models) {
-      const writes = Object.entries(model)
-        .map(([name, value]) => [random(100), name, value] as const)
-        .toSorted(([a], [b]) => a - b);
-      batch(() => {
-        for (const [, name, value] of writes) {
-          (fields as Record<string, { value: unknown }>)[name]!.value = value;
-        }
+  it.each(WAYS)(
+    'should give the DOM of the server after each update, %s',
+    (_, render) => {
+      const errors = watchErrors();
+      let started: Started | undefined;
+      const position = signal(0);
+      const reader = createReader((value) => {
+        started = value;
+        const { text, notes } = value.model;
+        // So a new row is made before its note is there.
+        effect(() => {
+          notes.value = createNotes(text.value);
+        });
       });
-      expect(describeNodes(host)).toEqual(
-        describeServer(withModel(reader, model), { text: null }),
+      const { host } = render(
+        reader,
+        { text: null },
+        { contexts: [provide(PlayerContext, { position })] },
       );
-    }
-  });
+
+      const fields: object = started!.model;
+
+      for (const model of models) {
+        const writes = Object.entries(model)
+          .filter(([name]) => name !== 'notes')
+          .map(([name, value]) => [random(100), name, value] as const)
+          .toSorted(([a], [b]) => a - b);
+        batch(() => {
+          for (const [, name, value] of writes) {
+            (fields as Record<string, { value: unknown }>)[name]!.value = value;
+          }
+        });
+        expect(describeNodes(host)).toEqual(
+          describeServer(withModel(reader, model), { text: null }),
+        );
+      }
+
+      expect(errors).toEqual([]);
+    },
+  );
 
   it('should keep every element when they are hydrated', () => {
     for (const model of models) {

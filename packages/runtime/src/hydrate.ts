@@ -15,13 +15,16 @@ const HOST: Template = { chunks: ['', ''], holes: [{ kind: 'place' }] };
  * Attaches a component to the HTML that `renderToString` gave for the same props and
  * contexts. Matching HTML keeps every element.
  *
- * Where the HTML doesn't match, the nearest component with one root element is
- * rendered again, and otherwise the whole host. The mismatch goes to `reportError`.
+ * Where the HTML doesn't match, a component is rendered again: the nearest one that
+ * has one root element in its view and an element in the HTML. When there is none, the
+ * whole host is. The mismatch goes to `reportError`.
  *
  * What the user changed in a field before the call stays. When every `runtime` has
- * run, the field gets one `input` and one `change` event.
+ * run, the field gets one `input` and one `change` event. For a choice among options, the
+ * `select` gets them, and among radio buttons the one that is checked.
  *
- * An error in `init` or in a view leaves the call.
+ * An error in `init` or in a view leaves the call, and the host has the elements that it
+ * had before.
  *
  * Called inside a batch or an effect, the writes of every `runtime` reach the document
  * only when that ends.
@@ -32,7 +35,8 @@ const HOST: Template = { chunks: ['', ''], holes: [{ kind: 'place' }] };
  *   white space around;
  * - the custom elements of the views are defined before the call. Until then, the page
  *   is the server's HTML;
- * - the props are the ones of the server, read with `JSON.parse`.
+ * - the props are the ones of the server, read with `JSON.parse`. So they are values that
+ *   JSON keeps.
  *
  * @param props - They don't change later. What changes is in the model or in a
  *   context.
@@ -44,10 +48,9 @@ export function hydrate<P extends object>(
   host: Element,
   options?: RenderOptions,
 ): () => void {
-  const root = new Root(host, options);
-  const hydration = new Hydration(host);
-
-  untracked(() => {
+  return untracked(() => {
+    const root = new Root(host, options);
+    const hydration = new Hydration(host);
     const create = (walk?: Hydration): Block =>
       createBlock(
         HOST,
@@ -63,24 +66,29 @@ export function hydrate<P extends object>(
         root.scope,
         walk,
       );
-    let attempt: Block | undefined;
 
     try {
-      attempt = create(hydration);
-      hydration.finish();
-    } catch (error) {
-      attempt?.end();
+      let attempt: Block | undefined;
 
-      if (!(error instanceof Mismatch)) {
-        throw error;
+      try {
+        attempt = create(hydration);
+        hydration.finish();
+      } catch (error) {
+        attempt?.end();
+
+        if (!(error instanceof Mismatch)) {
+          throw error;
+        }
+
+        host.replaceChildren(create().nodes.root!);
+        reportError(error);
       }
-
-      host.replaceChildren(create().nodes.root!);
-      reportError(error);
+    } catch (error) {
+      hydration.undoRepairs();
+      throw error;
     }
 
     hydration.reportRepairs();
+    return root.run(hydration.changed);
   });
-
-  return root.run(hydration.changed);
 }

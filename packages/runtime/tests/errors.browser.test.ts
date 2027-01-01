@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import {
   content,
   fragment,
@@ -10,7 +10,7 @@ import {
   type Template,
 } from '../src/generated.ts';
 import { effect, hydrate, mount } from '../src/index.ts';
-import { signal, subscribeTo } from '../src/signals.ts';
+import { batch, engineEffect, signal, subscribeTo } from '../src/signals.ts';
 import {
   CONTENT,
   define,
@@ -18,10 +18,13 @@ import {
   ONLY_PLACE,
   PLACE,
   toBrowser,
+  VALUE,
   type Compiled,
 } from './support/define.ts';
 import {
+  areSame,
   createHost,
+  listElements,
   readHtml,
   renderFresh,
   watchErrors,
@@ -43,7 +46,10 @@ const defineView = (
   connect: (block: Block) => void,
 ): Compiled<{}> => define({ template, view: () => [], connect });
 
-/** Rows that read `tick`. A row whose number is negative fails. */
+/**
+ * Rows that read `tick`. A row whose number is negative fails before, so that `tick`
+ * doesn't make its list try it again.
+ */
 const createRows = (ids: () => readonly number[]) => {
   const tick = signal(0);
   const log = { ran: [] as number[], starts: 0 };
@@ -52,9 +58,13 @@ const createRows = (ids: () => readonly number[]) => {
     view: () => [],
     connect(block, { id }) {
       content(block, () => {
+        if (id.value < 0) {
+          fail('row');
+        }
+
         subscribeTo(tick);
         log.ran.push(id.value);
-        return id.value < 0 ? fail('row') : id.value;
+        return id.value;
       });
     },
     runtime() {
@@ -116,6 +126,76 @@ describe('an error in the first render', () => {
     expect(findLive()).toEqual([]);
     expect(log.starts).toBe(0);
     expect(errors).toEqual([]);
+  });
+
+  describe('after a repair', () => {
+    const text = (value: string) =>
+      instance(
+        toBrowser(
+          defineView(P, (block) => {
+            content(block, value);
+          }),
+        ),
+        {},
+      );
+    const broken = instance(
+      toBrowser(
+        define({
+          template: P,
+          init: () => fail('init'),
+          view: () => [],
+          connect() {},
+        }),
+      ),
+      {},
+    );
+    const nested = instance(
+      toBrowser(
+        defineView(html`<section>${PLACE}${PLACE}</section>`, (block) => {
+          content(block, text('new'));
+          content(block, 'same');
+        }),
+      ),
+      {},
+    );
+
+    it.each([
+      ['one component', '<main><p>old</p><p>b</p></main>', text('new')],
+      [
+        'a component inside another one that is repaired too',
+        '<main><section><p>old</p>other</section><p>b</p></main>',
+        nested,
+      ],
+      // The `b` is in no component that has one root element.
+      [
+        'one component, and a second attempt of the host',
+        '<p>old</p><i></i><p>b</p>',
+        text('new'),
+      ],
+    ])(
+      'should leave hydrate, and leave the elements of the server after the repair of %s',
+      (_, found, first) => {
+        const errors = watchErrors();
+        const isHost = found.startsWith('<p>');
+        const page = defineView(
+          isHost
+            ? html`${PLACE}<b></b>${PLACE}`
+            : html`<main>${PLACE}${PLACE}</main>`,
+          (block) => {
+            content(block, first);
+            content(block, broken);
+          },
+        );
+        const host = createHost(found);
+        const before = listElements(host);
+        expect(() => {
+          hydrate(page.browser, {}, host);
+        }).toThrow('init');
+        expect(readHtml(host)).toBe(found);
+        expect(areSame(listElements(host), before)).toBe(true);
+        expect(errors).toEqual([]);
+      },
+    );
   });
 });
 
@@ -278,6 +358,93 @@ describe('an error of runtime', () => {
     text.value = null;
     expect(errors).toHaveLength(1);
     end();
+  });
+});
+
+describe('an error of an effect', () => {
+  /** An effect that fails while the text is `null`, and another one that gives the text. */
+  const createEffects = () => {
+    const text = signal<string | null>('a');
+    const given = signal<string | null>('a');
+    const end = effect(() => {
+      if (text.value === null) {
+        fail('effect');
+      }
+    });
+    const endLink = effect(() => {
+      text.value = given.value;
+    });
+    onTestFinished(() => {
+      end();
+      endLink();
+    });
+    return { text, given, end };
+  };
+
+  it('should not be reported when it runs again in the same update', () => {
+    const errors = watchErrors();
+    const { text, given } = createEffects();
+    batch(() => {
+      given.value = 'b';
+      text.value = null;
+    });
+    expect(text.value).toBe('b');
+    expect(errors).toEqual([]);
+  });
+
+  it('should not be reported when it ends in the same update', () => {
+    const errors = watchErrors();
+    const { text, end } = createEffects();
+    const endLater = engineEffect(() => {
+      if (text.value === null) {
+        end();
+      }
+    });
+    text.value = null;
+    expect(errors).toEqual([]);
+    endLater();
+  });
+
+  it('should be reported once when it fails again in the same update', () => {
+    const errors = watchErrors();
+    const { text, given } = createEffects();
+    given.value = null;
+    given.value = 'b';
+    errors.length = 0;
+    batch(() => {
+      given.value = null;
+      text.value = null;
+    });
+    expect(errors).toEqual(['effect']);
+  });
+
+  it('should wait for the end of its update when a field was written in the last one', () => {
+    const errors = watchErrors();
+    const value = signal('a');
+    const given = signal<string | null>(null);
+    const text = signal<string | null>(null);
+    renderFresh(
+      defineView(html`<input${VALUE}>`, (block) => {
+        property(block, VALUE, () => value.value);
+      }),
+      {},
+    );
+    value.value = 'b';
+    const endLink = engineEffect(() => {
+      text.value = given.value;
+    });
+    let end = () => {};
+    batch(() => {
+      end = effect(() => {
+        if (text.value === null) {
+          fail('effect');
+        }
+      });
+      given.value = 'a';
+    });
+    expect(errors).toEqual([]);
+    end();
+    endLink();
   });
 });
 

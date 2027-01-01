@@ -56,18 +56,19 @@ type ReaderProps = { id: string; subtitles?: boolean };
 
 export const Reader: Component<ReaderProps> = component({
   init: ({ subtitles = true }: ReaderProps, use) => ({
-    text: null as Text | null,
-    failed: false,
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- without it, the field takes any string
+    text: 'loading' as Text | 'loading' | 'failed',
     subtitles,
     position: use(PlayerContext).position,
   }),
-  view: ({ id }, { text, failed, subtitles, position }, refs: Refs) => {
+  view: ({ id }, { text, subtitles, position }, refs: Refs) => {
     const now: number = position;
     return (
       <main>
         <types-field ref={refs.field} value={id} items={['a']} />
-        {failed && <p ref={refs.failure}>The text can't be read</p>}
-        {text ? (
+        {text === 'loading' && <p>Loading</p>}
+        {text === 'failed' && <p ref={refs.failure}>The text can't be read</p>}
+        {typeof text === 'object' && (
           <ol>
             {text.sentences.map((sentence) => (
               <Row
@@ -78,16 +79,17 @@ export const Reader: Component<ReaderProps> = component({
               />
             ))}
           </ol>
-        ) : (
-          <p>Loading</p>
         )}
-        {subtitles && <p lang="fi">{text?.sentences[now]?.finnish}</p>}
+        {subtitles && typeof text === 'object' && (
+          <p lang="fi">{text.sentences[now]?.finnish}</p>
+        )}
       </main>
     );
   },
-  runtime: ({ id, subtitles }, { text, failed, position }, refs) => {
+  runtime: ({ id, subtitles }, { text, position }, refs) => {
     effect(() => {
       const loading = new AbortController();
+      text.value = 'loading';
       readText(id.value, loading.signal).then(
         (value) => {
           if (!loading.signal.aborted) {
@@ -95,7 +97,9 @@ export const Reader: Component<ReaderProps> = component({
           }
         },
         () => {
-          failed.value = !loading.signal.aborted;
+          if (!loading.signal.aborted) {
+            text.value = 'failed';
+          }
         },
       );
       return () => {
@@ -111,7 +115,7 @@ export const Reader: Component<ReaderProps> = component({
     const hasSubtitles: boolean | undefined = subtitles.value;
     // @ts-expect-error a prop is read-only
     id.value = value;
-    // @ts-expect-error a text or null
+    // @ts-expect-error a text or one of the two states
     text.value = 1;
     return () => {
       discard(rows, failure, hasSubtitles);
@@ -129,6 +133,19 @@ export const ReadonlyField: Component<{}> = component({
     model.fixed.value = 'b';
   },
 });
+
+// The components have no annotation here, because it would give the type of the props too.
+const NotAnnotated = component({
+  init: (_) => ({ count: 0 }),
+  // @ts-expect-error the annotation belongs in `init`, the first function with a parameter
+  view: ({ id }: { id: string }, { count }) => <p lang={id}>{count}</p>,
+});
+
+const WithoutParameter = component({
+  init: () => ({ count: 0 }),
+  view: ({ id }: { id: string }, { count }) => <p lang={id}>{count}</p>,
+});
+discard(NotAnnotated, WithoutParameter);
 
 export const Asynchronous: Component<{ id: string }> = component({
   view: (_: { id: string }) => <p />,

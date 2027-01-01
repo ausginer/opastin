@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  attribute,
   content,
   elementRef,
+  fragment,
   instance,
+  list,
   property,
   renderComponent,
   type PropertyHole,
@@ -10,11 +13,14 @@ import {
 import { hydrate, renderToString } from '../src/index.ts';
 import { signal } from '../src/signals.ts';
 import {
+  attributeHole,
   CHECKED,
+  CONTENT,
   define,
   html,
   PLACE,
   REF,
+  SELECTED,
   toBrowser,
   toServer,
   VALUE,
@@ -158,6 +164,107 @@ describe('input before hydration', () => {
 const showPage = () => {
   window.dispatchEvent(new PageTransitionEvent('pageshow'));
 };
+
+const OPTION = html`<option${attributeHole('value')}${SELECTED}></option>`;
+const RADIO = html`<input type="radio" name="letter"${attributeHole('value')}${CHECKED}>`;
+
+/** One choice among `a`, `b` and `c`, whose listener reads `event.target`. */
+const CHOICES = [
+  {
+    name: 'options',
+    hole: SELECTED,
+    item: OPTION,
+    outer: html`<select${REF}>${CONTENT}</select>`,
+    choose: (host: Element, index: number) => {
+      host.querySelector('select')!.selectedIndex = index;
+    },
+    target: 'select',
+  },
+  {
+    name: 'radio buttons',
+    hole: CHECKED,
+    item: RADIO,
+    outer: html`<form${REF}>${CONTENT}</form>`,
+    choose: (host: Element, index: number) => {
+      host.querySelectorAll('input')[index]!.checked = true;
+    },
+    target: 'input',
+  },
+] as const;
+
+describe.each(CHOICES)(
+  'a choice among $name',
+  ({ hole, item, outer, choose, target }) => {
+    const letters = ['a', 'b', 'c'];
+
+    const createChoice = () => {
+      const log: string[] = [];
+      const model = signal('b');
+      const page = define<{}, {}, { root: HTMLElement }>({
+        template: outer,
+        view: () => [
+          undefined,
+          letters.map((letter) => ({
+            template: item,
+            values: [letter, letter === model.value],
+          })),
+        ],
+        connect(block) {
+          const root = elementRef(block) as HTMLElement;
+          list(
+            block,
+            () => letters,
+            (letter) => letter,
+            (letter) =>
+              fragment(item, (row) => {
+                attribute(row, 'value', () => letter.value);
+                property(row, hole, () => letter.value === model.value);
+              }),
+          );
+          return { root };
+        },
+        runtime(_props, _model, { root }) {
+          for (const type of ['input', 'change']) {
+            root.addEventListener(type, (event) => {
+              const element = event.target as HTMLInputElement;
+              log.push(`${type} ${element.localName} ${element.value}`);
+              model.value = element.value;
+            });
+          }
+        },
+      });
+      return { page, log, model };
+    };
+
+    it.each([
+      ['before', 0],
+      ['after', 2],
+    ])(
+      "should be told once where it is now, when it is %s the model's",
+      (_, index) => {
+        const { page, log, model } = createChoice();
+        const host = createHost(renderToString(page.server, {}));
+        choose(host, index);
+        hydrate(page.browser, {}, host);
+        const letter = letters[index]!;
+        expect(log).toEqual([
+          `input ${target} ${letter}`,
+          `change ${target} ${letter}`,
+        ]);
+        expect(model.value).toBe(letter);
+      },
+    );
+
+    it.each(WAYS)('should be told at the first pageshow, %s', (_, render) => {
+      const { page, log, model } = createChoice();
+      const { host } = render(page, {});
+      choose(host, 0);
+      showPage();
+      expect(log).toEqual([`input ${target} a`, `change ${target} a`]);
+      expect(model.value).toBe('a');
+    });
+  },
+);
 
 describe.each(WAYS)('values that the browser puts back, %s', (_, render) => {
   it('should be told at the first pageshow alone', () => {

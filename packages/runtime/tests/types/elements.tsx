@@ -17,6 +17,11 @@ export const accepted: readonly unknown[] = [
   <td colspan={2} tabindex={0} hidden="until-found" />,
   <p lang="fi" aria-label="a" aria-hidden="true" key={1} />,
   <types-field value="a" slot="b" />,
+  <select>
+    <option value="a" selected>
+      a
+    </option>
+  </select>,
   // A name with a hyphen that the types don't list is accepted.
   <p accept-nothing="a">a</p>,
 ];
@@ -38,6 +43,14 @@ export const refused: readonly unknown[] = [
   <p xml:lang="fi">a</p>,
   // @ts-expect-error a hole can't have a name of another namespace
   <p xlink:href="#a">a</p>,
+  // @ts-expect-error a hole can't name a namespace
+  <p xmlns="http://www.w3.org/1999/xhtml">a</p>,
+  // @ts-expect-error HTML has no such attribute, and `selected` of an option takes its place
+  <select value="a" />,
+  // @ts-expect-error HTML spells it `accept-charset`
+  <form acceptcharset="utf-8" />,
+  // @ts-expect-error a form has only its own attributes
+  <form checked />,
   // @ts-expect-error no element of SVG is among the types
   <use href="#a" />,
   // @ts-expect-error no such element

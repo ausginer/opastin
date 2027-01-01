@@ -9,11 +9,32 @@ export type RenderOptions = Readonly<{
   contexts?: readonly Provided[];
 }>;
 
+/**
+ * Finds the element that the browser sends the events to when the user makes the same
+ * change. In HTML, one choice can change several elements.
+ *
+ * @returns Nothing for a radio button that lost the choice. The browser never tells it.
+ */
+function findTarget(element: Element): Element | null {
+  if (element instanceof HTMLOptionElement) {
+    return element.closest('select');
+  }
+
+  return element instanceof HTMLInputElement &&
+    element.type === 'radio' &&
+    !element.checked
+    ? null
+    : element;
+}
+
 /** Tells the listeners of elements that they have a value that the model doesn't know. */
 function dispatchInput(elements: Iterable<Element>): void {
-  for (const element of elements) {
-    element.dispatchEvent(new Event('input', { bubbles: true }));
-    element.dispatchEvent(new Event('change', { bubbles: true }));
+  // A listener can change which one is chosen, so all are found before the first event.
+  const targets = new Set(Array.from(elements, findTarget));
+
+  for (const target of targets) {
+    target?.dispatchEvent(new Event('input', { bubbles: true }));
+    target?.dispatchEvent(new Event('change', { bubbles: true }));
   }
 }
 
@@ -24,6 +45,8 @@ export class Root implements Mount {
   readonly #host: Element;
   /** What waits for the end of the first render, or nothing after it. */
   #waiting: Array<() => void> | null = [];
+  /** From the inside out. */
+  #failedReads: Array<() => unknown> = [];
 
   constructor(host: Element, { contexts }: RenderOptions = {}) {
     this.#host = host;
@@ -43,8 +66,27 @@ export class Root implements Mount {
     }
   }
 
+  noteFailedRead(read: () => unknown): void {
+    this.#failedReads.push(read);
+  }
+
+  repeatFailedReads(): void {
+    const reads = this.#failedReads;
+    this.#failedReads = [];
+
+    for (const read of reads) {
+      try {
+        read();
+      } catch {
+        // The error is known. What was read before it counts.
+      }
+    }
+  }
+
   /**
    * Starts every instance, when the nodes of the first render are in the document.
+   *
+   * It runs inside `untracked`, because each `runtime` and each listener reads signals.
    *
    * @param changed - The elements that the user changed before.
    * @returns A function that ends every instance and empties the host.
@@ -52,6 +94,8 @@ export class Root implements Mount {
   run(changed: readonly Element[] = []): () => void {
     const waiting = this.#waiting!;
     this.#waiting = null;
+    // A repair leaves what its first attempt read.
+    this.#failedReads = [];
 
     for (const run of waiting) {
       run();
@@ -74,9 +118,9 @@ export class Root implements Mount {
 
     return () => {
       listening.abort();
-      this.#host.replaceChildren();
       batch(() => {
         untracked(() => {
+          this.#host.replaceChildren();
           this.scope.end();
         });
       });

@@ -116,6 +116,13 @@ export const CHECKED: PropertyHole = {
   editable: true,
 };
 
+export const SELECTED: PropertyHole = {
+  kind: 'property',
+  name: 'selected',
+  server: { attribute: 'selected' },
+  editable: true,
+};
+
 export function attributeHole(name: string): Hole {
   return { kind: 'attribute', name };
 }

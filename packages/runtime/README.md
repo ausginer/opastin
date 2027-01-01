@@ -13,20 +13,21 @@ import { component, effect } from '@opastinjs/runtime';
 import { readText, type Text } from './texts.ts';
 
 export const Reader = component({
-  init: (_: { id: string }) => ({ text: null as Text | null, failed: false }),
-  view: (_, { text, failed }) => (
+  init: (_: { id: string }) => ({
+    text: 'loading' as Text | 'loading' | 'failed',
+  }),
+  view: (_, { text }) => (
     <main>
-      {failed && <p>The text can't be read</p>}
-      {text ? (
-        text.sentences.map((s) => <p key={s.id}>{s.finnish}</p>)
-      ) : (
-        <p>Loading</p>
-      )}
+      {text === 'loading' && <p>Loading</p>}
+      {text === 'failed' && <p>The text can't be read</p>}
+      {typeof text === 'object' &&
+        text.sentences.map((s) => <p key={s.id}>{s.finnish}</p>)}
     </main>
   ),
-  runtime: ({ id }, { text, failed }) => {
+  runtime: ({ id }, { text }) => {
     effect(() => {
       const loading = new AbortController();
+      text.value = 'loading';
       readText(id.value, loading.signal).then(
         (value) => {
           if (!loading.signal.aborted) {
@@ -34,7 +35,9 @@ export const Reader = component({
           }
         },
         () => {
-          failed.value = !loading.signal.aborted;
+          if (!loading.signal.aborted) {
+            text.value = 'failed';
+          }
         },
       );
       return () => {
@@ -53,11 +56,28 @@ export const Reader = component({
 
 - **`init` and `view` read plain values, and `runtime` gets signals.** Each prop and each field of the model is a signal there, also a prop that the parent left out.
 - **The server's HTML shows the state of `init`.** So hydration finds the same state, and data that arrives later is a field that `runtime` writes.
-- **Annotate the props in the first function of the call, and the refs in `view`.** Write `runtime` last, because its types come from the functions before it.
+- **One field holds one state at a time,** such as `text` above. With a second field for the error, the page could show the error beside the text that came later.
+- **Annotate the props in the first function of the call that has a parameter, and the refs in `view`.** Write `runtime` last, because its types come from the functions before it.
 - **A field of the model that copies a prop keeps the prop's first value.** To follow the prop, write the field in an `effect` in `runtime`. To start again, give the component another `key`.
 - **A view can be anything:** nothing, text, one element, several, a condition, a list or another component. Give a component one root element when its HTML may differ from the server's, because only then can it be [repaired alone](#when-the-html-doesnt-match).
 
-For the JSX types, set `"jsx": "preserve"` and `"jsxImportSource": "@opastinjs/runtime"` in `tsconfig.json`. They know each element in `HTMLElementTagNameMap`, so also one that a library declares there. The elements of SVG aren't among them yet.
+For the JSX types, set `"jsx": "preserve"` and `"jsxImportSource": "@opastinjs/runtime"` in `tsconfig.json`. They know each element in `HTMLElementTagNameMap`, so also one that a library declares there. The elements of SVG aren't among them yet. An element of HTML takes the attributes of HTML under HTML's names, such as `class`, apart from event handlers and `is`.
+
+### The chosen option of a `select`
+
+HTML has no `value` attribute for a `select`, so the types refuse it. Write `selected` on each option:
+
+```tsx
+<select ref={refs.level}>
+  {levels.map((l) => (
+    <option key={l} value={l} selected={l === level}>
+      {l}
+    </option>
+  ))}
+</select>
+```
+
+The server's HTML then shows the right option, and the choice stays right when options come, go and move. Always select one of them in a `select` that has options and neither `multiple` nor `size`. Otherwise the page shows the first one, and the `select` gets an `input` and a `change` event for it, as for a choice of the user.
 
 ## On the server
 
@@ -88,9 +108,9 @@ const props = JSON.parse(document.querySelector('#props')!.textContent);
 const end = hydrate(Reader, props, document.querySelector('#reader')!);
 ```
 
-`hydrate` attaches the component to the HTML and keeps every element. `mount` takes the same arguments, renders the component fresh and replaces what the host holds. Both return a function that ends every instance and empties the host.
+`hydrate` attaches the component to the HTML and keeps every element. `mount` takes the same arguments, renders the component fresh and replaces what the host holds. Both return a function that ends every instance and empties the host. An effect that calls one of the three doesn't depend on any signal that the call reads.
 
-What the user typed or checked before `hydrate` stays. When every `runtime` has run, such a field gets an `input` and a `change` event, so an ordinary listener tells the model. The same happens at the first `pageshow`, for a form that the browser filled in again. A click before `hydrate` is lost.
+What the user typed or checked before `hydrate` stays. When every `runtime` has run, such a field gets an `input` and a `change` event, so an ordinary listener tells the model. For a choice among options, the `select` gets the two events, and among radio buttons the one that is checked now. The same happens at the first `pageshow`, for a form that the browser filled in again. A click before `hydrate` is lost.
 
 ### The life of an instance
 
@@ -104,7 +124,7 @@ What the user typed or checked before `hydrate` stays. When every `runtime` has 
 
 An update is everything that one write or one batch sets off. `@preact/signals-core` sets two limits for it:
 
-- **New components can't be inside each other to any depth.** The engine allows 100 rounds of effects in an update, and then each write of a signal throws. The limit is reached from about 26 to 34 levels of new components on, when the `runtime` of each writes. The writes that are refused are missing in the document, and the errors go to `reportError`. Lists inside each other use up rounds too. The number of rows doesn't count.
+- **New components can't be inside each other to any depth.** The engine allows 100 rounds of effects in an update, and then each write of a signal throws. The limit is reached from about 26 to 34 levels of new components on. Each component that has a `runtime` counts, also when its `runtime` writes nothing. The writes that are refused are missing in the document, and the errors go to `reportError`. Lists inside each other use up rounds too. The number of rows doesn't count.
 - **Use the package's `effect` to pass a change on from one signal to another.** The package can't see a plain `effect` of the engine run. When more than two of them pass a change on, one after the other, a parent's `runtime` can run before the change arrives, and an error of a branch that the change removes can be reported.
 
 ### Refs
@@ -123,13 +143,15 @@ A ref on a component is its root element. Use it only for a component whose view
 
 ### Errors
 
-- **An error in the first render leaves `mount`, `hydrate` and `renderToString`.** `mount` leaves the host as it was.
-- **A later error goes to `reportError`,** and never to the code that wrote a signal. The place keeps what it shows until its expression gives a value again. The same holds for an error in `runtime`, in an `effect` and in the functions that they return.
+- **An error in the first render leaves `mount`, `hydrate` and `renderToString`.** The host then has the elements that it had before, also when `hydrate` had already rendered a component again.
+- **A later error goes to `reportError`,** and never to the code that wrote a signal. This also holds for an error in `runtime`, in an `effect` and in the functions that they return.
+- **A place that fails keeps what it shows, and is tried again when a signal changes that the failed code depended on.** This includes a new row, branch or component whose data comes later. Each try makes a new instance, so `init` runs again. A try that fails is reported again.
+- **An error that the same update resolves isn't reported.** An expression can fail because its data comes later in the update. The same holds for an `effect` that runs again or ends in the update.
 - **Code that the same update removes reports nothing.** For example, a batch can empty a list and delete its rows' data. An expression in a row may then run once more without its data, and its error is dropped.
 
 ### When the HTML doesn't match
 
-The component that doesn't match is rendered again and replaces its element, and the error goes to `reportError`. That is the nearest component around the difference whose view has one root element. When there is none, the whole host is rendered again. What the user typed in that part is lost.
+The component that doesn't match is rendered again and replaces its element, and the error goes to `reportError`. That is the nearest component around the difference whose view has one root element, and for which the HTML has an element. So when the HTML has a row less, the component around the list is rendered again, and not a row. When there is none, the whole host is rendered again. What the user typed in that part is lost.
 
 ## Contexts
 
@@ -168,7 +190,8 @@ Nothing checks these conditions.
 - Two rows of a list don't have the same key.
 - No text contains a NUL character or a lone surrogate.
 - A URL in an attribute is safe. `javascript:` isn't filtered.
-- The HTML parser keeps the nesting of the elements, also where a component is inside another. There is no `div` in a `p` and no `a` in an `a`, and a `tr` is in a `tbody`.
-- A view has no `noscript`, and no expression inside `script`, `style` or `template`.
+- The HTML parser makes exactly the elements and the texts of the views, nested as they are written, also where a component is inside another. So a `tr` is in a `tbody`, and a `table` has no text directly in it. There is no `div` in a `p`, no `a` in an `a` and no `li` in an `li`, also when a `span` or a custom element is between them. An `li` may be in a `ul` or an `ol` of its own inside the outer `li`.
+- No expression is inside `script`, `style` or another element whose text the parser doesn't decode, and none is inside a `template`.
+- A view has no `noscript`, not even without an expression, and no `template` with `shadowrootmode`.
 - `value` of a field gets what the field reads back unchanged, such as a string for an `input`.
 - A listener that refuses what the user typed sets the element itself. A write that doesn't change a signal reaches no element.

@@ -169,8 +169,10 @@ export function noteRerun(): void {
 /**
  * Runs a function, and keeps its error until the end of the update. The error is
  * dropped when the function runs again before.
+ *
+ * @returns Whether the function returned without an error.
  */
-export function attempt(owner: Owner, run: () => void): void {
+export function attempt(owner: Owner, run: () => void): boolean {
   // This runs with every effect, and the lookup costs more than the check.
   if (failures.size > 0) {
     failures.delete(run);
@@ -178,8 +180,10 @@ export function attempt(owner: Owner, run: () => void): void {
 
   try {
     run();
+    return true;
   } catch (error) {
     failures.set(run, { owner, error });
     wait();
+    return false;
   }
 }

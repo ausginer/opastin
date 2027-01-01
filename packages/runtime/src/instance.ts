@@ -10,7 +10,6 @@ import {
   computed,
   isSignal,
   signal,
-  untracked,
   type ReadonlySignal,
   type Signal,
 } from './signals.ts';
@@ -55,6 +54,7 @@ function createProps(
   return props;
 }
 
+/** Reads the props and the signals of `init`, and a running effect depends on them. */
 function createModel(
   { init }: BrowserComponent,
   props: Props,
@@ -64,7 +64,7 @@ function createModel(
 
   if (init) {
     const values = Object.fromEntries(
-      Object.entries(props).map(([name, prop]) => [name, prop.peek()]),
+      Object.entries(props).map(([name, prop]) => [name, prop.value]),
     );
 
     for (const [name, value] of Object.entries(init(values, use))) {
@@ -92,38 +92,39 @@ export function instance(
   return {
     create(outer, hydration, item) {
       const props = createProps(sources);
-      const model = createModel(component, props, outer.mount.use);
-      let refs: unknown;
 
-      const create = (walk: typeof hydration) =>
-        createBlock(
-          template,
-          (inner) => {
-            refs = component.connect(inner, props, model);
-          },
-          outer,
-          walk,
-          item,
-        );
+      try {
+        const model = createModel(component, props, outer.mount.use);
+        let refs: unknown;
 
-      const block = hydration
-        ? hydration.repair(template, create)
-        : create(undefined);
+        const create = (walk: typeof hydration) =>
+          createBlock(
+            template,
+            (inner) => {
+              refs = component.connect(inner, props, model);
+            },
+            outer,
+            walk,
+            item,
+          );
 
-      onCreate?.(block);
+        const block = hydration
+          ? hydration.repair(template, create)
+          : create(undefined);
 
-      if (runtime) {
-        const start = () => {
-          const end = runtime(props, model, refs);
+        onCreate?.(block);
 
-          if (end) {
-            block.onEnd(end);
-          }
-        };
+        if (runtime) {
+          const start = () => {
+            const end = runtime(props, model, refs);
 
-        block.mount.start(block, () => {
-          batch(() => {
-            untracked(() => {
+            if (end) {
+              block.onEnd(end);
+            }
+          };
+
+          block.mount.start(block, () => {
+            batch(() => {
               // What it made before an error ends with the instance as usual.
               block.onEnd(
                 captureEffects(() => {
@@ -132,10 +133,16 @@ export function instance(
               );
             });
           });
-        });
-      }
+        }
 
-      return block;
+        return block;
+      } catch (error) {
+        // What `init` got and read decided what the view did.
+        outer.mount.noteFailedRead(() =>
+          createModel(component, props, outer.mount.use),
+        );
+        throw error;
+      }
     },
   };
 }

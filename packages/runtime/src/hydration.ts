@@ -8,12 +8,14 @@ import {
 } from '@opastinjs/parts';
 import type { Block } from './scope.ts';
 
+/** A component that was rendered again, and the server's element that it replaced. */
+type Repair = Readonly<{ block: Block; element: Element; error: Mismatch }>;
+
 /** One walk through the server's nodes of a host. */
 export class Hydration extends ServerCursor {
   /** The elements that the user changed before the walk, with their blocks. */
   readonly #changed = new Map<Element, Block>();
-  /** The components that were rendered again. */
-  readonly #repaired = new Map<Block, Mismatch>();
+  readonly #repairs: Repair[] = [];
 
   /** The elements whose value the model doesn't know, without the dropped ones. */
   get changed(): readonly Element[] {
@@ -55,15 +57,22 @@ export class Hydration extends ServerCursor {
 
       const block = create();
       start.replaceWith(block.nodes.root!);
-      this.#repaired.set(block, error);
+      this.#repairs.push({ block, element: start, error });
       return block;
+    }
+  }
+
+  /** Puts the server's elements back. Each is still where the new one was made for it. */
+  undoRepairs(): void {
+    for (const { block, element } of this.#repairs) {
+      block.nodes.first.replaceWith(element);
     }
   }
 
   /** Reports each mismatch whose repair is still in the page. */
   reportRepairs(): void {
-    for (const [{ ended }, error] of this.#repaired) {
-      if (!ended) {
+    for (const { block, error } of this.#repairs) {
+      if (!block.ended) {
         reportError(error);
       }
     }

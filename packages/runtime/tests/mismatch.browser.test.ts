@@ -186,7 +186,7 @@ describe('hydration of HTML that differs', () => {
       const { log, createOuter, renderLeaf, useLeaf, findLive } = createParts();
       // The row has no root element of its own, so it can't be rendered again alone.
       const row = html`${PLACE}<hr>`;
-      const outerRow = html`<li>${CONTENT}</li>`;
+      const outerRow = html`<div>${CONTENT}</div>`;
       const names = ['a', 'b', 'c'];
       const rows = names.map((name) => ({
         template: row,

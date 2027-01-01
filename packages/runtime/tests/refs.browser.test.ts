@@ -99,10 +99,7 @@ describe('refs after a repair', () => {
       started = value;
     });
     const host = createHost(
-      renderToString(reader.server, { text: TEXT }).replace(
-        '<li>Kiitos',
-        '<li>Hei',
-      ),
+      renderToString(reader.server, { text: TEXT }).replace('>Kiitos', '>Hei'),
     );
     hydrate(reader.browser, { text: TEXT }, host);
     expect(hasCurrentRows(host, started!)).toBe(true);

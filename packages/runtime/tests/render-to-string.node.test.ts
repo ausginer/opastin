@@ -10,8 +10,8 @@ describe('renderToString', () => {
     ).toBe(
       '<main><h1>Aamu</h1><input value="a &quot;b&quot;">' +
         '<section><h2>a &quot;b&quot;</h2><small>2</small>' +
-        '<li aria-current="true">Hyvää huomenta <i>Good morning</i></li>' +
-        '<li>Kiitos <s>None</s></li></section>' +
+        '<li title="note" aria-current="true">Hyvää huomenta <i>Good morning</i></li>' +
+        '<li title="note">Kiitos <s>None</s></li></section>' +
         '<p lang="fi">Hyvää huomenta</p></main>',
     );
   });

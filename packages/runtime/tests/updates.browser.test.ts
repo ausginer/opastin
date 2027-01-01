@@ -8,6 +8,7 @@ import {
   list,
   property,
   type Block,
+  type PropertyHole,
 } from '../src/generated.ts';
 import { effect, mount } from '../src/index.ts';
 import { batch, signal, type Signal } from '../src/signals.ts';
@@ -240,6 +241,8 @@ const connectRange = (
   property(block, VALUE, value);
 };
 
+const UNWRITTEN: PropertyHole = { ...VALUE, server: 'nothing' };
+
 const readRange = (host: Element): string => host.querySelector('input')!.value;
 
 const inOrder = (isReversed: boolean, ...writes: Array<() => void>) => {
@@ -370,6 +373,43 @@ describe('a property that the user can change', () => {
     expect(seen).toEqual(['150', '160']);
   });
 
+  it('should show a new runtime what its setter changes in the model', () => {
+    const value = signal('a');
+    const shown = signal('nothing');
+    const isOpen = signal(false);
+    const seen: Array<string | null> = [];
+    UpdatesField.onSet = (given) => {
+      shown.value = given;
+    };
+    const late = define({
+      template: html`<b></b>`,
+      view: () => [],
+      connect() {},
+      runtime() {
+        seen.push(document.querySelector('#shown')!.textContent);
+      },
+    });
+    mountView((block) => {
+      content(
+        block,
+        fragment(
+          html`<div><p id="shown">${CONTENT}</p><updates-field${UNWRITTEN}></updates-field>${PLACE}</div>`,
+          (inner) => {
+            const opened = instance(toBrowser(late), {});
+            content(inner, () => shown.value);
+            property(inner, UNWRITTEN, () => value.value);
+            content(inner, () => isOpen.value && opened);
+          },
+        ),
+      );
+    });
+    batch(() => {
+      isOpen.value = true;
+      value.value = 'b';
+    });
+    expect(seen).toEqual(['b']);
+  });
+
   it('should keep what the user chose when another attribute changes', () => {
     const name = signal('a');
     const host = mountView((block) => {
@@ -454,3 +494,20 @@ describe('an effect that never stops notifying itself', () => {
     end();
   });
 });
+
+/** A field of a library that tells something else what it is given. */
+class UpdatesField extends HTMLElement {
+  static onSet: (value: string) => void = () => {};
+  #value = '';
+
+  get value(): string {
+    return this.#value;
+  }
+
+  set value(value: string) {
+    this.#value = value;
+    UpdatesField.onSet(value);
+  }
+}
+
+customElements.define('updates-field', UpdatesField);

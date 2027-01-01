@@ -51,7 +51,8 @@ interface Target<T> {
  * again.
  *
  * An error of the first time goes to the caller, who ends the block. A later one is
- * reported, and the target keeps what it has.
+ * reported, and the target keeps what it has. The source is tried again when a signal
+ * changes that the failed code depended on.
  */
 function connect<T>(block: Block, source: Source<T>, target: Target<T>): void {
   // It is let go after the first step.
@@ -95,10 +96,18 @@ function connect<T>(block: Block, source: Source<T>, target: Target<T>): void {
   block.onEnd(
     engineEffect(() => {
       if (isFirst) {
-        run();
+        try {
+          run();
+        } catch (error) {
+          block.mount.noteFailedRead(source as () => T);
+          throw error;
+        }
       } else {
         noteRerun();
-        attempt(block, run);
+
+        if (!attempt(block, run)) {
+          block.mount.repeatFailedReads();
+        }
       }
     }),
   );

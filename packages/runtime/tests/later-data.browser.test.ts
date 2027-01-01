@@ -5,7 +5,6 @@ import {
   instance,
   list,
   renderComponent,
-  type Block,
 } from '../src/generated.ts';
 import { effect, hydrate, renderToString } from '../src/index.ts';
 import { signal } from '../src/signals.ts';
@@ -36,22 +35,16 @@ const P = html`<p>${CONTENT}</p>`;
 const LOADING = html`<p>Loading</p>`;
 const FAILED = html`<p>The text can't be read</p>`;
 
-/** `text ? text.sentences.map((s) => <p key={s.id}>{s.finnish}</p>) : <p>Loading</p>` */
-const viewSentences = (sentences: readonly Sentence[] | undefined) =>
-  sentences?.map(({ finnish }) => ({ template: P, values: [finnish] })) ?? {
-    template: LOADING,
-    values: [],
-  };
+/** `sentences.map((s) => <p key={s.id}>{s.finnish}</p>)` */
+const viewSentences = (sentences: readonly Sentence[]) =>
+  sentences.map(({ finnish }) => ({ template: P, values: [finnish] }));
 
-const connectSentences = (
-  block: Block,
-  read: () => readonly Sentence[] | undefined,
-) => {
-  const loading = fragment(LOADING, () => {});
-  const sentences = fragment(ONLY_PLACE, (inner) => {
+/** The same as a branch. */
+const createSentences = (read: () => readonly Sentence[]) =>
+  fragment(ONLY_PLACE, (inner) => {
     list(
       inner,
-      () => read()!,
+      read,
       ({ id }) => id,
       (sentence) =>
         fragment(P, (row) => {
@@ -59,8 +52,6 @@ const connectSentences = (
         }),
     );
   });
-  content(block, () => (read() ? sentences : loading));
-};
 
 type Load = Readonly<{
   signal: AbortSignal;
@@ -75,39 +66,44 @@ const createReader = () => {
     new Promise<Text>((resolve, reject) => {
       loads.push({ signal: aborted, resolve, reject });
     });
-  const reader = define<{ id: string }, { text: Text | null; failed: boolean }>(
-    {
-      template: html`<main>${PLACE}${PLACE}</main>`,
-      init: () => ({ text: null, failed: false }),
-      view: (_, { text, failed }) => [
-        failed && { template: FAILED, values: [] },
-        viewSentences(text?.sentences),
-      ],
-      connect(block, _, { text, failed }) {
-        const failure = fragment(FAILED, () => {});
-        content(block, () => failed.value && failure);
-        connectSentences(block, () => text.value?.sentences);
-      },
-      runtime({ id }, { text, failed }) {
-        effect(() => {
-          const loading = new AbortController();
-          readText(id.value, loading.signal).then(
-            (value) => {
-              if (!loading.signal.aborted) {
-                text.value = value;
-              }
-            },
-            () => {
-              failed.value = !loading.signal.aborted;
-            },
-          );
-          return () => {
-            loading.abort();
-          };
-        });
-      },
+  const reader = define<{ id: string }, { text: Text | 'loading' | 'failed' }>({
+    template: html`<main>${PLACE}${PLACE}${PLACE}</main>`,
+    init: () => ({ text: 'loading' }),
+    view: (_, { text }) => [
+      text === 'loading' && { template: LOADING, values: [] },
+      text === 'failed' && { template: FAILED, values: [] },
+      typeof text === 'object' && viewSentences(text.sentences),
+    ],
+    connect(block, _, { text }) {
+      const loading = fragment(LOADING, () => {});
+      const failure = fragment(FAILED, () => {});
+      const sentences = createSentences(() => (text.value as Text).sentences);
+      content(block, () => text.value === 'loading' && loading);
+      content(block, () => text.value === 'failed' && failure);
+      content(block, () => typeof text.value === 'object' && sentences);
     },
-  );
+    runtime({ id }, { text }) {
+      effect(() => {
+        const loading = new AbortController();
+        text.value = 'loading';
+        readText(id.value, loading.signal).then(
+          (value) => {
+            if (!loading.signal.aborted) {
+              text.value = value;
+            }
+          },
+          () => {
+            if (!loading.signal.aborted) {
+              text.value = 'failed';
+            }
+          },
+        );
+        return () => {
+          loading.abort();
+        };
+      });
+    },
+  });
   return { loads, reader };
 };
 
@@ -136,9 +132,7 @@ describe('data that arrives after hydration', () => {
     hydrate(reader.browser, { id: 'a' }, host);
     loads[0]!.reject();
     await settle();
-    expect(readHtml(host)).toBe(
-      "<main><p>The text can't be read</p><p>Loading</p></main>",
-    );
+    expect(readHtml(host)).toBe("<main><p>The text can't be read</p></main>");
   });
 });
 
@@ -153,13 +147,43 @@ describe.each(WAYS)('data that arrives later, %s', (_, render) => {
     );
   });
 
+  it('should show one state at a time after a load that failed', async () => {
+    const { loads, reader } = createReader();
+    const id = signal('a');
+    const page = define({
+      template: ONLY_PLACE,
+      view: (_props, _model, use) => [
+        renderComponent(toServer(reader), { id: id.value }, use),
+      ],
+      connect(block) {
+        content(block, instance(toBrowser(reader), { id: () => id.value }));
+      },
+    });
+    const { host } = render(page, {});
+    loads[0]!.reject();
+    await settle();
+    id.value = 'b';
+    expect(readHtml(host)).toBe('<main><p>Loading</p></main>');
+    loads[1]!.resolve(TEXT);
+    await settle();
+    expect(readHtml(host)).toBe(
+      '<main><p>Hyvää huomenta</p><p>Kiitos</p></main>',
+    );
+  });
+
   it('should be able to go again from a branch that starts as a list', () => {
     const sentences = signal<readonly Sentence[] | undefined>(TEXT.sentences);
     const page = define({
       template: ONLY_PLACE,
-      view: () => [viewSentences(sentences.value)],
+      view: () => [
+        sentences.value
+          ? viewSentences(sentences.value)
+          : { template: LOADING, values: [] },
+      ],
       connect(block) {
-        connectSentences(block, () => sentences.value);
+        const shown = createSentences(() => sentences.value!);
+        const loading = fragment(LOADING, () => {});
+        content(block, () => (sentences.value ? shown : loading));
       },
     });
     const { host } = render(page, {});

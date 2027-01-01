@@ -71,22 +71,23 @@ export const Translation: Compiled<{ text: string | null }> = define<{
   },
 });
 
-// view: ({ sentence, current }) => (
-//   <li aria-current={current ? 'true' : undefined}>
+// view: ({ sentence, note, current }) => (
+//   <li title={note} aria-current={current ? 'true' : undefined}>
 //     {sentence.finnish} <Translation text={sentence.translation} />
 //   </li>
 // )
-export const Row: Compiled<{ sentence: Sentence; current: boolean }> = define<{
-  sentence: Sentence;
-  current: boolean;
-}>({
-  template: html`<li${attributeHole('aria-current')}>${PLACE} ${PLACE}</li>`,
-  view: ({ sentence, current }, _, use) => [
+type RowProps = { sentence: Sentence; note: string; current: boolean };
+
+export const Row: Compiled<RowProps> = define<RowProps>({
+  template: html`<li${attributeHole('title')}${attributeHole('aria-current')}>${PLACE} ${PLACE}</li>`,
+  view: ({ sentence, note, current }, _, use) => [
+    note,
     current ? 'true' : undefined,
     sentence.finnish,
     renderComponent(toServer(Translation), { text: sentence.translation }, use),
   ],
-  connect(block, { sentence, current }) {
+  connect(block, { sentence, note, current }) {
+    attribute(block, 'title', () => note.value);
     attribute(block, 'aria-current', () =>
       current.value ? 'true' : undefined,
     );
@@ -113,10 +114,29 @@ export const Panel: Compiled<{ heading: string; children?: any }> = define<{
   },
 });
 
+/** The note of a sentence is an object, so a row without one fails. */
+export type Notes = Readonly<Record<number, { text: string } | undefined>>;
+
+/** Gives each sentence a note that changes with the text. */
+export function createNotes(text: Text | null): Notes {
+  return Object.fromEntries(
+    (text?.sentences ?? []).map(({ id, finnish }) => [
+      id,
+      { text: `${finnish} in ${text!.title}` },
+    ]),
+  );
+}
+
+// The ids of every sentence in the tests.
+const SAME_NOTES: Notes = Object.fromEntries(
+  Array.from({ length: 10 }, (_, id) => [id, { text: 'note' }]),
+);
+
 export type ReaderProps = Readonly<{ text: Text | null; query?: string }>;
 
 export type ReaderModel = {
   text: Text | null;
+  notes: Notes;
   query: string;
   failed: boolean;
   subtitles: boolean;
@@ -129,7 +149,7 @@ export type ReaderRefs = {
   rows: ReadonlyMap<number, Element>;
 };
 
-// view: (_, { text, query, failed, subtitles, position }, refs) => (
+// view: (_, { text, notes, query, failed, subtitles, position }, refs) => (
 //   <main>
 //     <h1>{text?.title}</h1>
 //     <input ref={refs.field} value={query} />
@@ -138,7 +158,8 @@ export type ReaderRefs = {
 //       <small>{text?.sentences.length}</small>
 //       {text
 //         ? text.sentences.map((s) => (
-//             <Row key={s.id} ref={refs.rows} sentence={s} current={s.id === position} />
+//             <Row key={s.id} ref={refs.rows} sentence={s} note={notes[s.id].text}
+//               current={s.id === position} />
 //           ))
 //         : <p>Loading</p>}
 //     </Panel>
@@ -164,12 +185,13 @@ export function createReader(
     template: READER,
     init: ({ text, query = '' }, use) => ({
       text,
+      notes: SAME_NOTES,
       query,
       failed: false,
       subtitles: true,
       position: use(PlayerContext).position,
     }),
-    view: (_, { text, query, failed, subtitles, position }, use) => [
+    view: (_, { text, notes, query, failed, subtitles, position }, use) => [
       text?.title,
       undefined,
       query,
@@ -186,7 +208,11 @@ export function createReader(
                 ? text.sentences.map((sentence) =>
                     renderComponent(
                       toServer(Row),
-                      { sentence, current: sentence.id === position },
+                      {
+                        sentence,
+                        note: notes[sentence.id]!.text,
+                        current: sentence.id === position,
+                      },
                       use,
                     ),
                   )
@@ -201,7 +227,7 @@ export function createReader(
         values: [text?.sentences[position]?.finnish],
       },
     ],
-    connect(block, _, { text, query, failed, subtitles, position }) {
+    connect(block, _, { text, notes, query, failed, subtitles, position }) {
       const failure = new OptionalRef<HTMLParagraphElement>();
       const rows = new RowRefs<number, Element>();
 
@@ -224,6 +250,7 @@ export function createReader(
               toBrowser(Row),
               {
                 sentence: () => sentence.value,
+                note: () => notes.value[sentence.value.id]!.text,
                 current: () => sentence.value.id === position.value,
               },
               (row) => {

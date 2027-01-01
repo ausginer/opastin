@@ -1,4 +1,4 @@
-import type { WritableKeysOf } from 'type-fest';
+import type { OmitIndexSignature, WritableKeysOf } from 'type-fest';
 
 /** An element, a `Map` of elements by key inside a list, or an element or `null`. */
 type Ref<E> = E | ReadonlyMap<unknown, E> | null;
@@ -79,10 +79,13 @@ type GlobalAttributes = AriaAttributes &
     autofocus?: boolean;
     class?: string;
     contenteditable?: 'true' | 'false' | 'plaintext-only';
+    customelementregistry?: boolean;
     dir?: 'ltr' | 'rtl' | 'auto';
     draggable?: 'true' | 'false';
     enterkeyhint?: string;
     exportparts?: string;
+    headingoffset?: number;
+    headingreset?: boolean;
     hidden?: boolean | 'until-found';
     id?: string;
     inert?: boolean;
@@ -103,34 +106,45 @@ type GlobalAttributes = AriaAttributes &
     tabindex?: number | string;
     title?: string;
     translate?: 'yes' | 'no';
+    writingsuggestions?: 'true' | 'false';
   }>;
 
 /** The writable properties that an element has beside the ones of every element. */
-type OwnProperties<E> = WritableKeysOf<Omit<E, keyof HTMLElement>>;
+type OwnProperties<E> = WritableKeysOf<
+  // A `form` also has each of its fields under the field's name.
+  Omit<OmitIndexSignature<E>, keyof HTMLElement>
+>;
 
-/** Properties of HTML's own elements that are no attribute and no state of a view. */
+/**
+ * Properties of HTML's own elements that are no attribute and no state of a view, or
+ * whose attribute has another name or type.
+ */
 type ScriptProperty =
+  | 'acceptCharset'
   | 'defaultChecked'
   | 'defaultMuted'
   | 'defaultSelected'
   | 'defaultValue'
   | 'htmlFor'
+  | 'httpEquiv'
   | 'indeterminate'
   | 'returnValue'
   | 'selectedIndex'
   | 'selectionDirection'
   | 'selectionEnd'
   | 'selectionStart'
+  | 'shadowRootCustomElementRegistry'
   | 'text'
   | 'valueAsNumber';
 
 /** An element of HTML: its attributes as HTML spells them, with the property's type. */
 type NativeAttributes<E> = Readonly<{
   [
-    K in Exclude<OwnProperties<E>, ScriptProperty> as E[K] extends
-      | string
-      | number
-      | boolean
+    K in Exclude<
+      OwnProperties<E>,
+      // A `select` has no such attribute. `selected` of an `option` takes its place.
+      ScriptProperty | (E extends HTMLSelectElement ? 'value' : never)
+    > as E[K] extends string | number | boolean | null
       ? Lowercase<K & string>
       : never
   ]?: E[K];
@@ -147,14 +161,38 @@ type CustomAttributes<E> = Readonly<{
 
 /** What an element takes that its properties don't show. */
 type FurtherAttributes = Readonly<{
-  input: Readonly<{ form?: string; list?: string }>;
-  button: Readonly<{ form?: string }>;
+  audio: Readonly<{ loading?: 'eager' | 'lazy' }>;
+  button: Readonly<{
+    commandfor?: string;
+    form?: string;
+    popovertarget?: string;
+  }>;
   fieldset: Readonly<{ form?: string }>;
+  form: Readonly<{ 'accept-charset'?: string }>;
+  iframe: Readonly<{ sandbox?: string }>;
+  img: Readonly<{ controls?: boolean }>;
+  input: Readonly<{
+    alpha?: boolean;
+    form?: string;
+    list?: string;
+    popovertarget?: string;
+    switch?: boolean;
+  }>;
   label: Readonly<{ for?: string }>;
+  link: Readonly<{ blocking?: string; color?: string; sizes?: string }>;
+  meta: Readonly<{ charset?: string; 'http-equiv'?: string }>;
   object: Readonly<{ form?: string }>;
   output: Readonly<{ for?: string; form?: string }>;
+  script: Readonly<{ blocking?: string }>;
   select: Readonly<{ form?: string }>;
+  style: Readonly<{ blocking?: string }>;
+  template: Readonly<{
+    for?: string;
+    shadowrootcustomelementregistry?: boolean;
+    shadowrootslotassignment?: 'manual' | 'named';
+  }>;
   textarea: Readonly<{ form?: string }>;
+  video: Readonly<{ loading?: 'eager' | 'lazy' }>;
 }>;
 
 type ElementAttributes<Name extends keyof HTMLElementTagNameMap> =

@@ -14,7 +14,8 @@ import { untracked } from './signals.ts';
  * The caller guarantees that:
  *
  * - the host is in the document;
- * - the custom elements of the views are defined before the call.
+ * - the custom elements of the views are defined before the call;
+ * - the props are values that JSON keeps, so there is no function among them.
  *
  * @param props - They don't change later. What changes is in the model or in a
  *   context.
@@ -26,15 +27,13 @@ export function mount<P extends object>(
   host: Element,
   options?: RenderOptions,
 ): () => void {
-  const root = new Root(host, options);
-
-  untracked(() => {
+  return untracked(() => {
+    const root = new Root(host, options);
     const block = instance(
       component as unknown as BrowserComponent,
       props as Record<string, unknown>,
     ).create(root.scope);
     host.replaceChildren(block.nodes.root!);
+    return root.run();
   });
-
-  return root.run();
 }

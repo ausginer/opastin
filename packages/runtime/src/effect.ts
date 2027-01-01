@@ -36,7 +36,8 @@ const OWNER: Owner = { ended: false };
  * an `await`, it runs until the returned function is called. An effect that is made
  * inside an effect ends before that one runs again.
  *
- * An error goes to `reportError`, and never to the code that writes a signal.
+ * An error goes to `reportError`, and never to the code that writes a signal. It isn't
+ * reported when the effect runs again or ends in the same update.
  *
  * @param run - Can return a function, which runs before the next run and at the end.
  * @returns A function that ends the effect.

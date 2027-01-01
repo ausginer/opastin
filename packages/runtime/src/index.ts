@@ -30,9 +30,9 @@ export type { RenderOptions } from './root.ts';
  * Defines a component. The compiler replaces the call, so the package has no value of
  * this name: a module that the compiler didn't see can't be linked.
  *
- * Annotate the props in the first function of the call, and the refs in `view`. The
- * other types follow from them. `runtime` is written last, because the types of its
- * parameters come from the functions before it.
+ * Annotate the props in the first function of the call that has a parameter, and the
+ * refs in `view`. The other types follow from them. `runtime` is written last, because
+ * the types of its parameters come from the functions before it.
  *
  * ```tsx
  * export const Counter = component({

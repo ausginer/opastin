@@ -16,6 +16,16 @@ export interface Mount {
   readonly use: Use;
   /** Starts the `runtime` of an instance when its nodes are in the document. */
   start(block: Block, run: () => void): void;
+  /**
+   * Notes what the code read that failed while something new was made. Each step that
+   * the error passes on its way out to the place adds its own.
+   */
+  noteFailedRead(read: () => unknown): void;
+  /**
+   * Reads all that was noted again, so that the running effect depends on it. The
+   * effects that had read it have ended with what was made.
+   */
+  repeatFailedReads(): void;
 }
 
 /**

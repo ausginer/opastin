@@ -42,6 +42,7 @@ Components on top of the parts: their server's HTML, their life in the browser, 
 
 - **An update ends when two rounds of the engine have run no effect of the package.** `updates.ts` notifies its own effect again until then, and starts to count again after each round of `runtime`s. One quiet round isn't enough: a change can go down through nested rows one round at a time.
 - **A waiting `runtime` runs when none inside its instance waits,** and all that can run do so in one round. The engine allows about 100 rounds in one update, so a round for each instance would end a long list.
+- **A place that fails subscribes to what its failed code read.** Each step that the error passes notes its read for the mount, and the place reads them again. So the engine tries it again, and a first render that succeeds notes nothing.
 - **Each scope is in the one outside it from the moment it is made.** So everything that a first attempt made ends with it, whatever the parts know of it.
 - **`mount` and `hydrate` share all but where the nodes come from.** `hydrate.ts` alone imports the walk, and passes it down.
 
