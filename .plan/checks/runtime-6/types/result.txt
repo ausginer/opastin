@@ -1,0 +1,12 @@
+The native 7.1.0-beta of TypeScript (tsrs). 136 attributes of HTML, one per line. It refuses these ten and accepts the others.
+
+tests/types/attributes.tsx(4,8): error TS2322: Type '{ crossorigin: string; }' is not assignable to type 'ElementAttributes<"img">'.
+tests/types/attributes.tsx(16,10): error TS2322: Type '{ crossorigin: string; }' is not assignable to type 'ElementAttributes<"audio">'.
+tests/types/attributes.tsx(30,11): error TS2322: Type '{ popovertarget: string; }' is not assignable to type 'ElementAttributes<"button">'.
+tests/types/attributes.tsx(33,11): error TS2322: Type '{ commandfor: string; }' is not assignable to type 'ElementAttributes<"button">'.
+tests/types/attributes.tsx(38,11): error TS2322: Type '{ sandbox: string; }' is not assignable to type 'ElementAttributes<"iframe">'.
+tests/types/attributes.tsx(62,10): error TS2322: Type '{ popovertarget: string; }' is not assignable to type 'ElementAttributes<"input">'.
+tests/types/attributes.tsx(108,9): error TS2322: Type '{ crossorigin: string; }' is not assignable to type 'ElementAttributes<"link">'.
+tests/types/attributes.tsx(110,9): error TS2322: Type '{ sizes: string; }' is not assignable to type 'ElementAttributes<"link">'.
+tests/types/attributes.tsx(113,9): error TS2322: Type '{ charset: string; }' is not assignable to type 'ElementAttributes<"meta">'.
+tests/types/attributes.tsx(126,11): error TS2322: Type '{ crossorigin: string; }' is not assignable to type 'ElementAttributes<"script">'.

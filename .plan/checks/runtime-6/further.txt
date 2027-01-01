@@ -1,0 +1,15 @@
+SURVIVED | an effect that ends keeps its error | 0 rows
+fails    | a run of an effect does not start the count again | 3 rows
+    tests/updates.browser.test.ts:153 > code that the same update removes > should have no effect in a condition that depends on a row inside 3 lists
+    tests/updates.browser.test.ts:153 > code that the same update removes > should have no effect in a condition that depends on a row inside 4 lists
+SURVIVED | a new waiting thing does not start the count again | 0 rows
+fails    | after the last round, only the innermost runtimes start | 1 rows
+    tests/life.browser.test.ts:483 > runtime > should run for many new rows and for deep new components in one write
+SURVIVED | the runtimes start in the round that writes the fields | 0 rows
+fails    | a place takes a fragment before it is made | 1 rows
+    tests/errors.browser.test.ts:142 > a later error > should leave what a condition shows when the new branch fails
+fails    | what an ended instance makes stays | 1 rows
+    tests/life.browser.test.ts:460 > runtime > should end everything when it ends the mount itself
+SURVIVED | the order of a list that has gone stays | 0 rows
+SURVIVED | the end of a mount is no batch | 0 rows
+done

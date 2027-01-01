@@ -1,0 +1,12 @@
+chromium hydrate reload    model = page: server,false,server,one,server | hydrate done, pageshow
+chromium hydrate back      model = page: typed,true,typed,two,server | hydrate done, pageshow, input of text (package), change of text (package), input of box (package), change of box (package), input of area (package), change of area (package), input of select (package), change of select (package)
+chromium mount reload      model = page: server,false,server,one,server | mount done, pageshow
+chromium mount back        model = page: typed,true,typed,two,server | mount done, pageshow, input of text (package), change of text (package), input of box (package), change of box (package), input of area (package), change of area (package), input of select (package), change of select (package)
+firefox hydrate reload     model = page: typed,true,typed,one,server | input of text (package), change of text (package), input of box (package), change of box (package), input of area (package), change of area (package), hydrate done, pageshow
+firefox hydrate back       model = page: typed,true,typed,one,server | input of text (package), change of text (package), input of box (package), change of box (package), input of area (package), change of area (package), hydrate done, pageshow
+firefox mount reload       model = page: server,false,server,one,server | mount done, pageshow
+firefox mount back         model = page: server,false,server,one,server | mount done, pageshow
+webkit hydrate reload      model = page: server,false,server,one,server | hydrate done, pageshow
+webkit hydrate back        model = page: typed,true,typed,one,server | input of text (package), change of text (package), input of box (package), change of box (package), input of area (package), change of area (package), hydrate done, pageshow
+webkit mount reload        model = page: server,false,server,one,server | mount done, pageshow
+webkit mount back          model = page: server,false,server,one,server | mount done, pageshow
