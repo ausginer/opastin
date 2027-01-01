@@ -11,7 +11,7 @@
 3. **Later,** an error in a view's expression, or while a branch, a row or a component is made, is reported. The place keeps its nodes, and gets the next value of its expression, condition or list as usual. What was made halfway has ended.
 4. **An error in `runtime`, in the function that it returned or in an `effect` of the package is always reported,** also during the mount. The other instances go on. What `runtime` made before it failed ends with the instance, as usual.
 5. **The code that writes a signal never gets an error of a view or of an effect.** Its next line runs.
-6. **An error in a branch or a row that the same update removes isn't reported.** The view wouldn't have run that code (`repo:RD-14` property 7).
+6. **An error in a branch or a row that the same update removes isn't reported.** The view wouldn't have run that code (`repo:RD-19` property 7, and property 22 says how far this reaches).
 7. **A repaired `Mismatch` is reported.** The page is right, but it was rendered twice, and the cause is a defect.
 
 **Why the writer doesn't get it.** With `@preact/signals-core` alone, a view that fails throws out of `text.value = …` in some event listener, which then stops in the middle. The listener's author can't know that view. The other effects do run ([effects.txt](../checks/runtime-1/effects.txt)).
