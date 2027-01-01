@@ -39,3 +39,11 @@ exit 1, 126.0 s
 Error: Test timed out in 120000ms.
  Test Files  1 failed (1)
       Tests  1 failed | 17 skipped (18)
+
+## A cleared session is refused at its first busy reading
+exit 1, 0.6 s
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle
+AssertionError: expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+ Test Files  1 failed (1)
+      Tests  1 failed | 75 skipped (76)
