@@ -1,0 +1,50 @@
+{
+ "a branch that is a list, fresh, 2": [
+  "<li>a</li><li>b</li>",
+  "<li>b</li><li>c</li><li>a</li>",
+  "<p>Loading</p>",
+  "<li>z</li>"
+ ],
+ "a branch that is a list, fresh, 0": [
+  "",
+  "<li>b</li><li>c</li><li>a</li>",
+  "<p>Loading</p>",
+  "<li>z</li>"
+ ],
+ "a branch that is a list, hydrated, 2": [
+  "<li>a</li><li>b</li>",
+  "<li>b</li><li>c</li><li>a</li>",
+  "<p>Loading</p>",
+  "<li>z</li>"
+ ],
+ "a branch that is a list, hydrated, 0": [
+  "",
+  "<li>b</li><li>c</li><li>a</li>",
+  "<p>Loading</p>",
+  "<li>z</li>"
+ ],
+ "a creation that throws": {
+  "thrown": [
+   "row",
+   "template"
+  ],
+  "afterRow": "<main><p>before</p><li>a</li><li>b</li><p>after</p></main>",
+  "afterTemplate": "<main><p>before</p><li>a</li><li>b</li><p>after</p></main>",
+  "again": "<main><p>before</p><li>b</li><p>after</p></main>",
+  "empty": "<main><p>before</p><p>after</p></main>",
+  "disposed": [
+   "a",
+   "b"
+  ]
+ },
+ "a repaired component": {
+  "html": "<main><b>client</b><b>two</b></main>",
+  "data": [
+   "client",
+   "two"
+  ],
+  "written": [
+   "dropped element gets client"
+  ]
+ }
+}

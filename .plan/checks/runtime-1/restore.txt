@@ -1,0 +1,12 @@
+chromium server reload     parsed server,false,one,server,server
+chromium server back       parsed server,false,one,server,server | pageshow typed,true,two,typed,server
+chromium fresh reload      parsed server,false,one,server,server
+chromium fresh back        parsed server,false,one,server,server | pageshow typed,true,two,typed,server
+firefox server reload      parsed typed,true,two,typed,server
+firefox server back        parsed typed,true,two,typed,server
+firefox fresh reload       parsed server,false,one,server,server
+firefox fresh back         parsed server,false,one,server,server
+webkit server reload       parsed server,false,one,server,server
+webkit server back         parsed typed,true,two,typed,server
+webkit fresh reload        parsed server,false,one,server,server
+webkit fresh back          parsed server,false,one,server,server

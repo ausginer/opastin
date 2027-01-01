@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "esnext", "module": "esnext", "moduleResolution": "bundler", "strict": true, "noEmit": true, "types": [],
+    "lib": ["esnext", "dom", "dom.iterable"], "jsx": "preserve", "jsxImportSource": "runtime-types", "skipLibCheck": false,
+    "paths": { "runtime-types": ["./runtime/index.d.ts"], "runtime-types/jsx-runtime": ["./runtime/jsx-runtime.d.ts"] }
+  },
+  "files": ["reader.tsx", "examples.tsx"]
+}

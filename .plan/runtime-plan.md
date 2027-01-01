@@ -1,0 +1,73 @@
+# Plan: the `runtime` package
+
+The plan for #6. Its contract is `repo:RD-12`, with `repo:RD-3`, `repo:RD-8`, `repo:RD-9`, `repo:RD-10`, `repo:RD-11` and the properties of `repo:RD-2` and `repo:RD-4` that they name. It starts after #4, on whose package it builds.
+
+**What it delivers.** A component runs on the server and gives HTML. In the browser it attaches to that HTML, or renders fresh, and then updates when a signal changes. There is no compiler yet, so the tests write by hand what it will generate.
+
+**What isn't in it:** the compiler and its rules for a view, hot reload, a selector, routing, and what `repo:RD-12` lists as waiting.
+
+## Approach
+
+The prototype's `parts/reactive.js` shows an approach that works, and is evidence and not a draft ([source](https://github.com/ausginer/opastin/blob/c355c9501e7c2c74a50858cd1760c9223d98864c/prototype/holes/parts/reactive.js)). It lacks `repo:RD-9`, `repo:RD-11`, and in `repo:RD-12` the properties 2 to 7, 20 and 21.
+
+- **One effect per part, and an expression that reads no signal is written once.** So an update touches only the places that changed.
+- **One mechanism owns what ends:** a scope for each mount, instance, branch, row and run of an `effect`. Whatever is made while it is open ends with it.
+- **The engine's own effects are caught with `createModel`,** which is public, and which also catches the effects inside `asyncComputed`. They need no list of their own.
+- **Errors and later `runtime`s wait for the end of the running effects.** One signal and one effect of the package do this: an effect that is notified while others run comes after them. Then each waiting error or `runtime` looks whether its scope has ended. This uses only the engine's public functions, and a probe shows it for errors.
+- **Hydration differs from a fresh render in where the nodes come from and in the first step of each part.** Generated code is the same for both. `hydrate` brings the server's nodes, so that a bundle with `mount` alone has none of it.
+- **A property that the server couldn't write is set by `runtime` after the walk,** and not through the cursor's own list. An attempt that failed then leaves no write for a dropped element.
+- **What a failed write has made is ended by `runtime`.** A `parts` list doesn't know the rows that it made before one of them threw.
+
+Inside `repo:RD-12` and the named decisions, names, modules and the form of the generated entry are the implementer's. When `parts` turns out to lack something, the question goes to the coordinator at once.
+
+**The manifest:** `@opastinjs/parts` is a dependency. `@preact/signals-core` is a peer, `^1.15.0`, and a development dependency at `1.15.0`.
+
+## Rows and witnesses
+
+A witness is the change that makes the row fail. The expected DOM is the server's string after the browser's parser has read it, or HTML written by hand, as in the [plan of `parts`](parts-plan.md#rows-and-witnesses).
+
+One fixture carries most rows: a small reader with a heading, a field, a list of sentence components, a condition with two branches, a component with children, a subtitle and a context that holds a signal. Its server view and its generated code are written by hand, side by side.
+
+| Property | Rows | Witness |
+| --- | --- | --- |
+| `RD-12` 1 | `mount` and `hydrate`, then the end: no effect runs on a later write, and the host is empty | Leave out the end of a row's scope |
+| `RD-12` 2 | `runtime` sees its root connected: in the mount, in a new row, in a branch inside a new branch. The order of child and parent. One that ends before its turn doesn't run | Run it when the instance is made |
+| `RD-12` 3 | A write in `runtime` shows in the DOM after the return, and not before, in the first mount and in a later instance. A signal that `runtime` reads doesn't make anything run again | Leave out the batch, and separately `untracked` |
+| `RD-12` 4 | An `effect`, an effect of the engine, an `asyncComputed` and an `effect` inside an `effect` stop with the instance | Leave out the capture, and separately the scope of a run |
+| `RD-12` 5, 6 | The returned function runs once, with the root disconnected, for each of the ways to end | Call it before the removal, and separately twice |
+| `RD-12` 7 | The two cases of `effects.mjs`: a condition that subscribes late, and a batch that writes the list before its data. No error is reported, and no `runtime` of a component inside starts | Report at once, and separately start the `runtime` at once |
+| `RD-12` 8, 11 | At least 80 random models with a fixed seed: fresh, updated one after another, and hydrated. During hydration a `MutationObserver` sees no element and no attribute change | Skip the update of a kept row's item |
+| `RD-12` 12 | One component differs, a deep one and the root: only it has a new element, its first attempt has no live effect and no `runtime`, and a dropped element gets no write. The server has text where a component belongs | Keep the first attempt's scope, and separately its waiting writes |
+| `RD-12` 13 | Each kind of ref, while its condition and its rows change | Keep the first `Map` |
+| `RD-12` 15, 16, `RD-4` 3 | In Node, from the built package with no DOM: the string, and props with `</script>`, `<!--` and `<script` in a text, read back by the browser's parser and `JSON.parse` | Don't escape `<` |
+| `RD-12` 14, 17 to 19, `RD-8` 4, `RD-11` 1, 4 | Type tests, as the probe in [types](checks/runtime-1/types/) has them | Each has its `@ts-expect-error` |
+| `RD-12` 21 | A bundle with `mount` alone has no `Mismatch`, and one with `renderToString` alone has no `document` and no `effect` | Import one half into the other |
+| `RD-3` 1 to 3 | The four cases of the prototype's [props](checks/architecture-1/props.txt), and a new `key` on a component that isn't in a list | Let a copied field follow its prop |
+| `RD-8` 1, 5 | The reader is hydrated while it loads, then gets its text. The branch is a list by itself, in a fresh render and in a hydrated one | None: the row guards the combination |
+| `RD-9` 2, 3, 5 | An error in an expression, in a new branch, in a new row after another new row, and in the first render. The place keeps its nodes, the next value shows, the writer's next line runs, the half-made row has no live effect | Leave out the catch, and separately the end of the half-made rows |
+| `RD-9` 4, 7 | An error in one of two `runtime`s, in its returned function and in an `effect`, and a repaired mismatch: the `error` event of `window` has each, and the other instance works | Leave out each call of `reportError` |
+| `RD-10` 1 | Typed and checked before hydration, in native elements and in a custom one: the events come after every `runtime`, in order, and bubble | Send them before the last `runtime` |
+| `RD-10` 2 | A value set by the test without an event, then a `pageshow`: the model gets it. Hydrated and fresh | Leave out the listener |
+| `RD-11` 1, 3 | A signal from a context in a field: the same string on the server, an update in the browser, and the same object in `runtime`. `use` gives the provided value itself on both sides | Wrap it in a new signal |
+
+`RD-10` 2 is tested with an event that the test sends. That Chromium restores a form in this order is the reading of [restore.mjs](checks/runtime-1/restore.mjs), which the feature proof repeats.
+
+**The unit owes a feature proof.** Forms, custom elements, hydration and the order of events rest on what engines implement differently ([rule](../.agents/docs/test-architecture.md#engines-in-development-and-in-review)).
+
+## Order
+
+1. the types, and the fixture with its server view;
+2. `renderToString`, contexts and the props as text;
+3. `mount`: scopes, parts, conditions, lists, components and children;
+4. `runtime`, `effect` and errors;
+5. `hydrate`, the repair and early input;
+6. the random models.
+
+## Readings
+
+- **Speed,** in Chromium on one machine, against the prototype's hand-written variant on the same engine, with the operations of the plan of `parts`. A result slower than the noise is explained or repaired. Then the reader's operations of [reader.mjs](checks/runtime-1/reader.mjs).
+- **Size,** minified and with Brotli, without the peer: `mount` alone, `hydrate` alone, `renderToString` alone. No budget yet. The first two answer whether hydration should load by itself.
+
+## Documentation
+
+The package's `README.md`, with the reader of `repo:RD-8` as its example, and the published JSDoc with what the caller guarantees: a host in the document, elements that are defined before the call, JSON values as the root's props, signals of one request on the server. The package's section in `.agents/docs/architecture.md`, and the package in the list of the root's `vitest.config.ts`. The implementer updates the status of each decision that it implements. Where the compiler has a part too, it says so.

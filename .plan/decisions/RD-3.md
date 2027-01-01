@@ -1,6 +1,6 @@
 #### RD-3 — A prop that `init` copies is a starting value
 
-2026-12-31. Unimplemented: the runtime and the compiler packages implement it, and neither has an issue yet.
+2026-12-31. Unimplemented: #6 implements the part of the runtime. The compiler has no issue yet.
 
 **Decision.** `init` runs once, so a model field that it copies from a prop starts with the prop's value and then belongs to the component. A later change of the prop doesn't reach it. The author says what else should happen:
 

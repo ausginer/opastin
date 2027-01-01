@@ -11,6 +11,7 @@ grep -h '^#### ' .plan/decisions/*.md | sort -V
 ## Plans
 
 - [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-7`.
+- [`runtime-plan.md`](runtime-plan.md): the `runtime` package, for #6. Its contract is `repo:RD-12`.
 
 ## Open questions
 
@@ -30,16 +31,25 @@ What the prototype and its handoff left open, and when each has to be settled. T
 
 **Settled by the plan of `runtime`:**
 
-- **Data that arrives later.** This is the first question of that plan, because the first application depends on it. The application is a reader for learning a language: a text that is stored only on the device, its translation by an AI, speech, and subtitles that follow the speech. No server can render that text. So the server's HTML can only be the page around it, and everything else is a fresh render, a long list and frequent small updates. `init` can't read the device (`repo:RD-2` property 4), so `runtime` loads the data, and what the view shows until then needs a form.
-- Errors in a view, in an effect and in `runtime`.
-- The type of a ref on a component. It is the component's root element, and TypeScript knows only that it is an element.
-- What a page does with a form that the browser fills in again after a reload. It isn't known in which engines this comes after the scripts.
-- A click before the script has loaded. An `input` of type `checkbox` keeps it, and hydration reports it. `mx-checkbox` changes nothing by itself and only fires events, so nothing in the page shows that the user clicked.
-- What the page shows and does until its elements are defined. Hydration waits for them (`repo:RD-7` property 13), so their code is part of the time until the page reacts.
+| Question | Answer |
+| --- | --- |
+| Data that arrives later, and what the view shows until then | `repo:RD-8` |
+| Errors in a view, in an effect and in `runtime` | `repo:RD-9` |
+| The type of a ref on a component | `repo:RD-12` property 14 |
+| A form that the browser fills in again | `repo:RD-10` property 2. Chromium does it after the scripts, and without an event |
+| A click before the script has loaded | `repo:RD-10` property 3. It is lost |
+| What the page does until its elements are defined | `repo:RD-10` property 4. `runtime` doesn't wait, and the page is the server's HTML |
+| State that several components share, and contexts that change | `repo:RD-11` |
 
 **Settled by the plan of `compiler`:** the paths to the holes at build time; how a view writes a property or an attribute of a custom element; hot reload. For the second, the public attributes of the `mx-*` elements are their input, so an attribute is right for nearly everything, `checked` of `mx-checkbox` included. The exception that was read is `value` of a text field, whose attribute is only the default.
 
-**Settled before the first application:** routing, and how the application gets the `mx-*` elements, because their package isn't on npm.
+A selector for the current row belongs to this plan too (`repo:RD-12`).
+
+**Settled before the first application:**
+
+- Routing.
+- How the application gets the `mx-*` elements, because their package isn't on npm.
+- A browser that translates the page by itself. The reader's text is in a foreign language, so browsers will offer it, and a translation that replaces text nodes would take them from the parts. `translate="no"` on the host should prevent it. Neither was read.
 
 **Waits until something needs it:**
 

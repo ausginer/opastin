@@ -1,6 +1,6 @@
 #### RD-4 — Three packages: `parts`, `runtime` and `compiler`
 
-2026-12-31. The scope `@opastinjs` and the rule for a Rust compiler are the owner's. Unimplemented: #3 makes the place for `parts` and #4 fills it. The other two packages have no issue yet.
+2026-12-31. The scope `@opastinjs` and the rule for a Rust compiler are the owner's. Unimplemented: #3 makes the place for `parts` and #4 fills it. #6 makes `runtime`, and `compiler` has no issue yet.
 
 **Decision.**
 
