@@ -1,0 +1,29 @@
+an effect per hole, written at once
+  a batch writes max, then value. The next line reads      "100"
+  a batch writes value, then max. The next line reads      "150"
+  rendered with 150 of 200, the value's hole is last       "150"
+  the same in a new row                                    "150"
+  rendered with 150 of 200, the value's hole is first      "100"
+  the same in a new row                                    "100"
+  the user chose 70, then another attribute changes        "70"
+  a row that the same batch removes gets                   ["60"]
+an effect per element, the value last
+  a batch writes max, then value. The next line reads      "150"
+  a batch writes value, then max. The next line reads      "150"
+  rendered with 150 of 200, the value's hole is last       "150"
+  the same in a new row                                    "150"
+  rendered with 150 of 200, the value's hole is first      "150"
+  the same in a new row                                    "150"
+  the user chose 70, then another attribute changes        "50"
+  a row that the same batch removes gets                   ["60"]
+an effect per hole, the value waits
+  a batch writes max, then value. The next line reads      "150"
+  a batch writes value, then max. The next line reads      "150"
+  rendered with 150 of 200, the value's hole is last       "150"
+  the same in a new row                                    "150"
+  rendered with 150 of 200, the value's hole is first      "100"
+  the same in a new row                                    "150"
+  the user chose 70, then another attribute changes        "70"
+  a row that the same batch removes gets                   []
+5,000 values in one batch, written at once, median ms      3.62
+5,000 values in one batch, the value waits, median ms      5.74

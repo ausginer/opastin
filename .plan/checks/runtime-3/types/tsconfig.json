@@ -1,0 +1,7 @@
+{
+  "extends": "../../runtime-1/types/tsconfig.json",
+  "compilerOptions": {
+    "paths": { "runtime-types": ["../../runtime-1/types/runtime/index.d.ts"], "runtime-types/jsx-runtime": ["../../runtime-1/types/runtime/jsx-runtime.d.ts"] }
+  },
+  "files": ["names.tsx"]
+}
