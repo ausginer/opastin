@@ -1,0 +1,1 @@
+import {FreshNodes} from '../../../../packages/parts/src/fresh-nodes.ts'; export const create=(t:any,v:any)=>{const nodes:any=new FreshNodes(t);const parts=t.holes.map((h:any,i:number)=>{const p=h.make(h.take(nodes));p.write(v[i]);return p});return {nodes,parts,update(x:any){parts.forEach((p:any,i:number)=>p.write(x[i]))},dispose(){}}};

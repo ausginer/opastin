@@ -1,0 +1,50 @@
+## chromium 158.0.8127.18 
+  Part: "undefined"
+  ChildNodePart: "undefined"
+  NodePart: "undefined"
+  AttributePart: "undefined"
+  DocumentPartRoot: "undefined"
+  getPartRoot: "undefined"
+  NodePartPI: "function"
+  pi: ["7:marker:name=a","3:#text:x","7:start:name=b","3:#text:y","7:end:"]
+  parse: "<div parseparts=\"\">{{#}}a{{/}}</div>"
+## firefox 159.0 
+  Part: "undefined"
+  ChildNodePart: "undefined"
+  NodePart: "undefined"
+  AttributePart: "undefined"
+  DocumentPartRoot: "undefined"
+  getPartRoot: "undefined"
+  NodePartPI: "function"
+  pi: ["8:#comment:?marker name=a?","3:#text:x","8:#comment:?start name=b?","3:#text:y","8:#comment:?end?"]
+  parse: "<div parseparts=\"\">{{#}}a{{/}}</div>"
+## webkit 27.2 
+  Part: "undefined"
+  ChildNodePart: "undefined"
+  NodePart: "undefined"
+  AttributePart: "undefined"
+  DocumentPartRoot: "undefined"
+  getPartRoot: "undefined"
+  NodePartPI: "function"
+  pi: ["8:#comment:?marker name=a?","3:#text:x","8:#comment:?start name=b?","3:#text:y","8:#comment:?end?"]
+  parse: "<div parseparts=\"\">{{#}}a{{/}}</div>"
+## chromium 158.0.8127.18 --enable-blink-features=DOMPartsAPI,DOMPartsAPIMinimal
+  Part: "undefined"
+  ChildNodePart: "undefined"
+  NodePart: "undefined"
+  AttributePart: "undefined"
+  DocumentPartRoot: "undefined"
+  getPartRoot: "undefined"
+  NodePartPI: "function"
+  pi: ["7:marker:name=a","3:#text:x","7:start:name=b","3:#text:y","7:end:"]
+  parse: "<div parseparts=\"\">{{#}}a{{/}}</div>"
+## chromium 158.0.8127.18 --enable-experimental-web-platform-features
+  Part: "undefined"
+  ChildNodePart: "undefined"
+  NodePart: "undefined"
+  AttributePart: "undefined"
+  DocumentPartRoot: "undefined"
+  getPartRoot: "undefined"
+  NodePartPI: "function"
+  pi: ["7:marker:name=a","3:#text:x","7:start:name=b","3:#text:y","7:end:"]
+  parse: "<div parseparts=\"\">{{#}}a{{/}}</div>"

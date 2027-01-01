@@ -1,0 +1,27 @@
+## chromium 158.0.8127.18 
+  blur on remove: removing the row with the focused field, blur handler writes the list: "THROWS NotFoundError: Failed to execute 'remove' on 'Element': The node to be removed is no longer a child of this node. Perhaps it was moved in a 'blur' event handler?"
+  connectedCallback of a new row writes the list: {"dom":["1","2","3","2"],"last":"[1,2,3] was the last write","afterNextWrite_1_2":["1","2","3","2"],"disposed":[]}
+  ContentPart: connectedCallback writes the same place: "<p>adoneb</p>"
+  a write between hydrate() and finish() of a property the server could not write: {"beforeFinish":"new","afterFinish":"old","lastWritten":"new"}
+  empty content of an element: nodes inside: {"fresh":0,"freshThenCleared":1,"hydrated":1}
+  order of connect and disconnect when a template is replaced: {"place_alone":{"one root":"connect new, disconnect old","two roots":"disconnect old, connect new"},"place_with_neighbors":{"one root":"connect new, disconnect old","two roots":"connect new, disconnect old"}}
+  Mismatch identity: ["Error","Error: Expected a, found b",[]]
+  a wrong attribute name passed twice: "<li><input title=\"1\"></li>"
+## firefox 159.0 
+  blur on remove: removing the row with the focused field, blur handler writes the list: {"focused":0,"dom":["1","3"],"expectedEither":"[1,3] or [1,3,4]","afterNextWrite_1_3":["1","3"],"disposed":[2]}
+  connectedCallback of a new row writes the list: {"dom":["1","2","3","2"],"last":"[1,2,3] was the last write","afterNextWrite_1_2":["1","2","3","2"],"disposed":[]}
+  ContentPart: connectedCallback writes the same place: "<p>adoneb</p>"
+  a write between hydrate() and finish() of a property the server could not write: {"beforeFinish":"new","afterFinish":"old","lastWritten":"new"}
+  empty content of an element: nodes inside: {"fresh":0,"freshThenCleared":1,"hydrated":1}
+  order of connect and disconnect when a template is replaced: {"place_alone":{"one root":"connect new, disconnect old","two roots":"disconnect old, connect new"},"place_with_neighbors":{"one root":"connect new, disconnect old","two roots":"connect new, disconnect old"}}
+  Mismatch identity: ["Error","Error: Expected a, found b",[]]
+  a wrong attribute name passed twice: "<li><input title=\"1\"></li>"
+## webkit 27.2 
+  blur on remove: removing the row with the focused field, blur handler writes the list: {"focused":0,"dom":["1","3"],"expectedEither":"[1,3] or [1,3,4]","afterNextWrite_1_3":["1","3"],"disposed":[2]}
+  connectedCallback of a new row writes the list: {"dom":["1","2","3","2"],"last":"[1,2,3] was the last write","afterNextWrite_1_2":["1","2","3","2"],"disposed":[]}
+  ContentPart: connectedCallback writes the same place: "<p>adoneb</p>"
+  a write between hydrate() and finish() of a property the server could not write: {"beforeFinish":"new","afterFinish":"old","lastWritten":"new"}
+  empty content of an element: nodes inside: {"fresh":0,"freshThenCleared":1,"hydrated":1}
+  order of connect and disconnect when a template is replaced: {"place_alone":{"one root":"connect new, disconnect old","two roots":"disconnect old, connect new"},"place_with_neighbors":{"one root":"connect new, disconnect old","two roots":"connect new, disconnect old"}}
+  Mismatch identity: ["Error","Error: Expected a, found b",[]]
+  a wrong attribute name passed twice: "<li><input title=\"1\"></li>"

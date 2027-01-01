@@ -1,0 +1,58 @@
+mount only    with list    classes today                      7436 2625 Mismatch in it: true
+mount only    with list    functions, component names both    7323 2685 Mismatch in it: true
+mount only    with list    functions, hydration injected      6522 2409 Mismatch in it: false
+mount only    with list    classes, hydration injected        6763 2426 Mismatch in it: false
+mount only    without list classes today                      5525 1973 Mismatch in it: true
+mount only    without list functions, component names both    5434 2011 Mismatch in it: true
+mount only    without list functions, hydration injected      4798 1774 Mismatch in it: false
+mount only    without list classes, hydration injected        4969 1797 Mismatch in it: false
+mount+hydrate with list    classes today                      9669 3218 Mismatch in it: true
+mount+hydrate with list    functions, component names both    9556 3286 Mismatch in it: true
+mount+hydrate with list    functions, hydration injected      9714 3339 Mismatch in it: true
+mount+hydrate with list    classes, hydration injected        9839 3304 Mismatch in it: true
+mount+hydrate without list classes today                      7758 2597 Mismatch in it: true
+mount+hydrate without list functions, component names both    7667 2621 Mismatch in it: true
+mount+hydrate without list functions, hydration injected      8138 2779 Mismatch in it: true
+mount+hydrate without list classes, hydration injected        9761 3273 Mismatch in it: true
+{
+ "ok": {
+  "a": {
+   "kept": true,
+   "same": true
+  },
+  "b": {
+   "kept": true,
+   "same": true
+  },
+  "c": {
+   "kept": true,
+   "same": true
+  },
+  "d": {
+   "kept": true,
+   "same": true
+  }
+ },
+ "ms": {
+  "d": {
+   "create": "11.90",
+   "update": "3.90",
+   "hydrate": "5.40"
+  },
+  "c": {
+   "create": "10.50",
+   "update": "3.50",
+   "hydrate": "5.50"
+  },
+  "b": {
+   "create": "10.70",
+   "update": "3.50",
+   "hydrate": "5.60"
+  },
+  "a": {
+   "create": "11.10",
+   "update": "3.70",
+   "hydrate": "5.70"
+  }
+ }
+}

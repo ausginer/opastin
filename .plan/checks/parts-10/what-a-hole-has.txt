@@ -1,0 +1,16 @@
+mount, list              switch by kind, holes are data  6486 2351
+mount, list              the hole carries the code       7258 2657
+mount, list              the hole carries only the class 6520 2382
+mount, no list           switch by kind, holes are data  6457 2348
+mount, no list           the hole carries the code       5350 2004
+mount, no list           the hole carries only the class 4687 1739
+mount+hydrate, list      switch by kind, holes are data  9850 3286
+mount+hydrate, list      the hole carries the code       9739 3312
+mount+hydrate, list      the hole carries only the class 9770 3302
+mount+hydrate, no list   switch by kind, holes are data  9842 3286
+mount+hydrate, no list   the hole carries the code       7852 2673
+mount+hydrate, no list   the hole carries only the class 7958 2674
+string, list             switch by kind, holes are data  1631 761
+string, list             the hole carries the code       5063 2065
+string, list             the hole carries only the class 4288 1786
+{"ok":{"f":{"kept":true,"same":true,"rows":7},"e":{"kept":true,"same":true,"rows":7},"g":{"kept":true,"same":true,"rows":7}},"ms":{"g":{"create":"12.90","update":"4.10"},"e":{"create":"13.30","update":"4.00"},"f":{"create":"12.10","update":"4.00"}}}
