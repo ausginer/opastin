@@ -20,7 +20,6 @@ export type Content = TextValue | GroupFactory;
 export class ContentPart {
   readonly #place: Place;
   #value: Content;
-  #text: Text | null = null;
   #group: Group | null = null;
 
   constructor(place: Place) {
@@ -38,9 +37,7 @@ export class ContentPart {
     }
 
     const text = toText(value);
-    const nodes = text ? cursor.text(text) : cursor.empty();
-    this.#place.adopt(nodes);
-    this.#text = nodes instanceof Text ? nodes : null;
+    this.#place.adopt(text ? cursor.text(text) : cursor.empty());
   }
 
   write(value: Content): void {
@@ -48,32 +45,28 @@ export class ContentPart {
       return;
     }
 
-    // The old group is told only after its nodes have gone.
     const group = this.#group;
-    const isEmpty = !group && !toText(this.#value as TextValue);
+    const oldText = group ? '' : toText(this.#value as TextValue);
     this.#value = value;
 
     if (typeof value === 'function') {
-      this.#group = value();
-      this.#text = null;
-      this.#place.replace(this.#group.nodes, this.#group.nodes.root!);
+      const next = value();
+      this.#group = next;
+      this.#place.replace(next.nodes, (parent, before) => {
+        parent.insertBefore(next.nodes.root!, before);
+      });
     } else {
       const text = toText(value);
       this.#group = null;
 
       if (text) {
-        if (this.#text) {
-          this.#text.data = text;
-        } else {
-          this.#text = document.createTextNode(text);
-          this.#place.replace(this.#text, this.#text);
-        }
-      } else if (!isEmpty) {
-        this.#text = null;
+        this.#place.write(text, oldText !== '');
+      } else if (group || oldText) {
         this.#place.clear();
       }
     }
 
+    // The owner is told only after the nodes have gone.
     group?.dispose();
   }
 
