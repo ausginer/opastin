@@ -1,0 +1,15 @@
+Each line is a mutation of render-to-string.ts, run with tests/parser.browser.test.ts (23 tests).
+
+An escaped start tag counts as one: "&lt;" is taken for "<", and "&gt;" for ">".
+node .plan/checks/parts-1/witnesses.mjs <engine> 'an escaped start tag counts as one' tests/parser.browser.test.ts
+  chromium  fails, 2 rows (textarea, title)
+  firefox   fails, 2 rows (textarea, title)
+  webkit    fails, 2 rows (textarea, title)
+
+Only "&lt;" is taken for "<", which was the first witness of #13. Applied by hand.
+  chromium  SURVIVED, 23 passed
+  firefox   SURVIVED, 23 passed
+  webkit    SURVIVED, 23 passed
+With it, renderToString gives for the value "\na", directly after the static text:
+  "<textarea>&lt;pre&gt;\na</textarea>"    right
+  "<textarea>&lt;pre>\n\na</textarea>"     wrong, a second line feed
