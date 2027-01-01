@@ -1,0 +1,21 @@
+chromium
+  <input type="range" value="150" max="200"> parsed 150, in a template 150
+  <input type="range" max="200" value="150"> parsed 150, in a template 150
+  <input value="150" max="200" type="range"> parsed 150, in a template 150
+  <input type="range" value="0.5" step="0.1"> parsed 0.5, in a template 0.5
+  <input type="range" value="-5" min="-10"> parsed -5, in a template -5
+  property value, then attribute max: 100
+firefox
+  <input type="range" value="150" max="200"> parsed 150, in a template 150
+  <input type="range" max="200" value="150"> parsed 150, in a template 150
+  <input value="150" max="200" type="range"> parsed 150, in a template 150
+  <input type="range" value="0.5" step="0.1"> parsed 0.5, in a template 0.5
+  <input type="range" value="-5" min="-10"> parsed -5, in a template -5
+  property value, then attribute max: 100
+webkit
+  <input type="range" value="150" max="200"> parsed 150, in a template 150
+  <input type="range" max="200" value="150"> parsed 150, in a template 150
+  <input value="150" max="200" type="range"> parsed 150, in a template 150
+  <input type="range" value="0.5" step="0.1"> parsed 0.5, in a template 0.5
+  <input type="range" value="-5" min="-10"> parsed -5, in a template -5
+  property value, then attribute max: 100

@@ -45,7 +45,7 @@ What the prototype and its handoff left open, and when each has to be settled. T
 | How many root elements a component has | Any number. `repo:RD-21` property 9, and `repo:RD-18` property 3 for the rows of a list |
 | State that several components share, and contexts that change | `repo:RD-11` |
 
-**Settled by the plan of `compiler`:** the paths to the holes at build time; how a view writes a property or an attribute of a custom element; hot reload. For the second, the public attributes of the `mx-*` elements are their input, so an attribute is right for nearly everything, `checked` of `mx-checkbox` included. The exception that was read is `value` of a text field, whose attribute is only the default.
+**Settled by the plan of `compiler`,** which also follows `repo:RD-25` on the order of the holes: the paths to the holes at build time; how a view writes a property or an attribute of a custom element; hot reload. For the second, the public attributes of the `mx-*` elements are their input, so an attribute is right for nearly everything, `checked` of `mx-checkbox` included. The exception that was read is `value` of a text field, whose attribute is only the default.
 
 A selector for the current row belongs to this plan too (`repo:RD-14`).
 
