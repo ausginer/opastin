@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { SCRATCH_GIT_ENV } from '../vitest/scratch-git.ts';
+import { SCRIPT_TEST_LIMIT } from '../vitest/script-test-limit.ts';
 
 Object.assign(process.env, SCRATCH_GIT_ENV);
 
@@ -44,13 +45,12 @@ const run = async (
   cwd: string,
   args: readonly string[],
   env: Readonly<Record<string, string>> = {},
-  timeout = 0,
 ): Promise<Result> =>
   await new Promise<Result>((done) => {
     execFile(
       join(cwd, '.scripts/next-id.sh'),
       [...args],
-      { cwd, env: { ...process.env, ...env }, timeout },
+      { cwd, env: { ...process.env, ...env } },
       (error, stdout, stderr) => {
         done({
           code: (error as Readonly<{ code?: number }> | null)?.code ?? 0,
@@ -316,7 +316,11 @@ describe('next-id.sh', () => {
     const lockPath = join(await commonDir(main), 'record-ids.lock');
     const held = execFile(join(main, '.scripts/next-id.sh'), ['repo:RD'], {
       cwd: main,
-      env: { ...process.env, NEXT_ID_TEST_HOLD_MS: '60000' },
+      env: {
+        ...process.env,
+        // A run that waited for the end of this hold would reach the limit.
+        NEXT_ID_TEST_HOLD_MS: String(2 * SCRIPT_TEST_LIMIT),
+      },
     });
     const exited = once(held, 'exit');
 
@@ -324,16 +328,16 @@ describe('next-id.sh', () => {
       async () => {
         expect(await locked(lockPath)).toBe(true);
       },
-      { timeout: 10_000, interval: 20 },
+      { timeout: SCRIPT_TEST_LIMIT, interval: 20 },
     );
 
     held.kill('SIGKILL');
     await exited;
 
-    const { out } = await run(main, ['repo:RD'], {}, 3000);
+    const { out } = await run(main, ['repo:RD']);
 
     expect(out).toBe('repo:RD-2\n');
-  }, 20_000);
+  });
 
   it('should skip and name a worktree whose path is missing', async () => {
     const { base, main } = await createFixture();

@@ -1,0 +1,49 @@
+## The command under test never ends
+exit 1, 248.0 s
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |repo| .scripts/coordinator/coordinator.node.test.ts:1943 > coordinator.sh arm > should refuse each owner-reserved path, a moved one and one that is not ASCII included
+Error: Test timed out in 120000ms.
+ FAIL  |repo| .scripts/coordinator/coordinator.node.test.ts:2370 > coordinator.sh > should let another role run status and failures alone
+Error: Test timed out in 120000ms.
+ Test Files  1 failed (1)
+      Tests  2 failed | 151 skipped (153)
+
+## A cleared session is ready at its first idle reading
+exit 1, 7.2 s
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |repo| .scripts/coordinator/coordinator-commands.node.test.ts:198 > coordinator.sh prepare > should call a cleared session ready only when every reading for a time is idle
+AssertionError: expected +0 to be 1 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 75 skipped (76)
+
+## A busy reading does not start the time again
+exit 1, 7.0 s
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |repo| .scripts/coordinator/coordinator-commands.node.test.ts:198 > coordinator.sh prepare > should call a cleared session ready only when every reading for a time is idle
+AssertionError: expected +0 to be 1 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 75 skipped (76)
+
+## A wait does not save an answer without an event
+exit 1, 11.7 s
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |repo| .scripts/coordinator/coordinator.node.test.ts:1140 > coordinator.sh wait > should report what a killed wait has seen, and a conflict that came back
+AssertionError: expected { code: 1, …(1) } to deeply equal { code: +0, err: '' }
+ Test Files  1 failed (1)
+      Tests  1 failed | 152 skipped (153)
+
+## The holder of the lock outlives its run
+exit 1, 126.0 s
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |repo| .scripts/records/next-id.node.test.ts:314 > next-id.sh > should not keep the next run waiting after a run dies while it holds the lock
+Error: Test timed out in 120000ms.
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+
+## A cleared session is refused at its first busy reading
+exit 1, 0.6 s
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle
+AssertionError: expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+ Test Files  1 failed (1)
+      Tests  1 failed | 75 skipped (76)

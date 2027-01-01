@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll, expect, vi } from 'vitest';
 import { SCRATCH_GIT_ENV } from '../vitest/scratch-git.ts';
+import { SCRIPT_TEST_LIMIT } from '../vitest/script-test-limit.ts';
 
 Object.assign(process.env, SCRATCH_GIT_ENV);
 
@@ -135,13 +136,13 @@ export async function execute(
   args: readonly string[],
   cwd: string,
   env: Env = {},
-  timeout = 0,
+  signal?: AbortSignal,
 ): Promise<Result> {
   return await new Promise((done) => {
     execFile(
       file,
       [...args],
-      { cwd, env: { ...process.env, ...env }, timeout },
+      { cwd, env: { ...process.env, ...env }, signal },
       (error, out, err) => {
         done({
           code: error ? (typeof error.code === 'number' ? error.code : -1) : 0,
@@ -230,12 +231,12 @@ export async function createFixture(): Promise<Fixture> {
   return { main, slot, gh };
 }
 
-/** Runs the command from the slot, and ends it after `timeout` milliseconds. */
+/** Runs the command from the slot, and kills it when `signal` aborts. */
 export async function run(
   { main, slot, gh }: Fixture,
   args: readonly string[],
   env: Env = {},
-  timeout?: number,
+  signal?: AbortSignal,
 ): Promise<Result> {
   const all = {
     PATH: `${gh}:${process.env['PATH']!}`,
@@ -253,7 +254,7 @@ export async function run(
     args,
     slot,
     all,
-    timeout,
+    signal,
   );
 }
 
@@ -452,7 +453,7 @@ export async function called(fixture: Fixture, calls: number): Promise<void> {
     async () => {
       expect(await countCalls(fixture)).toBe(calls);
     },
-    { timeout: 10_000, interval: 10 },
+    { timeout: SCRIPT_TEST_LIMIT, interval: 10 },
   );
 }
 

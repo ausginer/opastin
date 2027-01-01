@@ -1,0 +1,143 @@
+## Without a load of its own
+repaired 1: exit 0, load 24 to 23
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5354ms
+    Tests  1 passed | 75 skipped (76)
+defective 1: exit 1, load 23 to 23
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 2274ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 2: exit 0, load 23 to 22
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5287ms
+    Tests  1 passed | 75 skipped (76)
+defective 2: exit 1, load 22 to 22
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 2391ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 3: exit 0, load 22 to 22
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5414ms
+    Tests  1 passed | 75 skipped (76)
+defective 3: exit 1, load 22 to 22
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 2373ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 4: exit 0, load 22 to 23
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5571ms
+    Tests  1 passed | 75 skipped (76)
+defective 4: exit 1, load 23 to 23
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 2427ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 5: exit 0, load 23 to 24
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5541ms
+    Tests  1 passed | 75 skipped (76)
+defective 5: exit 1, load 24 to 24
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 2536ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 6: exit 0, load 24 to 26
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5506ms
+    Tests  1 passed | 75 skipped (76)
+defective 6: exit 1, load 26 to 26
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 2470ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 7: exit 0, load 26 to 26
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5534ms
+    Tests  1 passed | 75 skipped (76)
+defective 7: exit 1, load 26 to 26
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 2588ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 8: exit 0, load 26 to 25
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5513ms
+    Tests  1 passed | 75 skipped (76)
+defective 8: exit 1, load 25 to 27
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 2587ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 9: exit 0, load 27 to 27
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5607ms
+    Tests  1 passed | 75 skipped (76)
+defective 9: exit 1, load 27 to 26
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 2494ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 10: exit 0, load 26 to 26
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5432ms
+    Tests  1 passed | 75 skipped (76)
+defective 10: exit 1, load 26 to 26
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 2534ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+
+## At a load average of about 100
+repaired 1: exit 0, load 97 to 108
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 10386ms
+    Tests  1 passed | 75 skipped (76)
+defective 1: exit 1, load 108 to 112
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 6054ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 2: exit 0, load 112 to 119
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 9602ms
+    Tests  1 passed | 75 skipped (76)
+defective 2: exit 1, load 119 to 120
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5773ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 3: exit 0, load 120 to 120
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 8028ms
+    Tests  1 passed | 75 skipped (76)
+defective 3: exit 1, load 120 to 118
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 4878ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 4: exit 0, load 118 to 115
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 7707ms
+    Tests  1 passed | 75 skipped (76)
+defective 4: exit 1, load 115 to 112
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 5140ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 5: exit 0, load 112 to 107
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 7793ms
+    Tests  1 passed | 75 skipped (76)
+defective 5: exit 1, load 107 to 103
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 4457ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 6: exit 0, load 103 to 98
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 7299ms
+    Tests  1 passed | 75 skipped (76)
+defective 6: exit 1, load 98 to 97
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 3239ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 7: exit 0, load 97 to 94
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 7158ms
+    Tests  1 passed | 75 skipped (76)
+defective 7: exit 1, load 94 to 95
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 4481ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 8: exit 0, load 95 to 93
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 7670ms
+    Tests  1 passed | 75 skipped (76)
+defective 8: exit 1, load 93 to 92
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 4972ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 9: exit 0, load 92 to 93
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 8638ms
+    Tests  1 passed | 75 skipped (76)
+defective 9: exit 1, load 93 to 98
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 4933ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
+repaired 10: exit 0, load 98 to 99
+    ✓ |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 8199ms
+    Tests  1 passed | 75 skipped (76)
+defective 10: exit 1, load 99 to 103
+    × |repo| .scripts/coordinator/coordinator-commands.node.test.ts:182 > coordinator.sh prepare > should wait until a cleared session is idle 4710ms
+    → expected { code: 1, err: '' } to deeply equal { code: +0, err: '' }
+    Tests  1 failed | 75 skipped (76)
