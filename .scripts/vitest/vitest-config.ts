@@ -152,7 +152,7 @@ const engines = resolveEngines();
 // Vitest project names must be unique. In per-package mode `scope` is undefined
 // and the bare base name, such as 'browser', is fine. In the combined workspace
 // run every package contributes projects, so each name is suffixed with the
-// package's directory, such as 'browser/html'.
+// package's directory, such as 'browser/parts'.
 function scopedName(base: string, scope?: string): string {
   return scope ? `${base}/${scope}` : base;
 }

@@ -1,9 +1,9 @@
 {
-  "name": "@opastin/html",
+  "name": "@opastinjs/parts",
   "version": "0.1.0",
   "private": true,
-  "description": "A signal-based HTML templating and web component implementation",
-  "homepage": "https://github.com/ausginer/opastin/tree/main/packages/html#readme",
+  "description": "An HTML template format for the server and the browser, with hydration",
+  "homepage": "https://github.com/ausginer/opastin/tree/main/packages/parts#readme",
   "bugs": {
     "url": "https://github.com/ausginer/opastin/issues"
   },
@@ -12,7 +12,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ausginer/opastin.git",
-    "directory": "packages/html"
+    "directory": "packages/parts"
   },
   "files": [
     "**/*.js",
@@ -38,12 +38,6 @@
     "size": "just size",
     "test": "just test",
     "typecheck": "just typecheck"
-  },
-  "devDependencies": {
-    "@preact/signals-core": "1.14.5"
-  },
-  "peerDependencies": {
-    "@preact/signals-core": "^1.8.0"
   },
   "size-limit": [
     {

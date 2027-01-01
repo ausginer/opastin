@@ -1,6 +1,6 @@
 #### RD-5 — `html` and `dom-parts` are removed
 
-2026-12-31. Unimplemented: #3 implements it.
+2026-12-31. Unimplemented: #3 implements it. **Implemented** by #8.
 
 **Decision.** The code of both packages from 2025 is deleted, and nothing of it moves into the new ones. The last commit that has it is `766c186`.
 

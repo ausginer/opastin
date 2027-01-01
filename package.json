@@ -1,7 +1,7 @@
 {
-  "name": "@opastin/workspace",
+  "name": "@opastinjs/workspace",
   "private": true,
-  "description": "A signal-based HTML templating and web component implementation",
+  "description": "A signal-based component framework that renders on the server and hydrates in the browser",
   "homepage": "https://github.com/ausginer/opastin#readme",
   "bugs": {
     "url": "https://github.com/ausginer/opastin/issues"

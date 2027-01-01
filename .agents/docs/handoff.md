@@ -4,7 +4,7 @@
 
 ## Verify what you changed
 
-The `fmt`, `lint-fix`, `typecheck` and other recipes live in each package's own `Justfile`, so run them from the relevant package directory (`packages/html` or another workspace). Paths passed to them are relative to that package.
+The `fmt`, `lint-fix`, `typecheck` and other recipes live in each package's own `Justfile`, so run them from the relevant package directory (`packages/parts` or another workspace). Paths passed to them are relative to that package.
 
 Every edited `.ts` file, in this order:
 

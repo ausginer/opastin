@@ -16,8 +16,7 @@
     "packages/**/*.js",
     "packages/**/*.js.map",
     "packages/*/*.d.ts",
-    "packages/*/*.d.ts.map",
-    "packages/*/directives/**/*"
+    "packages/*/*.d.ts.map"
   ],
   "rules": {
     // The repository's source doesn't meet these two type-aware rules yet:
