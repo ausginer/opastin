@@ -1,6 +1,8 @@
 # Feature proof: the conditions on a template's static HTML
 
-**Verdict: not accepted yet, with two blocking findings,** at `a24b8c4086c88255b3db5831e1b008f6032ebb2e` (pull request #14, for `#13 r2`), read against `main` at `4dcaf5c`. The two numbered properties of #13 hold in Chromium, Firefox and WebKit. What the plan delivers doesn't: the published conditions aren't complete. Ordinary templates that meet all of them still give another page from the server than in the browser.
+**The [recheck](#recheck) at `ff87a24` accepts the unit.** What follows up to there is the first proof.
+
+**Verdict of the first proof: not accepted yet, with two blocking findings,** at `a24b8c4086c88255b3db5831e1b008f6032ebb2e` (pull request #14, for `#13 r2`), read against `main` at `4dcaf5c`. The two numbered properties of #13 hold in Chromium, Firefox and WebKit. What the plan delivers doesn't: the published conditions aren't complete. Ordinary templates that meet all of them still give another page from the server than in the browser.
 
 **Contract:** `repo:RD-17`, and `#13 r2` with its two amendments. **Plan:** [`template-conditions-plan.md`](../../template-conditions-plan.md). **Evidence of this review:** [`checks/parts-7`](../../checks/parts-7/README.md).
 
@@ -84,3 +86,43 @@ One engine at a time, with nothing else of this review running.
 - **Mutations repeated in the three engines:** the witness of property 2, which fails both rows in each; and the one with only `&lt;`, which survives in each. Property 1 of #13 is text and has no mutation.
 - **Mutations read from the implementer's record:** none. The other witnesses of `renderToString` weren't repeated, because its code and their rows don't change.
 - **The probes** of `parts-6` and `parts-7`, in the three engines.
+
+## Recheck
+
+**Verdict: accepted, with no finding left,** at `ff87a2408b591b3390e0594ffc96c0fcdb60311d`, against `repo:RD-18` and `#13 r3`. The form does what #13 asks for in Chromium, Firefox and WebKit. **Evidence:** [`checks/parts-9`](../../checks/parts-9/README.md).
+
+**Covered:** the diff from `df7d8b8`; property 5 of `repo:RD-18` and its reasons, against the JSDoc of `Template` and the `README.md`; the six findings; the author's probe, run again; 20,000 templates of the reviewer's own in the form. **Not covered:** pairs of elements that the parser separates, beyond the ones in #13, which the rule on the elements covers; the properties of `repo:RD-18` that the unit doesn't change; Safari itself.
+
+### The six findings
+
+| Finding | State | Evidence |
+| --- | --- | --- |
+| `reviewer-1` | Closed by the form | A static text writes `&` as `&amp;`, so no reference is left open before a value. Each case of the finding is right in the form |
+| `reviewer-2` | Closed by the form | A hole has the name that the parser gives the attribute. `tabindex`, `viewBox`, `data-itemid` and `definitionURL` are right. The condition covers the attribute of a property hole too |
+| `reviewer-3` | Closed by the form | A carriage return in a text is `&#13;`, and right at the end of a text and at the start of a `pre` |
+| `reviewer-4` | Closed by the form | "An element has each attribute once, and the ones that its holes name count" |
+| `reviewer-5` | Closed by the text | The examples follow from the rule now, and name only a `span` and a custom element between the two. The `div` in a `foreignObject` meets the rule, and is right |
+| `reviewer-6` | Withdrawn after one round | See below |
+
+### The form
+
+- **It is enough for what was tried.** None of 20,000 random trees of templates is wrong: fresh, hydrated, and read by the parser of a whole page. They come from another generator than the author's, and have elements and holes that his trees don't.
+- **The reason for it holds.** A static text in the form is written as a value is, so nothing in it joins what follows, and the pattern of `renderToString` begins only at a real start tag.
+- **The JSDoc, the `README.md` and property 5 say the same** about the form and the elements. `repo:RD-18` says which working HTML the form excludes, and why.
+- **The status sentences** of `repo:RD-18` and `repo:RD-17` are right, and no code and no test changes from `df7d8b8`.
+
+### The argument on `reviewer-6`: accepted, with one fact corrected
+
+The author adds no row, because the form writes `>` as `&gt;`. The conditions then lead to `&lt;pre&gt;`, which the two rows have, and `&lt;pre>` is outside the contract.
+
+- **The argument is right, and the finding is withdrawn.** It was about the spelling that the conditions of `repo:RD-17` led to. Those of `repo:RD-18` lead to the one that the rows have.
+- **One statement in it isn't right:** that no text in the form shows the mutation with only `&lt;`. The text `&lt;pre '` before the comment `<!--'-->` is in the form, and so is `&lt;textarea don't <!-- it's -->`. The pattern takes the two apostrophes for the quotes of an attribute and ends at the `>` of the comment. With the mutation, a value after it gets a second line feed, in the three engines.
+- **This asks for no row.** The code as it is gives the right value there. The mutation is half of the witness of #13, whose whole both rows catch, and I know no change to the code that would make only that half.
+
+### What was run
+
+One engine at a time. Other sessions' work kept the machine's load above 80 at the end.
+
+- **The affected file,** `tests/parser.browser.test.ts`: 23 of 23 tests in each of Chromium, Firefox and WebKit. **All 485 tests of the package** also passed locally in each. `verify` [run 53087102909](https://github.com/ausginer/opastin/actions/runs/53087102909) passed on the reviewed head, with Chromium only.
+- **Mutations in the three engines:** the witness of property 2 of #13, which fails both rows in each; and the one with only `&lt;`, in the probe, as above. None is read from the author's record.
+- **The probe of `parts-8`** in the three engines. It gives the recorded readings. Only line breaks between the engines differ.
