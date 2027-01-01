@@ -60,7 +60,7 @@ Top-level prompts and closing messages travel as [coordinator-setup.md](coordina
 A unit's plan is part of its implementation, so the plan and the implementation share one branch and one pull request.
 
 - **The plan is committed on the unit's branch:** the plan, its readings and probes, and the record entries it adds or amends. The architect pushes the branch and doesn't open a pull request for it.
-- **The implementer continues on that branch.** The implementation prompt names it. The architect's worktree releases the branch once the plan is pushed, because git checks a branch out in only one worktree.
+- **The implementer continues on that branch.** The implementation prompt names it. The unit keeps its slot, so the implementer works in the worktree that the architect used, after the architect has pushed.
 - **Roles that write to the branch take turns.** Each pushes before the next one starts. A later amendment of the plan, for an owner's answer or a finding, is committed on the same branch.
 - **The pull request opens once the implementation is pushed,** and its description covers both.
 - **A unit with nothing to implement,** such as a decision that only records an answer, has its pull request by itself.
@@ -116,11 +116,12 @@ A targeted recheck may return to its original reviewer, but is identified as a r
 
 ## Parallel units
 
-Several units may be open at once, one in each session slot ([coordinator-setup.md](coordinator-setup.md#slots)).
+Several units may be open at once, one in each slot ([coordinator-setup.md](coordinator-setup.md#slots)).
 
-- **Who runs where.** The coordinator runs in the main slot. **Any architect, in any slot, mints, amends, supersedes or renumbers a record identifier, and takes a new number from `.scripts/next-id.sh`**. Any slot's architect also registers and amends a finding's issue, whose number GitHub allocates ([findings.md](findings.md)). An architect asked for a challenge proposes and doesn't record, because that task's boundary says so. Any other role may run in any slot, the consolidator and its passes included. A slot's role definitions are those of its branch.
-- **One unit per slot, and one open task per session.**
-- **No new slot or scratch worktree** without the owner's word: a unit reuses one of the existing slots ([coordinator-setup.md](coordinator-setup.md#slots)).
+- **A slot belongs to a unit, and not to a session.** The coordinator chooses the slot and the session apart, and any role session can work in any slot, the consolidator and its passes included. The prompt names the slot, as [Prompt format](#prompt-format) says. The coordinator itself runs in the main slot.
+- **Who records.** **Any architect, in any slot, mints, amends, supersedes or renumbers a record identifier, and takes a new number from `.scripts/next-id.sh`**. Any slot's architect also registers and amends a finding's issue, whose number GitHub allocates ([findings.md](findings.md)). An architect asked for a challenge proposes and doesn't record, because that task's boundary says so.
+- **One unit per slot, one session at a time in a slot, and one open task per session.**
+- **The coordinator creates a slot** when a unit is ready and no slot is free ([coordinator-setup.md](coordinator-setup.md#slots)). A scratch worktree beside the slots needs the owner's word.
 - **A decision is a file.** Each decision of a record is its own file in the scope's `.plan/decisions/`, named by its identifier, and the index keeps the findings, the questions and the rest. Two units conflict only when they change one decision, and the stack order expresses that. Two units that mint one number add one file, which git reports as a conflict. `.scripts/next-id.sh` prevents it: it hands out one more than the highest number on any branch, in any worktree on this machine and in its own ledger.
 
 ### Stacks
@@ -158,7 +159,7 @@ Respect role write boundaries. In a shared checkout, serialize source and contra
 
 ## Prompt format
 
-Keep the prompt compact: task and purpose, input revision, canonical records, new owner constraints and completion boundary. Let the role determine the solution within its authority. Do not reproduce rules and reasoning already in its inputs. Start each task prompt with `Could you please …`, followed by the concrete task. Keep the wording direct and concise.
+Keep the prompt compact: task and purpose, input revision, the slot's path and its branch, canonical records, new owner constraints and completion boundary. When the slot isn't the one that the session started in, say so, and say that the session reads the documents, writes and runs git in the slot. Let the role determine the solution within its authority. Do not reproduce rules and reasoning already in its inputs. Start each task prompt with `Could you please …`, followed by the concrete task. Keep the wording direct and concise.
 
 **An architect prompt carries the input for the decision, and nothing of the coordinator's own.** The input is the question, the evidence, the governing records, and the owner's answers, constraints and hypotheses. An owner's hypothesis is written as his, for the architect to test or reject. The coordinator adds no direction: no solution or preferred option, no verdict that a rule, decision or precedent applies, no test form, row or witness, and no structure for the documents. It names a record that bears on the question as input, and whether the record applies is the architect's decision.
 

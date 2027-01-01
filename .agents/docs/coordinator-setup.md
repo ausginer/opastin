@@ -85,13 +85,19 @@ A slot is a lowercase letter from `b` to `z`. No letter is the main slot, which 
 
 - **Slot _s_ is the worktree `/workspaces/worktrees/<s>`,** on the devcontainer's `<workspace>_worktrees` volume. When the slot is missing, `cl` creates it locked and detached at `origin/main`. When it exists, `cl` reuses it as it is. `cl` never removes, cleans, switches or unlocks a slot.
 - **`cl` refuses a slot when `/workspaces/worktrees` isn't a mount point,** and names the mount. Rebuild the container. The main slot doesn't need the volume.
-- **The session in a slot checks out its unit's branch and runs `aube install` there.** Each slot has its own `node_modules`. The coordinator runs in the main slot.
-- **Reuse a free slot.** Disk space is short. `git worktree list` shows the slots. A unit takes one whose branch is merged or pushed and whose tree is clean, and switches it to the unit's branch. A new slot, or a scratch worktree beside the slots, needs the owner's word.
+- **A slot belongs to a unit, and not to a session.** A role session works in the slot that its prompt names, which can be another one than it started in. It reads the repository's documents there, writes every file there, and runs git, the checks and `aube install` there. Each slot has its own `node_modules`. The coordinator runs in the main slot.
+- **A session's role definition is that of the checkout that it started in,** also while it works in another slot.
+- **The coordinator gives a unit its slot, and reuses a free one first,** because each has its own `node_modules`. `git worktree list` shows the slots. A slot is free when its unit has ended, its tree is clean and pushed, and no session works in it. `.scripts/coordinator.sh start` switches it to the unit's branch.
+- **When no slot is free, the coordinator creates the next one,** in the way `cl` does. A scratch worktree beside the slots needs the owner's word.
+
+  ```sh
+  git worktree add --detach --lock --reason 'session slot' /workspaces/worktrees/<s> origin/main
+  ```
 
 ### Session names
 
-- **A session is named by its slot, never by its task:** `Op <Role>` in the main slot and `Op <Role> <S>` in slot _s_. A second main-slot session of a role has a profile of its own, as `challenger` and `explainer` are. Each live session's name is unique, so `SendMessage` reaches it.
-- **When a unit ends, the slot takes the next unit in the same session.** The coordinator clears the session before that unit's first task, or you do with `/clear`. No session is renamed.
+- **A session is named by the slot that it started in, never by its task:** `Op <Role>` in the main slot and `Op <Role> <S>` in slot _s_. The letter says nothing about where the session works now. A second main-slot session of a role has a profile of its own, as `challenger` and `explainer` are. Each live session's name is unique, so `SendMessage` reaches it.
+- **When a unit ends, its session takes the next unit, in any slot.** The coordinator clears the session before that unit's first task, or you do with `/clear`. No session is renamed.
 - **Run `--init` once per slot and profile.** `--resume <name>` resumes the one session whose title is exactly that name, case-insensitively, among the sessions of every worktree of the repository. When more than one session has the title, it opens the resume picker with the name as its search text. The picker lists the matches newest first, and the newest is the session `cl` means. A second `--init` with the same name makes that choice necessary, and `/clear` gives the new session the cleared one's title. `cl` can't tell in advance, because the CLI offers no query for session titles.
 
 ### Slot limits
