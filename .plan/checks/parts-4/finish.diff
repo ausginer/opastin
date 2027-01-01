@@ -1,0 +1,52 @@
+--- a/packages/parts/src/server-cursor.ts
++++ b/packages/parts/src/server-cursor.ts
+@@ -22,11 +22,13 @@
+  * ```
+  */
+ export class ServerCursor {
++  readonly #host: Element;
+   #parent: Node;
+   #next: ChildNode | null;
+-  readonly #writes: Array<() => void> = [];
++  readonly #writes: Array<readonly [element: Element, write: () => void]> = [];
+ 
+   constructor(host: Element) {
++    this.#host = host;
+     this.#parent = host;
+     this.#next = host.firstChild;
+   }
+@@ -50,8 +52,11 @@
+       mismatch('the end', this.#next);
+     }
+ 
+-    for (const write of this.#writes) {
+-      write();
++    for (const [element, write] of this.#writes) {
++      // A group that repaired itself has removed the elements of its first attempt.
++      if (this.#host.contains(element)) {
++        write();
++      }
+     }
+   }
+ 
+@@ -179,7 +184,7 @@
+    *
+    * @internal
+    */
+-  defer(write: () => void): void {
+-    this.#writes.push(write);
++  defer(element: Element, write: () => void): void {
++    this.#writes.push([element, write]);
+   }
+ }
+--- a/packages/parts/src/property-part.ts
++++ b/packages/parts/src/property-part.ts
+@@ -26,7 +26,7 @@
+     const { editable, name, server } = this.#hole;
+ 
+     if (server === 'nothing') {
+-      cursor.defer(() => {
++      cursor.defer(this.#element, () => {
+         this.write(value);
+       });
+       return false;

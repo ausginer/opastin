@@ -1,6 +1,6 @@
 #### RD-6 — The server's HTML has no markers, and hydration reads it with the template and the values
 
-2026-12-31. Unimplemented: #4 implements it, by the [plan](../parts-plan.md).
+2026-12-31. **Superseded** by `repo:RD-7` on 2027-01-01, before it was implemented. Its reasons and its readings stand, except for the empty text node in property 8.
 
 **Decision.** A template is static HTML with typed holes. The server joins it with values into a string that has no comment and no attribute for the framework. The browser computes the same values and walks the server's nodes in document order, together with the template. A group's value says how many nodes the group has.
 

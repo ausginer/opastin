@@ -1,5 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // The parts share methods that a caller has no use for.
+    "stripInternal": true
+  },
   "include": [
     "./src/**/*",
     "./tests/**/*",

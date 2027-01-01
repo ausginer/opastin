@@ -1,0 +1,15 @@
+no line feed                                   1000 rows       1.7 ms
+no line feed                                   2000 rows       0.6 ms
+no line feed                                   4000 rows       2.2 ms
+no line feed                                   8000 rows       6.6 ms
+no line feed                                  16000 rows      13.9 ms
+a line feed of the template after the hole     1000 rows       0.7 ms
+a line feed of the template after the hole     2000 rows       0.6 ms
+a line feed of the template after the hole     4000 rows       3.2 ms
+a line feed of the template after the hole     8000 rows       6.3 ms
+a line feed of the template after the hole    16000 rows       3.9 ms
+a value that starts with a line feed           1000 rows       0.2 ms
+a value that starts with a line feed           2000 rows       0.4 ms
+a value that starts with a line feed           4000 rows       1.0 ms
+a value that starts with a line feed           8000 rows       2.0 ms
+a value that starts with a line feed          16000 rows       3.6 ms

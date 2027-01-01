@@ -1,0 +1,39 @@
+chromium 158.0.8127.18
+   nesting: div in p                                          {"fresh":"<p>a<div>b</div></p>","server":"<p>a</p><div>b</div><p></p>","hydration":"Mismatch: Expected <div>, found nothing"}
+   nesting: a in a                                            {"fresh":"<a href=\"#\">a<a href=\"#\">b</a></a>","server":"<a href=\"#\">a</a><a href=\"#\">b</a>","hydration":"Mismatch: Expected <a>, found nothing"}
+   nesting: li in li                                          {"fresh":"<li>a<li>b</li></li>","server":"<li>a</li><li>b</li>","hydration":"Mismatch: Expected <li>, found nothing"}
+   nesting: text in table                                     {"fresh":"<table>b<tbody></tbody></table>","server":"b<table><tbody></tbody></table>","hydration":"Mismatch: Expected <table>, found #text"}
+   xlink:href                                                 {"server":{"namespace":"http://www.w3.org/1999/xlink","href":"#r","width":9},"fresh":{"namespace":null,"href":"","width":0},"updated":{"namespace":null,"href":"","width":0}}
+   range, value before max                                    {"server":"150","fresh":"100","updated":"100"}
+   a repaired group: [value, connected] of each write         [[1,false],[1,false]]
+   select: hydrated, fresh, reported, both updated to 2 - i   ["0,0,0,2,2","1,1,0,1,1","2,2,0,0,0"]
+   select without a selected option: reported as changed      1
+   errors in update and in the key                            {"errors":["Error: update","Error: key"],"kept":"ab","told":["c","d"],"next":"bca"}
+   random lists in lists: wrong of 250                        {"fresh":0,"hydrated":0,"updatedFresh":0,"updatedHydrated":0}
+   served in chunks                                           {"sections":252,"mismatch":["251: Expected \"a lone surrogate \\ud800\", found #text"],"changedElements":0,"differentHtml":0}
+firefox 159.0
+   nesting: div in p                                          {"fresh":"<p>a<div>b</div></p>","server":"<p>a</p><div>b</div><p></p>","hydration":"Mismatch: Expected <div>, found nothing"}
+   nesting: a in a                                            {"fresh":"<a href=\"#\">a<a href=\"#\">b</a></a>","server":"<a href=\"#\">a</a><a href=\"#\">b</a>","hydration":"Mismatch: Expected <a>, found nothing"}
+   nesting: li in li                                          {"fresh":"<li>a<li>b</li></li>","server":"<li>a</li><li>b</li>","hydration":"Mismatch: Expected <li>, found nothing"}
+   nesting: text in table                                     {"fresh":"<table>b<tbody></tbody></table>","server":"b<table><tbody></tbody></table>","hydration":"Mismatch: Expected <table>, found #text"}
+   xlink:href                                                 {"server":{"namespace":"http://www.w3.org/1999/xlink","href":"#r","width":9},"fresh":{"namespace":null,"href":"","width":0},"updated":{"namespace":null,"href":"","width":0}}
+   range, value before max                                    {"server":"150","fresh":"100","updated":"100"}
+   a repaired group: [value, connected] of each write         [[1,false],[1,false]]
+   select: hydrated, fresh, reported, both updated to 2 - i   ["0,0,0,2,2","1,1,0,1,1","2,2,0,0,0"]
+   select without a selected option: reported as changed      1
+   errors in update and in the key                            {"errors":["Error: update","Error: key"],"kept":"ab","told":["c","d"],"next":"bca"}
+   random lists in lists: wrong of 250                        {"fresh":0,"hydrated":0,"updatedFresh":0,"updatedHydrated":0}
+   served in chunks                                           {"sections":252,"mismatch":["251: Expected \"a lone surrogate \\ud800\", found #text"],"changedElements":0,"differentHtml":0}
+webkit 27.2
+   nesting: div in p                                          {"fresh":"<p>a<div>b</div></p>","server":"<p>a</p><div>b</div><p></p>","hydration":"Mismatch: Expected <div>, found nothing"}
+   nesting: a in a                                            {"fresh":"<a href=\"#\">a<a href=\"#\">b</a></a>","server":"<a href=\"#\">a</a><a href=\"#\">b</a>","hydration":"Mismatch: Expected <a>, found nothing"}
+   nesting: li in li                                          {"fresh":"<li>a<li>b</li></li>","server":"<li>a</li><li>b</li>","hydration":"Mismatch: Expected <li>, found nothing"}
+   nesting: text in table                                     {"fresh":"<table>b<tbody></tbody></table>","server":"b<table><tbody></tbody></table>","hydration":"Mismatch: Expected <table>, found #text"}
+   xlink:href                                                 {"server":{"namespace":"http://www.w3.org/1999/xlink","href":"#r","width":9},"fresh":{"namespace":null,"href":"","width":0},"updated":{"namespace":null,"href":"","width":0}}
+   range, value before max                                    {"server":"150","fresh":"100","updated":"100"}
+   a repaired group: [value, connected] of each write         [[1,false],[1,false]]
+   select: hydrated, fresh, reported, both updated to 2 - i   ["0,0,0,2,2","1,1,0,1,1","2,2,0,0,0"]
+   select without a selected option: reported as changed      1
+   errors in update and in the key                            {"errors":["Error: update","Error: key"],"kept":"ab","told":["c","d"],"next":"bca"}
+   random lists in lists: wrong of 250                        {"fresh":0,"hydrated":0,"updatedFresh":0,"updatedHydrated":0}
+   served in chunks                                           {"sections":252,"mismatch":["251: Expected \"a lone surrogate \\ud800\", found #text"],"changedElements":0,"differentHtml":0}

@@ -30,7 +30,10 @@ If templates without a compiler are wanted later, they are a small layer over th
 - `README.md`, whose table and description are about the old packages;
 - `.agents/docs/architecture.md`, which then describes one empty package and names `repo:RD-2` to `repo:RD-6` for what comes;
 - the list in the root's `vitest.config.ts`;
-- the examples in `CONTRIBUTING.md`, `.agents/docs/handoff.md` and the comment in `.scripts/vitest/vitest-config.ts`.
+- the examples in `CONTRIBUTING.md`, `.agents/docs/handoff.md` and the comment in `.scripts/vitest/vitest-config.ts`;
+- the path `node_modules/@opastin` in `.claude/agents/implementer.md`.
+
+The rename covers every other place that has the old scope, whether the list names it or not.
 
 **Leaves as they are:** the product's name `opastin`, the repository's name and address, the board's name, the `OP_` variables, the paths in `.scripts/checks/ci-scope.node.test.ts`, which are only sample strings, and every record.
 

@@ -1,0 +1,72 @@
+The mutations that the recheck repeated at 50d2eea, each with the test files that its rows are in:
+  node .plan/checks/parts-1/witnesses.mjs <engine> <name> <test files>
+
+chromium
+
+fails | 8 | a property is set on a removed element | 1 rows
+fails | 8 | a property without HTML is not set | 3 rows
+fails | 9 | a property is set before the end | 27 rows
+fails | 5, 6, 7 | the value's hole comes first | 2 rows
+fails | 5, 6 | a static attribute loses its namespace | 1 rows
+fails | 4 | no escape of & | 2 rows
+fails | 4 | no escape of < | 1 rows
+fails | 4 | no escape of " | 1 rows
+fails | 4 | no escape of a carriage return | 4 rows
+fails | 4 | no second line feed in pre | 5 rows
+fails | 4 | no second line feed in listing | 1 rows
+fails | 4 | no second line feed in textarea | 1 rows
+fails | 4 | a start tag with a hole is not found | 2 rows
+fails | 4 | an attribute with > ends the start tag | 2 rows
+fails | 13 | cloneNode | 2 rows
+
+firefox
+
+fails | 8 | a property is set on a removed element | 1 rows
+fails | 8 | a property without HTML is not set | 3 rows
+fails | 9 | a property is set before the end | 27 rows
+fails | 5, 6, 7 | the value's hole comes first | 2 rows
+fails | 5, 6 | a static attribute loses its namespace | 1 rows
+fails | 4 | no escape of & | 2 rows
+fails | 4 | no escape of < | 1 rows
+fails | 4 | no escape of " | 1 rows
+fails | 4 | no escape of a carriage return | 4 rows
+fails | 4 | no second line feed in pre | 5 rows
+fails | 4 | no second line feed in listing | 1 rows
+fails | 4 | no second line feed in textarea | 1 rows
+fails | 4 | a start tag with a hole is not found | 2 rows
+fails | 4 | an attribute with > ends the start tag | 2 rows
+fails | 13 | cloneNode | 2 rows
+
+webkit
+
+fails | 8 | a property is set on a removed element | 1 rows
+fails | 8 | a property without HTML is not set | 3 rows
+fails | 9 | a property is set before the end | 27 rows
+fails | 5, 6, 7 | the value's hole comes first | 2 rows
+fails | 5, 6 | a static attribute loses its namespace | 1 rows
+fails | 4 | no escape of & | 2 rows
+fails | 4 | no escape of < | 1 rows
+fails | 4 | no escape of " | 1 rows
+fails | 4 | no escape of a carriage return | 4 rows
+fails | 4 | no second line feed in pre | 5 rows
+fails | 4 | no second line feed in listing | 1 rows
+fails | 4 | no second line feed in textarea | 1 rows
+fails | 4 | a start tag with a hole is not found | 2 rows
+fails | 4 | an attribute with > ends the start tag | 2 rows
+fails | 13 | cloneNode | 2 rows
+
+Node, tests/render-to-string.node.test.ts and tests/bundle.node.test.ts
+
+fails | 16 | the whole string is searched | 2 rows
+fails | 4 | a start tag with a hole is not found | 1 rows
+fails | 4 | an attribute with > ends the start tag | 2 rows
+fails | 4 | no second line feed in pre | 4 rows
+fails | 1, 2 | no attribute in the string | 5 rows
+fails | 1, 2 | no property as an attribute | 1 rows
+fails | 1, 2 | no property as text | 1 rows
+fails | 1, 2 | no content and no place | 14 rows
+fails | 1, 2 | a reference is written | 2 rows
+fails | 4 | no escape of > | 3 rows
+fails | repo:RD-4 3 | the string needs browser code | 1 rows
+fails | repo:RD-4 3 | attaching needs the string | 1 rows
+fails | repo:RD-4 3 | document is read at load | 3 rows

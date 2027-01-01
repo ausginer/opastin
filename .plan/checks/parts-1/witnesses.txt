@@ -1,0 +1,224 @@
+Chromium, the package's whole suite for each change
+
+fails | 1, 2 | no attribute in the string | 28 rows
+    render-to-string.node.test.ts > renderToString > should write an attribute with its value
+    render-to-string.node.test.ts > renderToString > should write zero as an attribute
+    render-to-string.node.test.ts > renderToString > should write true as an empty attribute
+fails | 1, 2 | no property as an attribute | 68 rows
+    render-to-string.node.test.ts > renderToString > should write a property as its attribute
+    fresh-nodes.browser.test.ts > FreshNodes > should equal the server's HTML for properties of form elements
+    list-part.browser.test.ts > ListPart among nodes > fresh > should give the order for an appended row
+fails | 1, 2 | no property as text | 6 rows
+    render-to-string.node.test.ts > renderToString > should write a property as the text of its element
+    fresh-nodes.browser.test.ts > FreshNodes > should equal the server's HTML for properties of form elements
+    parser.browser.test.ts > a line feed that opens an element > should be read back from textarea
+fails | 1, 2 | no content and no place | 326 rows
+    bundle.node.test.ts > the built entry > should load and render a string in Node without a DOM
+    render-to-string.node.test.ts > renderToString > should write the text of an element
+    render-to-string.node.test.ts > renderToString > should write a text among other nodes without a marker
+fails | 1, 2 | a reference is written | 2 rows
+    render-to-string.node.test.ts > renderToString > should write nothing for a reference
+    render-to-string.node.test.ts > renderToString > should find the start tag before empty places and templates
+fails | 3 | the old nodes stay | 152 rows
+    content-part.browser.test.ts > ContentPart > among nodes > should change from nothing to a text and back
+    content-part.browser.test.ts > ContentPart > among nodes > should change from an empty string to a text and back
+    content-part.browser.test.ts > ContentPart > among nodes > should change from a text to nothing and back
+fails | 4 | no escape of & | 4 rows
+    render-to-string.node.test.ts > renderToString > should escape a text
+    render-to-string.node.test.ts > renderToString > should escape an attribute
+    parser.browser.test.ts > a text that the server wrote > should be read back with an ampersand
+fails | 4 | no escape of < | 10 rows
+    bundle.node.test.ts > the built entry > should load and render a string in Node without a DOM
+    render-to-string.node.test.ts > renderToString > should write a property as the text of its element
+    render-to-string.node.test.ts > renderToString > should escape a text
+fails | 4 | no escape of > | 3 rows
+    render-to-string.node.test.ts > renderToString > should find the start tag before empty places and templates
+    render-to-string.node.test.ts > renderToString > should escape a text
+    render-to-string.node.test.ts > renderToString > should escape an attribute
+fails | 4 | no escape of " | 7 rows
+    models.browser.test.ts > random models > should render fresh as the server does
+    models.browser.test.ts > random models > should hydrate without a change of an element
+    models.browser.test.ts > random models > should be written one after another into a fresh instance
+fails | 4 | no escape of a carriage return | 10 rows
+    render-to-string.node.test.ts > renderToString > should escape a text
+    render-to-string.node.test.ts > renderToString > should escape an attribute
+    models.browser.test.ts > random models > should render fresh as the server does
+fails | 4 | no second line feed in pre | 9 rows
+    render-to-string.node.test.ts > renderToString > should write the first line feed for the parser after <pre>
+    render-to-string.node.test.ts > renderToString > should write the first line feed for the parser after <pre/>
+    render-to-string.node.test.ts > renderToString > should write the first line feed for the parser after <PRE class="a>b">
+fails | 4 | no second line feed in listing | 1 rows
+    parser.browser.test.ts > a line feed that opens an element > should be read back from listing
+fails | 4 | no second line feed in textarea | 2 rows
+    fresh-nodes.browser.test.ts > FreshNodes > should equal the server's HTML for properties of form elements
+    parser.browser.test.ts > a line feed that opens an element > should be read back from textarea
+fails | 6 | a hole in the place of its neighbor | 156 rows
+    content-part.browser.test.ts > ContentPart > among nodes > should change from nothing to a text and back
+    content-part.browser.test.ts > ContentPart > among nodes > should change from nothing to another text and back
+    content-part.browser.test.ts > ContentPart > among nodes > should change from an empty string to a text and back
+fails | 7 | a removed row stays | 26 rows
+    list-part.browser.test.ts > ListPart among nodes > fresh > should give the order for a removed row
+    list-part.browser.test.ts > ListPart among nodes > hydrated > should give the order for a removed row
+    list-part.browser.test.ts > ListPart among nodes > fresh > should give the order for the first and the last row removed
+fails | 7 | a row does not move | 60 rows
+    list-part.browser.test.ts > ListPart among nodes > fresh > should give the order for two swapped rows
+    list-part.browser.test.ts > ListPart among nodes > hydrated > should give the order for two swapped rows
+    list-part.browser.test.ts > ListPart among nodes > fresh > should give the order for the last row moved to the front
+fails | 8 | an element is replaced by its clone | 46 rows
+    models.browser.test.ts > random models > should hydrate without a change of an element
+    property-part.browser.test.ts > a property that the user changed before hydration > should keep the value of a custom element and be reported
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with another attribute
+fails | 8 | an empty text node, hydrated | 44 rows
+    content-part.browser.test.ts > ContentPart > among nodes > should hydrate nothing and change to an empty string
+    content-part.browser.test.ts > ContentPart > among nodes > should hydrate nothing and change to a text
+    content-part.browser.test.ts > ContentPart > among nodes > should hydrate nothing and change to another text
+fails | 8 | an empty text node, after an update | 73 rows
+    content-part.browser.test.ts > ContentPart > among nodes > should change from nothing to a text and back
+    content-part.browser.test.ts > ContentPart > among nodes > should change from nothing to another text and back
+    content-part.browser.test.ts > ContentPart > among nodes > should change from nothing to one root and back
+fails | 8 | an empty text node, fresh | 49 rows
+    content-part.browser.test.ts > ContentPart > among nodes > should change from nothing to an empty string and back
+    content-part.browser.test.ts > ContentPart > among nodes > should change from an empty string to nothing and back
+    content-part.browser.test.ts > ContentPart > among nodes > should change from nothing to places as roots and back
+fails | 8 | a property is written during hydration | 9 rows
+    property-part.browser.test.ts > a property that the user changed before hydration > should keep the text of input and be reported
+    property-part.browser.test.ts > a property that the user changed before hydration > should keep the text of textarea and be reported
+    property-part.browser.test.ts > a property that the user changed before hydration > should keep a checked box and be reported
+fails | 8 | a property without HTML is not set | 3 rows
+    property-part.browser.test.ts > a property that the server left out > should be set by hydration
+    property-part.browser.test.ts > a property that the server left out > should be set by hydration when the user can change it
+    server-nodes.browser.test.ts > a property without HTML in a repaired group > should be set once on each element that stays
+fails | 8 | a property is set on a removed element | 1 rows
+    server-nodes.browser.test.ts > a property without HTML in a repaired group > should be set once on each element that stays
+fails | 5, 6, 7 | the value's hole comes first | 2 rows
+    property-part.browser.test.ts > a value that its element limits > should fit the limits that come before it when fresh
+    property-part.browser.test.ts > a value that its element limits > should fit the limits that come before it when hydrated
+fails | 5, 6 | a static attribute loses its namespace | 1 rows
+    fresh-nodes.browser.test.ts > FreshNodes > should give a static attribute the namespace that it has in an svg
+fails | 16 | the whole string is searched | 2 rows
+    render-to-string.node.test.ts > renderToString > should take linear time with a line feed after each hole
+    render-to-string.node.test.ts > renderToString > should take linear time with a line feed at the start of each value
+fails | 4 | a start tag with a hole is not found | 3 rows
+    render-to-string.node.test.ts > renderToString > should find the start tag before empty places and templates
+    parser.browser.test.ts > a line feed that opens an element > should be read back after attributes
+    parser.browser.test.ts > a line feed that opens an element > should hydrate
+fails | 4 | an attribute with > ends the start tag | 4 rows
+    render-to-string.node.test.ts > renderToString > should write the first line feed for the parser after <PRE class="a>b">
+    render-to-string.node.test.ts > renderToString > should write the first line feed for the parser after <i title="<pre ">
+    parser.browser.test.ts > a line feed that opens an element > should be read back after attributes
+fails | 9 | another attribute | 6 rows
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with another attribute
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with a missing attribute
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with an attribute where none should be
+fails | 9 | another element | 2 rows
+    server-nodes.browser.test.ts > Mismatch > should be thrown when an element has another name
+    server-nodes.browser.test.ts > Mismatch > should name what was expected and found
+fails | 9 | another text | 4 rows
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with another text
+    server-nodes.browser.test.ts > Mismatch > should be thrown when a text of the template is another one
+    server-nodes.browser.test.ts > Mismatch > should be thrown when a text of a place is another one
+fails | 9 | a node left in an element | 4 rows
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with a longer text
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with a text where none should be
+    server-nodes.browser.test.ts > Mismatch > should be thrown when an element has a child too many
+fails | 9 | a node left in the host | 1 rows
+    server-nodes.browser.test.ts > Mismatch > should be thrown when there is a root too many
+fails | 9 | no comment | 1 rows
+    server-nodes.browser.test.ts > Mismatch > should be thrown when a comment is missing
+fails | 9 | a property is set before the end | 27 rows
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with another attribute
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with a missing attribute
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with an attribute where none should be
+fails | 6, 9 | the element's own attributes are compared | 1 rows
+    server-nodes.browser.test.ts > ServerNodes > should hydrate an element that gives itself an attribute
+SURVIVED | 10 | only the first text node | 0 rows
+fails | 11 | the last written value is compared | 3 rows
+    property-part.browser.test.ts > PropertyPart > should write the old value to input after an edit
+    property-part.browser.test.ts > PropertyPart > should write the old value to textarea after an edit
+    property-part.browser.test.ts > PropertyPart > should not write a value that the element has
+fails | 11 | the change is not reported | 5 rows
+    property-part.browser.test.ts > a property that the user changed before hydration > should keep the text of input and be reported
+    property-part.browser.test.ts > a property that the user changed before hydration > should keep the text of textarea and be reported
+    property-part.browser.test.ts > a property that the user changed before hydration > should keep a checked box and be reported
+fails | 9 | a property is not compared with its attribute | 3 rows
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with another attribute
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with a missing attribute
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with an attribute where none should be
+fails | 9 | a property is not compared with its text | 4 rows
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with another text
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with a longer text
+    property-part.browser.test.ts > a property that the user cannot change > should be a mismatch with a missing text
+fails | 9 | every property is compared | 1 rows
+    property-part.browser.test.ts > a property that the element writes into its attribute > should keep the change of the user and be reported
+fails | 12 | new rows each time | 60 rows
+    list-part.browser.test.ts > ListPart among nodes > fresh > should move the fewest rows for an appended row
+    list-part.browser.test.ts > ListPart among nodes > fresh > should move the fewest rows for a prepended row
+    list-part.browser.test.ts > ListPart among nodes > fresh > should move the fewest rows for an inserted row
+fails | 12 | every kept row moves when one does | 24 rows
+    list-part.browser.test.ts > ListPart among nodes > fresh > should move the fewest rows for two swapped rows
+    list-part.browser.test.ts > ListPart as the whole content > fresh > should move the fewest rows for two swapped rows
+    list-part.browser.test.ts > ListPart among nodes > fresh > should move the fewest rows for the last row moved to the front
+fails | 3, 12 | only the first and the last node of a row move | 8 rows
+    row-roots.browser.test.ts > rows with any roots as the whole content > should be rendered fresh and updated
+    row-roots.browser.test.ts > rows with any roots as the whole content > should be hydrated and updated
+    row-roots.browser.test.ts > rows with any roots as the whole content > should keep all nodes of a moved fresh row
+fails | 3, 12 | a row goes before the last node of the next one | 8 rows
+    row-roots.browser.test.ts > rows with any roots as the whole content > should be rendered fresh and updated
+    row-roots.browser.test.ts > rows with any roots as the whole content > should be hydrated and updated
+    row-roots.browser.test.ts > rows with any roots as the whole content > should keep all nodes of a moved fresh row
+fails | 15 | the old template goes first | 7 rows
+    content-part.browser.test.ts > a template that throws while it is made > should leave nothing in the place
+    content-part.browser.test.ts > a template that throws while it is made > should leave an empty string in the place
+    content-part.browser.test.ts > a template that throws while it is made > should leave a text in the place
+fails | 15 | the function is kept although it threw | 7 rows
+    content-part.browser.test.ts > a template that throws while it is made > should leave nothing in the place
+    content-part.browser.test.ts > a template that throws while it is made > should leave an empty string in the place
+    content-part.browser.test.ts > a template that throws while it is made > should leave a text in the place
+fails | 15 | the removed rows go first | 38 rows
+    list-part.browser.test.ts > ListPart among nodes > fresh > should give the order for rows replaced around the others
+    list-part.browser.test.ts > ListPart among nodes > fresh > should give the order for rows removed, added and moved
+    list-part.browser.test.ts > ListPart among nodes > hydrated > should give the order for rows replaced around the others
+fails | 13 | cloneNode | 6 rows
+    fresh-nodes.browser.test.ts > FreshNodes > should upgrade a custom element before a write
+    fresh-nodes.browser.test.ts > FreshNodes > should upgrade a custom element in a new row
+    models.browser.test.ts > random models > should be written one after another into a fresh instance
+fails | 14 | a template is not told | 4 rows
+    content-part.browser.test.ts > a template that is removed > should tell its creator once when a text replaces it
+    content-part.browser.test.ts > a template that is removed > should tell its creator once when another template replaces it
+    content-part.browser.test.ts > a template that is removed > should tell the creators of the groups inside once
+fails | 14 | a template is told twice | 4 rows
+    content-part.browser.test.ts > a template that is removed > should tell its creator once when a text replaces it
+    content-part.browser.test.ts > a template that is removed > should tell its creator once when another template replaces it
+    content-part.browser.test.ts > a template that is removed > should tell the creators of the groups inside once
+fails | 14 | a row is not told | 8 rows
+    list-part.browser.test.ts > ListPart among nodes > should tell a removed row once
+    list-part.browser.test.ts > ListPart as the whole content > should tell a removed row once
+    list-part.browser.test.ts > ListPart among nodes > should tell each row of a cleared list once
+fails | 14 | a row is told twice | 8 rows
+    list-part.browser.test.ts > ListPart among nodes > should tell a removed row once
+    list-part.browser.test.ts > ListPart as the whole content > should tell a removed row once
+    list-part.browser.test.ts > ListPart among nodes > should tell each row of a cleared list once
+fails | 14 | a new row that never appears is not told | 2 rows
+    list-part.browser.test.ts > a row that throws while it is made > should leave the fresh place as it was
+    list-part.browser.test.ts > a row that throws while it is made > should leave the hydrated place as it was
+fails | 14 | a new row that never appears is told twice | 2 rows
+    list-part.browser.test.ts > a row that throws while it is made > should leave the fresh place as it was
+    list-part.browser.test.ts > a row that throws while it is made > should leave the hydrated place as it was
+fails | 14 | a row that stays is told when another throws | 2 rows
+    list-part.browser.test.ts > a row that throws while it is made > should leave the fresh place as it was
+    list-part.browser.test.ts > a row that throws while it is made > should leave the hydrated place as it was
+fails | repo:RD-4 3 | document is read at load | 3 rows
+    render-to-string.node.test.ts [ tests/render-to-string.node.test.ts ]
+    bundle.node.test.ts > the built entry > should load and render a string in Node without a DOM
+    bundle.node.test.ts > a bundle > should have no browser code when it only renders a string
+fails | repo:RD-4 3 | the string needs browser code | 1 rows
+    bundle.node.test.ts > a bundle > should have no browser code when it only renders a string
+fails | repo:RD-4 3 | attaching needs the string | 1 rows
+    bundle.node.test.ts > a bundle > should have no escaping code when it only attaches
+
+WebKit, tests/server-nodes.browser.test.ts
+
+fails | 10 | only the first text node | 2 rows
+    server-nodes.browser.test.ts > ServerNodes > should hydrate a long text, and replace all of it
+    server-nodes.browser.test.ts > ServerNodes > should hydrate a long text of the template
+0 survived

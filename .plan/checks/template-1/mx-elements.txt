@@ -1,0 +1,24 @@
+chromium 158.0.8127.18
+   changes by themselves    {"sameElements":true,"attributes":["mx-checkbox tabindex=0","mx-switch tabindex=0","mx-select tabindex=0","mx-menu popover=auto","mx-menu-item tabindex=-1"],"children":[],"notDefined":[]}
+   clone, then write        {"cloneNode":{"ownProperty":true,"fieldShows":""},"importNode":{"ownProperty":false,"fieldShows":"abc"}}
+   hydrated value           {"sameDiffers":false,"emptyDiffers":false,"emptyReads":"","typedDiffers":true,"typedKept":"finl","attributeFollowedWithoutWrite":"b","attributeFollowedAfterAnEqualWrite":"a"}
+   click on mx-checkbox     {"events":["input","change"],"checkedAfterClick":false,"attributeAfterWrite":""}
+   empty place in a slot    {"nothing":{"fallbackShown":true,"assigned":0,"mxSeesContent":false,"empty":true},"text":{"fallbackShown":false,"assigned":1,"mxSeesContent":true,"empty":true},"comment":{"fallbackShown":true,"assigned":0,"mxSeesContent":false,"empty":true}}
+   moved row                {"focusBefore":true,"valueAfter":"typed","focusAfter":false,"focusWhenTheOtherRowMoves":true}
+   declarative shadow root  {"inThePage":["#text","B"],"hasRoot":true,"inATemplate":["TEMPLATE","#text","B"]}
+firefox 159.0
+   changes by themselves    {"sameElements":true,"attributes":["mx-checkbox tabindex=0","mx-switch tabindex=0","mx-select tabindex=0","mx-menu popover=auto","mx-menu-item tabindex=-1"],"children":[],"notDefined":[]}
+   clone, then write        {"cloneNode":{"ownProperty":true,"fieldShows":""},"importNode":{"ownProperty":false,"fieldShows":"abc"}}
+   hydrated value           {"sameDiffers":false,"emptyDiffers":false,"emptyReads":"","typedDiffers":true,"typedKept":"finl","attributeFollowedWithoutWrite":"b","attributeFollowedAfterAnEqualWrite":"a"}
+   click on mx-checkbox     {"events":["input","change"],"checkedAfterClick":false,"attributeAfterWrite":""}
+   empty place in a slot    {"nothing":{"fallbackShown":true,"assigned":0,"mxSeesContent":false,"empty":true},"text":{"fallbackShown":false,"assigned":1,"mxSeesContent":true,"empty":true},"comment":{"fallbackShown":true,"assigned":0,"mxSeesContent":false,"empty":true}}
+   moved row                {"focusBefore":true,"valueAfter":"typed","focusAfter":false,"focusWhenTheOtherRowMoves":true}
+   declarative shadow root  {"inThePage":["#text","B"],"hasRoot":true,"inATemplate":["TEMPLATE","#text","B"]}
+webkit 27.2
+   changes by themselves    {"sameElements":true,"attributes":["mx-checkbox tabindex=0","mx-switch tabindex=0","mx-select tabindex=0","mx-menu popover=auto","mx-menu-item tabindex=-1"],"children":[],"notDefined":[]}
+   clone, then write        {"cloneNode":{"ownProperty":true,"fieldShows":""},"importNode":{"ownProperty":false,"fieldShows":"abc"}}
+   hydrated value           {"sameDiffers":false,"emptyDiffers":false,"emptyReads":"","typedDiffers":true,"typedKept":"finl","attributeFollowedWithoutWrite":"b","attributeFollowedAfterAnEqualWrite":"a"}
+   click on mx-checkbox     {"events":["input","change"],"checkedAfterClick":false,"attributeAfterWrite":""}
+   empty place in a slot    {"nothing":{"fallbackShown":true,"assigned":0,"mxSeesContent":false,"empty":true},"text":{"fallbackShown":false,"assigned":1,"mxSeesContent":true,"empty":true},"comment":{"fallbackShown":true,"assigned":0,"mxSeesContent":false,"empty":true}}
+   moved row                {"focusBefore":true,"valueAfter":"typed","focusAfter":false,"focusWhenTheOtherRowMoves":true}
+   declarative shadow root  {"inThePage":["#text","B"],"hasRoot":true,"inATemplate":["TEMPLATE","#text","B"]}
