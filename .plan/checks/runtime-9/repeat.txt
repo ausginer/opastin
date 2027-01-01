@@ -1,0 +1,124 @@
+chromium
+fails | RD-22 3 | a step notes no read | 22 rows
+fails | RD-22 3 | a place that fails subscribes to nothing | 26 rows
+fails | RD-22 3 | a place that fails subscribes only to the innermost read | 4 rows
+fails | RD-22 3 | an instance notes no read | 4 rows
+fails | RD-22 3 | init does not subscribe to the props | 2 rows
+SURVIVED | RD-22 3 | the reads of a repair stay | 0 rows
+fails | RD-22 5 | an error stays after a later success | 11 rows
+fails | RD-21 12, RD-22 3 | what threw does not end | 8 rows
+fails | RD-22 2 | a later error goes on | 49 rows
+fails | RD-22 2 | no repair is undone | 3 rows
+fails | RD-22 2 | a repair is undone only after the first attempt | 1 rows
+SURVIVED | RD-22 2 | the repairs are undone in the other order | 0 rows
+fails | RD-21 12 | the first attempt of a repair starts | 8 rows
+fails | RD-21 12 | the first attempt of the host does not end | 1 rows
+fails | RD-21 12 | a mismatch renders everything again | 3 rows
+fails | RD-22 7 | a repair is not reported | 8 rows
+fails | RD-22 7 | a repair of the host is not reported | 3 rows
+fails | RD-22 7 | a dropped repair is reported | 1 rows
+fails | RD-23 1 | each element that differs gets the events | 10 rows
+fails | RD-23 1 | an option gets the events | 5 rows
+fails | RD-23 1 | a radio button that lost the choice gets the events | 5 rows
+fails | RD-23 1 | a select gets the events for each option | 5 rows
+fails | RD-23 1 | an element is chosen after the events of the one before | 1 rows
+fails | RD-23 1 | the events come before the last runtime | 9 rows
+fails | RD-23 1 | the events do not bubble | 9 rows
+fails | RD-23 1 | a dropped element gets the events | 1 rows
+fails | RD-23 2 | nothing is told at pageshow | 6 rows
+fails | RD-23 2 | each pageshow counts | 2 rows
+SURVIVED | RD-23 2 | the listener stays after the end | 0 rows
+fails | RD-21 3 | mount subscribes the effect around it | 3 rows
+fails | RD-21 3 | hydrate subscribes the effect around it | 2 rows
+fails | RD-21 3 | the end of a host subscribes | 1 rows
+fails | RD-21 3 | the end of a host is not a batch | 1 rows
+fails | RD-21 5, 6 | the returned function runs before the removal | 3 rows
+fails | RD-22 4 | the error of an effect stays after its end | 3 rows
+fails | RD-22 4 | an error in runtime is not reported | 4 rows
+fails | RD-21 2 | the runtimes run in the round of the writes | 1 rows
+fails | RD-21 2 | waiting does not start the count again | 1 rows
+SURVIVED | RD-21 3 | the end of an update subscribes | 0 rows
+fails | RD-21 8 | a fragment subscribes its place | 2 rows
+firefox
+fails | RD-22 3 | a step notes no read | 22 rows
+fails | RD-22 3 | a place that fails subscribes to nothing | 26 rows
+fails | RD-22 3 | a place that fails subscribes only to the innermost read | 4 rows
+fails | RD-22 3 | an instance notes no read | 4 rows
+fails | RD-22 3 | init does not subscribe to the props | 2 rows
+SURVIVED | RD-22 3 | the reads of a repair stay | 0 rows
+fails | RD-22 5 | an error stays after a later success | 11 rows
+fails | RD-21 12, RD-22 3 | what threw does not end | 8 rows
+fails | RD-22 2 | a later error goes on | 49 rows
+fails | RD-22 2 | no repair is undone | 3 rows
+fails | RD-22 2 | a repair is undone only after the first attempt | 1 rows
+SURVIVED | RD-22 2 | the repairs are undone in the other order | 0 rows
+fails | RD-21 12 | the first attempt of a repair starts | 8 rows
+fails | RD-21 12 | the first attempt of the host does not end | 1 rows
+fails | RD-21 12 | a mismatch renders everything again | 3 rows
+fails | RD-22 7 | a repair is not reported | 8 rows
+fails | RD-22 7 | a repair of the host is not reported | 3 rows
+fails | RD-22 7 | a dropped repair is reported | 1 rows
+fails | RD-23 1 | each element that differs gets the events | 10 rows
+fails | RD-23 1 | an option gets the events | 5 rows
+fails | RD-23 1 | a radio button that lost the choice gets the events | 5 rows
+fails | RD-23 1 | a select gets the events for each option | 5 rows
+fails | RD-23 1 | an element is chosen after the events of the one before | 1 rows
+fails | RD-23 1 | the events come before the last runtime | 9 rows
+fails | RD-23 1 | the events do not bubble | 9 rows
+fails | RD-23 1 | a dropped element gets the events | 1 rows
+fails | RD-23 2 | nothing is told at pageshow | 6 rows
+fails | RD-23 2 | each pageshow counts | 2 rows
+SURVIVED | RD-23 2 | the listener stays after the end | 0 rows
+fails | RD-21 3 | mount subscribes the effect around it | 3 rows
+fails | RD-21 3 | hydrate subscribes the effect around it | 2 rows
+fails | RD-21 3 | the end of a host subscribes | 1 rows
+fails | RD-21 3 | the end of a host is not a batch | 1 rows
+fails | RD-21 5, 6 | the returned function runs before the removal | 3 rows
+fails | RD-22 4 | the error of an effect stays after its end | 3 rows
+fails | RD-22 4 | an error in runtime is not reported | 4 rows
+fails | RD-21 2 | the runtimes run in the round of the writes | 1 rows
+fails | RD-21 2 | waiting does not start the count again | 1 rows
+SURVIVED | RD-21 3 | the end of an update subscribes | 0 rows
+fails | RD-21 8 | a fragment subscribes its place | 2 rows
+webkit
+fails | RD-22 3 | a step notes no read | 22 rows
+fails | RD-22 3 | a place that fails subscribes to nothing | 26 rows
+fails | RD-22 3 | a place that fails subscribes only to the innermost read | 4 rows
+fails | RD-22 3 | an instance notes no read | 4 rows
+fails | RD-22 3 | init does not subscribe to the props | 2 rows
+SURVIVED | RD-22 3 | the reads of a repair stay | 0 rows
+fails | RD-22 5 | an error stays after a later success | 11 rows
+fails | RD-21 12, RD-22 3 | what threw does not end | 8 rows
+fails | RD-22 2 | a later error goes on | 49 rows
+fails | RD-22 2 | no repair is undone | 3 rows
+fails | RD-22 2 | a repair is undone only after the first attempt | 1 rows
+SURVIVED | RD-22 2 | the repairs are undone in the other order | 0 rows
+fails | RD-21 12 | the first attempt of a repair starts | 8 rows
+fails | RD-21 12 | the first attempt of the host does not end | 1 rows
+fails | RD-21 12 | a mismatch renders everything again | 3 rows
+fails | RD-22 7 | a repair is not reported | 8 rows
+fails | RD-22 7 | a repair of the host is not reported | 3 rows
+fails | RD-22 7 | a dropped repair is reported | 1 rows
+fails | RD-23 1 | each element that differs gets the events | 10 rows
+fails | RD-23 1 | an option gets the events | 5 rows
+fails | RD-23 1 | a radio button that lost the choice gets the events | 5 rows
+fails | RD-23 1 | a select gets the events for each option | 5 rows
+fails | RD-23 1 | an element is chosen after the events of the one before | 1 rows
+fails | RD-23 1 | the events come before the last runtime | 9 rows
+fails | RD-23 1 | the events do not bubble | 9 rows
+fails | RD-23 1 | a dropped element gets the events | 1 rows
+fails | RD-23 2 | nothing is told at pageshow | 6 rows
+fails | RD-23 2 | each pageshow counts | 2 rows
+SURVIVED | RD-23 2 | the listener stays after the end | 0 rows
+fails | RD-21 3 | mount subscribes the effect around it | 3 rows
+fails | RD-21 3 | hydrate subscribes the effect around it | 2 rows
+fails | RD-21 3 | the end of a host subscribes | 1 rows
+fails | RD-21 3 | the end of a host is not a batch | 1 rows
+fails | RD-21 5, 6 | the returned function runs before the removal | 3 rows
+fails | RD-22 4 | the error of an effect stays after its end | 3 rows
+fails | RD-22 4 | an error in runtime is not reported | 4 rows
+fails | RD-21 2 | the runtimes run in the round of the writes | 1 rows
+fails | RD-21 2 | waiting does not start the count again | 1 rows
+SURVIVED | RD-21 3 | the end of an update subscribes | 0 rows
+fails | RD-21 8 | a fragment subscribes its place | 2 rows
+done
