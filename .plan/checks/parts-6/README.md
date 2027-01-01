@@ -2,7 +2,7 @@
 
 2027-01-01, for #13, with `parts` at `4dcaf5c`. Playwright 1.65.0: Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2, headless on Linux.
 
-`node .plan/checks/parts-6/probe.mjs`, from the repository's root, prints `probe.txt`. The browser's side is in `page.mjs`. The results are the same in the three engines.
+`node .plan/checks/parts-6/probe.mjs`, from the repository's root, prints `probe.txt`. The browser's side is in `page.mjs`. `witness.txt` is the output of the witness of #13, in Chromium. The results are the same in the three engines.
 
 A template is _right_ when its fresh nodes equal what the parser makes of the server's string, and the string hydrates. The place in it has a value that starts with a line feed.
 
