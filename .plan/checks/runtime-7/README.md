@@ -7,6 +7,7 @@
 | `probe.browser.test.ts` | Does a place recover when what the failed code read changes? Does `selected` on the options hold? Where do the events go? Can a repair be undone? | `probe-before.txt`, in Chromium, and `probe-after.txt`, the same in the three engines |
 | `restore-selected.mjs` | Does a `select` with `selected` keep what the browser restores on a real page? | `restore-selected.txt`: yes, in each engine that restores it, and the model follows |
 | `size.txt` | What does the candidate cost? | With Brotli, 108 bytes more for `mount` and 164 for `hydrate` with every kind of hole |
+| `types/annotation.tsx` | When is an annotation of the props in `view` an error, after an `init` that takes them without one? | Only when `view` has another parameter without an annotation. Otherwise every type is right, in `init`, in `runtime` and for the parent |
 
 The test goes beside the package's other tests, and its lines that start with `READ` are the result.
 
