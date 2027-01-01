@@ -55,7 +55,9 @@ export type Hole =
  *   of a property that the server writes as text, is the only thing between the
  *   start tag and the end tag.
  * - No hole is inside `script`, `style` or another element whose text the parser
- *   doesn't decode.
+ *   doesn't decode, and none is inside a `template` element.
+ * - The HTML has no `noscript` element, not even without a hole. A page with
+ *   scripts reads its content as text, and a template may read it as elements.
  * - The HTML has the elements that the parser would add, such as `tbody`.
  * - A root isn't an element that belongs inside `svg` or `math`. A whole `<svg>`
  *   is fine.

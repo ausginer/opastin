@@ -1,5 +1,7 @@
+import { compareAttribute } from './mismatch.ts';
 import type { ServerCursor } from './server-cursor.ts';
 import type { PropertyHole } from './template.ts';
+import { toText, type AttributeValue, type TextValue } from './values.ts';
 
 /** Writes one property of an element. */
 export class PropertyPart {
@@ -14,29 +16,50 @@ export class PropertyPart {
 
   /**
    * Takes what the server wrote, and writes nothing. A property that the server
-   * left out is set when the cursor finishes.
+   * left out is set when the cursor finishes. For a property that the user can't
+   * change, another attribute or text of the server is a `Mismatch`.
    *
-   * @returns Whether the user changed the property before hydration. The user's
-   *   value stays.
+   * @returns Whether a property that the user can change has another value. That
+   *   is the user's value, or an old one of the server, and it stays.
    */
   hydrate(value: unknown, cursor: ServerCursor): boolean {
-    if (this.#hole.server === 'nothing') {
+    const { editable, name, server } = this.#hole;
+
+    if (server === 'nothing') {
       cursor.defer(() => {
         this.write(value);
       });
       return false;
     }
 
-    if (this.#hole.server === 'text') {
-      // The text is the property's first value. The property itself tells whether
-      // it is still the same.
-      cursor.skip();
+    this.#value = value;
+
+    if (editable) {
+      // The attribute or the text doesn't tell who changed the property, because
+      // some elements write the user's change into the attribute.
+      if (server === 'text') {
+        cursor.skip();
+      }
+
+      return this.#element[name] !== value;
     }
 
-    this.#value = value;
-    return (
-      this.#hole.editable === true && this.#element[this.#hole.name] !== value
-    );
+    if (server === 'text') {
+      const text = toText(value as TextValue);
+
+      // A text that is left where none should be is found at the element's end.
+      if (text) {
+        cursor.text(text);
+      }
+    } else {
+      compareAttribute(
+        this.#element,
+        server.attribute,
+        value as AttributeValue,
+      );
+    }
+
+    return false;
   }
 
   /**

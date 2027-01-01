@@ -20,8 +20,9 @@ export interface TemplateNodes extends NodeRange {
 export interface Group {
   readonly nodes: TemplateNodes;
   /**
-   * Runs once, after the nodes have left the document. The owner disposes of the
-   * parts inside that hold groups of their own.
+   * Runs once, after the nodes have left the document, or when a new row never
+   * reaches it because another row threw. The owner disposes of the parts inside
+   * that hold groups of their own.
    */
   dispose(): void;
 }
