@@ -168,7 +168,13 @@ export class ListPart<T> {
     };
   }
 
-  /** Takes the server's nodes. The function for a row gets the cursor. */
+  /**
+   * Takes the server's nodes. The function for a row gets the cursor.
+   *
+   * When it throws, the caller disposes of every group that it made in this
+   * hydration, also of the rows that were finished before. `dispose()` of this
+   * list doesn't reach them.
+   */
   hydrate(items: readonly T[], cursor: ServerCursor): void {
     const rowsByKey = new Map<unknown, KeyedRow<T>>();
 

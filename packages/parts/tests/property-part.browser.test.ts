@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Mismatch, type PropertyHole } from '../src/index.ts';
 import {
+  attribute,
   CHECKED,
   INPUT_VALUE,
   TEXTAREA_VALUE,
@@ -157,6 +158,28 @@ describe('a property that the user cannot change', () => {
     const { log } = hydrate(host, item);
     expect(host.innerHTML).toBe(before);
     expect(log.changed).toEqual([]);
+  });
+});
+
+describe('a value that its element limits', () => {
+  const template = html`<input type="range"${attribute('min')}${attribute('max')}${attribute('step')}${INPUT_VALUE}>`;
+  const LOW: Item = { template, values: [0, 50, 5, '45'] };
+  const HIGH: Item = { template, values: [120, 200, 20, '160'] };
+
+  it.each([
+    ['fresh', renderFresh],
+    ['hydrated', hydrateServer],
+  ])('should fit the limits that come before it when %s', (_, render) => {
+    const { host, instance, log } = render(HIGH);
+    const field = host.querySelector('input')!;
+    expect(field.value).toBe('160');
+    expect(log.changed).toEqual([]);
+
+    // Neither value fits the other limits.
+    instance.update(LOW);
+    expect(field.value).toBe('45');
+    instance.update(HIGH);
+    expect(field.value).toBe('160');
   });
 });
 

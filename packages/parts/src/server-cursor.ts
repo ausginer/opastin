@@ -22,11 +22,14 @@ function mismatch(expected: string, found: ChildNode | null): never {
  * ```
  */
 export class ServerCursor {
+  readonly #host: Element;
   #parent: Node;
   #next: ChildNode | null;
-  readonly #writes: Array<() => void> = [];
+  readonly #writes: Array<Readonly<{ element: Element; write: () => void }>> =
+    [];
 
   constructor(host: Element) {
+    this.#host = host;
     this.#parent = host;
     this.#next = host.firstChild;
   }
@@ -43,15 +46,17 @@ export class ServerCursor {
   /**
    * Ends hydration: nothing may be left in the host. Only now are the properties
    * set that the server couldn't write, because a {@link Mismatch} may come until
-   * here.
+   * here. An element that a repair has removed from the host gets none.
    */
   finish(): void {
     if (this.#next) {
       mismatch('the end', this.#next);
     }
 
-    for (const write of this.#writes) {
-      write();
+    for (const { element, write } of this.#writes) {
+      if (this.#host.contains(element)) {
+        write();
+      }
     }
   }
 
@@ -175,11 +180,11 @@ export class ServerCursor {
   }
 
   /**
-   * Keeps a write that changes an element until the whole walk has succeeded.
+   * Keeps a write that changes the element until the whole walk has succeeded.
    *
    * @internal
    */
-  defer(write: () => void): void {
-    this.#writes.push(write);
+  defer(element: Element, write: () => void): void {
+    this.#writes.push({ element, write });
   }
 }

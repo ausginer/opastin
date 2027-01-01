@@ -44,72 +44,101 @@ function escape(text: string): string {
 
 // The start tag of an element whose first line feed the parser drops.
 const DROPS_LINE_FEED =
-  /<(?:pre|listing|textarea)(?:\s(?:"[^"]*"|'[^']*'|[^"'>])*)?>$/iu;
+  /<(?:pre|listing|textarea)(?:[\s/](?:"[^"]*"|'[^']*'|[^"'<>])*)?>$/iu;
+
+type Output = {
+  html: string;
+  /**
+   * The template's own HTML at the end, back to the last place or content. A start
+   * tag never goes beyond it. The whole string isn't searched, because that would
+   * make the time quadratic.
+   */
+  end: string;
+};
 
 /**
- * Adds HTML after a hole or from one. Only here can a line feed come first in an
- * element without being the first in the template, where the parser drops it on
- * both sides. So it is written twice.
+ * Adds HTML after a place or content, or from one. Only here can a line feed come
+ * first in an element without being the first in the template, where the parser
+ * drops it on both sides. So it is written twice.
+ *
+ * @param end - The template's own HTML at the end from now on.
  */
-function append(html: string, next: string): string {
-  return next.startsWith('\n') && DROPS_LINE_FEED.test(html)
-    ? `${html}\n${next}`
-    : html + next;
+function append(output: Output, html: string, end: string): void {
+  if (html) {
+    if (html.startsWith('\n') && DROPS_LINE_FEED.test(output.end)) {
+      output.html += '\n';
+    }
+
+    output.html += html;
+    output.end = end;
+  }
+}
+
+function appendText(output: Output, value: TextValue): void {
+  append(output, escape(toText(value)), '');
 }
 
 function appendAttribute(
-  html: string,
+  output: Output,
   name: string,
   value: AttributeValue,
-): string {
+): void {
   const text = toAttribute(value);
-  return text === null ? html : `${html} ${name}="${escape(text)}"`;
+
+  if (text !== null) {
+    output.html += ` ${name}="${escape(text)}"`;
+  }
 }
 
-function appendContent(html: string, content: PlaceContent): string {
+function appendContent(output: Output, content: PlaceContent): void {
   if (content === null || typeof content !== 'object') {
-    return append(html, escape(toText(content)));
+    appendText(output, content);
+  } else if ('template' in content) {
+    appendTemplate(output, content);
+  } else {
+    for (const row of content) {
+      appendTemplate(output, row);
+    }
   }
-
-  return 'template' in content
-    ? appendTemplate(html, content)
-    : content.reduce(appendTemplate, html);
 }
 
-function appendHole(html: string, hole: Hole, value: unknown): string {
-  if (hole.kind === 'attribute') {
-    return appendAttribute(html, hole.name, value as AttributeValue);
+/** @returns Whether the hole is in a start tag. */
+function appendHole(output: Output, hole: Hole, value: unknown): boolean {
+  if (hole.kind === 'content' || hole.kind === 'place') {
+    appendContent(output, value as PlaceContent);
+    return false;
   }
 
-  if (hole.kind === 'property') {
-    if (hole.server === 'nothing') {
-      return html;
+  if (hole.kind === 'attribute') {
+    appendAttribute(output, hole.name, value as AttributeValue);
+  } else if (hole.kind === 'property' && hole.server !== 'nothing') {
+    if (hole.server === 'text') {
+      appendText(output, value as TextValue);
+      return false;
     }
 
-    return hole.server === 'text'
-      ? append(html, escape(toText(value as TextValue)))
-      : appendAttribute(html, hole.server.attribute, value as AttributeValue);
+    appendAttribute(output, hole.server.attribute, value as AttributeValue);
   }
 
-  return hole.kind === 'ref'
-    ? html
-    : appendContent(html, value as PlaceContent);
+  return true;
 }
 
 function appendTemplate(
-  html: string,
+  output: Output,
   { template: { chunks, holes }, values }: TemplateContent,
-): string {
-  let result = append(html, chunks[0]!);
+): void {
+  append(output, chunks[0]!, chunks[0]!);
 
   for (const [index, hole] of holes.entries()) {
-    result = append(
-      appendHole(result, hole, values[index]),
-      chunks[index + 1]!,
-    );
-  }
+    const chunk = chunks[index + 1]!;
 
-  return result;
+    if (appendHole(output, hole, values[index])) {
+      output.html += chunk;
+      output.end += chunk;
+    } else {
+      append(output, chunk, chunk);
+    }
+  }
 }
 
 /**
@@ -117,9 +146,11 @@ function appendTemplate(
  * comment and no attribute for the framework, and the parser gives back the
  * exact value of each text and each attribute.
  *
- * The caller guarantees that no value contains a NUL character and that a URL in
- * an attribute is safe: `javascript:` isn't filtered.
+ * The caller guarantees that no value contains a NUL character or a lone
+ * surrogate, and that a URL in an attribute is safe: `javascript:` isn't filtered.
  */
 export function renderToString(content: TemplateContent): string {
-  return appendTemplate('', content);
+  const output = { html: '', end: '' };
+  appendTemplate(output, content);
+  return output.html;
 }
