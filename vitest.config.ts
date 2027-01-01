@@ -3,7 +3,10 @@ import { defineConfig } from 'vitest/config';
 import { createWorkspaceTestConfig } from './.scripts/vitest/vitest-config.ts';
 
 const config: UserConfigFnObject = defineConfig(() =>
-  createWorkspaceTestConfig(new URL('./', import.meta.url), ['parts']),
+  createWorkspaceTestConfig(new URL('./', import.meta.url), [
+    'parts',
+    'runtime',
+  ]),
 );
 
 export default config;

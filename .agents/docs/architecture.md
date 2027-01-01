@@ -2,7 +2,7 @@
 
 What the packages are made of today. The source is the authority, and this document names where to look.
 
-There is one package. Nothing is released, so [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §8 applies: a shape that turns out wrong is replaced, not kept.
+There are two packages, and `runtime` builds on `parts`. Nothing is released, so [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §8 applies: a shape that turns out wrong is replaced, not kept.
 
 ## `@opastinjs/parts`
 
@@ -23,6 +23,28 @@ The template format, a template's HTML on the server, and the parts that write i
 - **A group gives its first and last node when it is asked,** because a place at its end changes its nodes.
 - **Hydration changes an element only in `ServerCursor.finish()`,** because a `Mismatch` can come until then.
 
+## `@opastinjs/runtime`
+
+Components on top of the parts: their server's HTML, their life in the browser, and the updates that a signal sets off. Its [README](../../packages/runtime/README.md) shows how it is used, and `repo:RD-14` is its contract. `repo:RD-3`, `repo:RD-8`, `repo:RD-9`, `repo:RD-10` and `repo:RD-11` settle single questions of it. There is no compiler yet, so its tests write by hand what the compiler will generate (`tests/support/define.ts`).
+
+| Module in `src/` | What it owns |
+| --- | --- |
+| `index.ts`, `generated.ts`, `jsx-runtime.ts` | The three entries: for authors, for the compiler's output, and for the JSX types |
+| `component.ts`, `context.ts` | The types of a component, and contexts |
+| `render-to-string.ts` | A component on the server. It needs neither a DOM nor an effect |
+| `signals.ts` | The only import of the signal engine |
+| `updates.ts` | What waits for the end of an update: values of fields, errors and the `runtime` of new instances |
+| `effect.ts` | The package's `effect`, and the capture of every effect that a function makes |
+| `scope.ts` | What ends together: the tree of mounts, components, branches and rows |
+| `fragment.ts`, `instance.ts` | A piece of a view that is made as often as it is shown, and a component as one |
+| `bindings.ts`, `refs.ts` | One function for each kind of hole, which connects a source to a part |
+| `root.ts`, `mount.ts`, `hydrate.ts`, `hydration.ts` | A host: the first render, early input, the walk through the server's nodes, and the repair |
+
+- **An update ends when two rounds of the engine have run no effect of the package.** `updates.ts` notifies its own effect again until then, and starts to count again after each round of `runtime`s. One quiet round isn't enough: a change can go down through nested rows one round at a time.
+- **A waiting `runtime` runs when none inside its instance waits,** and all that can run do so in one round. The engine allows about 100 rounds in one update, so a round for each instance would end a long list.
+- **Each scope is in the one outside it from the moment it is made.** So everything that a first attempt made ends with it, whatever the parts know of it.
+- **`mount` and `hydrate` share all but where the nodes come from.** `hydrate.ts` alone imports the walk, and passes it down.
+
 ## What comes
 
 These decisions say what the packages will be. `.scripts/entry.sh <address>` prints one.
@@ -31,9 +53,10 @@ These decisions say what the packages will be. `.scripts/entry.sh <address>` pri
 | --- | --- |
 | `repo:RD-2` | A component is one `component()` call with `init`, `view` and `runtime` |
 | `repo:RD-3` | A prop that `init` copies is a starting value |
-| `repo:RD-4` | The three packages, `parts`, `runtime` and `compiler`, and what each owns |
+| `repo:RD-4` | The three packages, `parts`, `runtime` and `compiler`, and what each owns. There is no `compiler` yet |
 | `repo:RD-5` | Why the packages `html` and `dom-parts` were removed |
 | `repo:RD-16` | The server's HTML has no markers, and hydration reads it with the template and the values. `parts` implements it |
+| `repo:RD-14` | The contract of `runtime`, which implements it |
 
 ## Tooling
 
