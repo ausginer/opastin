@@ -1,8 +1,8 @@
 # Feature proof: the `runtime` package
 
-**Verdict: not accepted yet, with two blocking findings,** at `35cb6d2224b78afc8231675320a7c05feb3dcda9` (pull request #15, for #6), read against `main` at `4dcaf5c2ee8cb346a92e7b81d6e0edf590454bc9`. Everything else that the contract asks for holds in Chromium, Firefox and WebKit, apart from the smaller findings below.
+**Verdict after the [recheck](#recheck): accepted** at `6ccdbd322433f844e587f801974f01d89eb34f06`, with no blocking finding. Two findings on texts are open, `reviewer-14` and `reviewer-15`.
 
-**A [recheck](#recheck-unfinished) of the repairs was stopped before its end and has no verdict.**
+**The first verdict: not accepted yet, with two blocking findings,** at `35cb6d2224b78afc8231675320a7c05feb3dcda9` (pull request #15, for #6), read against `main` at `4dcaf5c2ee8cb346a92e7b81d6e0edf590454bc9`. Everything else that the contract asks for holds in Chromium, Firefox and WebKit, apart from the smaller findings below.
 
 **Contract:** `repo:RD-19`, with `repo:RD-3`, `repo:RD-8`, `repo:RD-9`, `repo:RD-10` and `repo:RD-11`, and the properties of `repo:RD-2` and `repo:RD-4` that they name. **Plan:** [`runtime-plan.md`](../../runtime-plan.md). **Evidence of this review:** [`checks/runtime-6`](../../checks/runtime-6/README.md).
 
@@ -156,11 +156,22 @@
 
 **Nine further mutations** ran in Chromium only, with all tests (`reviewer-10`).
 
-## Recheck, unfinished
+## Recheck
 
-**No verdict.** The owner stopped the recheck on 2027-01-01, because the architecture of `parts` is being discussed. It neither accepts nor refuses a head. What follows is what was read until then, at `f3cc77eaac0361c5cda705858eade98a28275b7f`, against `repo:RD-21`, `repo:RD-22` and `repo:RD-23`. Evidence: [`checks/runtime-9`](../../checks/runtime-9/README.md).
+**Verdict: accepted** at `6ccdbd322433f844e587f801974f01d89eb34f06`, against `repo:RD-21`, `repo:RD-22`, `repo:RD-23` and `repo:RD-25`. The findings of the first report are repaired, and what the repairs changed breaks no other property that was read. Evidence: [`checks/runtime-9`](../../checks/runtime-9/README.md).
 
-### The findings, as far as read
+It was read in two parts on 2027-01-01, because the owner stopped it in between: the first at `f3cc77eaac0361c5cda705858eade98a28275b7f`, the second at `6ccdbd3`. Between the two, the source changes only in comments.
+
+| Finding | Tier | Blocks | State |
+| --- | --- | --- | --- |
+| `reviewer-1` to `reviewer-10`, and the architect's own |  |  | Closed |
+| `reviewer-11` | B | No | Closed by `repo:RD-21` property 23 and the `README.md` |
+| `reviewer-12` | A | No | Closed as a condition on the author, by the same |
+| `reviewer-13` | B | No | Closed by the JSDoc of `view` |
+| `reviewer-14` | B | No | Open: a field without `value` or `checked` in the view gets no events |
+| `reviewer-15` | C | No | Open: `repo:RD-25` puts a property hole after the content of its element |
+
+### The findings of the first report
 
 | Finding | What was read |
 | --- | --- |
@@ -174,7 +185,7 @@
 | `reviewer-8` | The test of the attributes is what `attributes.mjs` writes from the standard's index as read today, and the typecheck passes |
 | `reviewer-9` | Both texts have their condition |
 | `reviewer-10` | The changes that survived now fail a row in each engine, apart from the order of a list that has gone, which the plan accepts. Property 17 has its type test |
-| The architect's own, `repo:RD-23` property 1 | One pair of events at the `select`, also with `multiple`, and at the checked button of each of two groups. `reviewer-12` is an exception |
+| The architect's own, `repo:RD-23` property 1 | One pair of events at the `select`, also with `multiple`, and at the checked button of each of two groups. A button without `checked` is now outside the contract (`reviewer-12`) |
 
 ### Local id `reviewer-11`, tier B, not blocking: a `select` without a selected option isn't always told
 
@@ -183,6 +194,7 @@
 - **Evidence.** [`probe.txt`](../../checks/runtime-9/probe.txt), the lines `no option is selected`, the same in the three engines: the page shows `a`, the model has `none`, and there is no event.
 - **Why it is a problem.** An author who relies on the sentence has a model that differs from the page, and nothing reports it. The view breaks the author's condition, so the behavior itself can be right.
 - **Required property.** Both texts say when the events come.
+- **Closed at `6ccdbd3`.** `repo:RD-21` property 23 and the `README.md` name the two moments, and that nothing tells the model later. This is what the probe shows.
 
 ### Local id `reviewer-12`, tier A, not blocking: a chosen radio button without a `checked` hole is told to nobody
 
@@ -191,6 +203,7 @@
 - **Evidence.** `probe.txt`, line `a radio button without a hole that the user chose`, the same in the three engines: the page shows `none`, the model has `b`, and no `change` comes.
 - **Why it doesn't block.** It needs a group in which one button says nothing about `checked`.
 - **Required property.** The checked button gets the events, or the `README.md` says that each button of a group needs `checked`.
+- **Closed at `6ccdbd3`.** The code stays, and each button of a group has `checked` or none has. The `README.md` and the JSDoc of `view` say so, with what happens otherwise. The example of the `README.md` tells the model of a choice before and after the model's, once, in the three engines ([`texts.txt`](../../checks/runtime-9/texts.txt)).
 
 ### Local id `reviewer-13`, tier B, not blocking: the published JSDoc leaves out conditions that the `README.md` has
 
@@ -198,17 +211,35 @@
 - **Current behavior.** The list "The caller guarantees that" of `renderToString` has the nesting, the URL and the characters. No JSDoc of `runtime` names `noscript`, an expression inside `script`, `style` or `template`, `shadowrootmode`, or a `value` that the field reads back.
 - **Evidence.** A search in `packages/runtime/src`, and the JSDoc of `renderToString`, `mount` and `hydrate`. The same list was incomplete at `35cb6d2`, and the first report missed it.
 - **Required property.** The JSDoc has these conditions, or says where the whole list is.
+- **Closed at `6ccdbd3`.** The JSDoc of `view` has each condition that the plan lists, in the words of the `README.md`, and `renderToString`, `mount` and `hydrate` point to it.
+
+### Local id `reviewer-14`, tier B, not blocking: a field without `value` or `checked` in the view gets no events
+
+- **Contract.** `repo:RD-23` property 1 speaks of an element whose editable property differs from the model. So it has such a property in the view.
+- **Current behavior.** The `README.md` says: "What the user typed or checked before `hydrate` stays. When every `runtime` has run, such a field gets an `input` and a `change` event, so an ordinary listener tells the model." The JSDoc of `hydrate` says the same of "a field". Neither says that the view has to write `value` or `checked`. Without it, the text stays and no event comes, also not at the first `pageshow`.
+- **Evidence.** `texts.txt`, line `no value in the view`, the same in the three engines: the page has `typed`, the model is empty, and the listener heard nothing.
+- **Why it is a problem.** A field with a `ref` and a listener, and no `value`, is ordinary code. So is a group of radio buttons of which none has `checked`, which `repo:RD-21` property 23 allows. The author relies on the sentence, and early input is lost to the model without an error.
+- **Why it doesn't block.** The code does what the contract says. The first report had the same text before it and missed this.
+- **Required property.** Both texts say which fields get the events.
+
+### Local id `reviewer-15`, tier C, on the contract, not blocking: a property hole can't come after the content of its element
+
+- **Contract.** `repo:RD-25` property 1: the compiler puts the hole of a property that the user can change "after every other hole of its element".
+- **Current behavior.** The whole content of an element is a hole of it too (`repo:RD-18` property 2). A hole that the server writes as an attribute is in the start tag, so it always comes before the content, as `selected` of an `option` does before its text.
+- **Why it is a problem.** The compiler of #7 can't meet the sentence as it is written. The reason of the decision needs only the other attributes and properties.
+- **Required property.** The sentence covers the attributes and properties of the element alone.
 
 ### What was run
 
-- **All 251 tests** pass in Chromium, Firefox and WebKit, in a fresh clone. Typecheck, lint and format pass for the package.
-- **40 changes of the source, repeated in the three engines** ([`repeat.txt`](../../checks/runtime-9/repeat.txt)): 36 fail a row in each engine, and the same four survive that survive in the implementer's record. The other 40 of that record weren't repeated. Six of the changes for the events fail one or two rows more than the record says. The cause wasn't looked for.
-- **The earlier probes and both restore probes,** in the three engines ([list](../../checks/runtime-9/README.md)).
+- **All 251 tests** passed locally in Chromium, Firefox and WebKit, at `f3cc77e`, in a fresh clone. At `6ccdbd3`, `verify` [run 53200304607](https://github.com/ausginer/opastin/actions/runs/53200304607) is a full run and passed in the three engines. Typecheck, lint and format pass for the package at both.
+- **40 mutations repeated in the three engines** ([`repeat.txt`](../../checks/runtime-9/repeat.txt)), the ones that touch what the repairs changed. Each engine catches the same 36 with the same number of rows. Six of them fail one or two rows more than the implementer's record, because `d5bd233` added a test after that reading. The four that survive are right as the record describes them: a listener that only memory shows, an extra try, an extra run of the package's effect, and an order in which each repair puts back an element of its own.
+- **The other 40 mutations of [runtime-8](../../checks/runtime-8/README.md#witnesses)** are read from the implementer's record in Chromium. The repairs don't change their mechanisms, and 31 of them were repeated in the three engines for the first report.
+- **The earlier probes, both restore probes on a real page, and the limits of one update,** in the three engines. The limits are the ones of the `README.md`.
+- **The tests' templates** have the form of `repo:RD-18`, and the parser makes of each HTML string what it says.
+- **The size** is the one of the implementer's record.
+- **The speed of a first render:** no difference above the noise between `3c74bf7` and `6ccdbd3` ([the numbers](../../checks/runtime-9/README.md#speed)).
 
 ### What wasn't read
 
-- **The speed.** No run was started.
-- **The tests' templates against the form of `repo:RD-18`.** A check ran once in Chromium, but its output was cut, so it says nothing.
-- **The limits of one update** (`waiting.browser.test.ts`) in Firefox and WebKit on the repaired code.
-- **The size,** and the logs of the two `verify` runs. Only the results of their jobs were read: each passed in the three engines at `d5bd233`.
-- **The order of `value` after `max`.** `repo:RD-18` has it among the conditions that an author meets, the plan gives it to the compiler, and the `README.md` doesn't name it. Whether that is a finding wasn't settled.
+- **The speed on a quiet machine.** Other work kept it busy during every run. A control with the same code on both sides takes the place of a quiet machine, and a cost of a few percent can't be excluded. The comparison with the prototype wasn't repeated.
+- **What the compiler does** for `repo:RD-25` property 1 and `repo:RD-21` properties 18 and 20, the real `mx-*` elements, and Safari itself.
