@@ -1,6 +1,6 @@
 # Feature proof: the `runtime` package
 
-**Verdict after the [recheck](#recheck): accepted** at `6ccdbd322433f844e587f801974f01d89eb34f06`, with no blocking finding. Two findings on texts are open, `reviewer-14` and `reviewer-15`.
+**Verdict after the [recheck](#recheck): accepted** at `de3ac89898426e4df30e19ff04b9e94ec8736c71`, with no open finding. The three engines were read at `6ccdbd322433f844e587f801974f01d89eb34f06`, and [what changed after it](#the-last-difference) is only comments, the `README.md` and records.
 
 **The first verdict: not accepted yet, with two blocking findings,** at `35cb6d2224b78afc8231675320a7c05feb3dcda9` (pull request #15, for #6), read against `main` at `4dcaf5c2ee8cb346a92e7b81d6e0edf590454bc9`. Everything else that the contract asks for holds in Chromium, Firefox and WebKit, apart from the smaller findings below.
 
@@ -168,8 +168,8 @@ It was read in two parts on 2027-01-01, because the owner stopped it in between:
 | `reviewer-11` | B | No | Closed by `repo:RD-21` property 23 and the `README.md` |
 | `reviewer-12` | A | No | Closed as a condition on the author, by the same |
 | `reviewer-13` | B | No | Closed by the JSDoc of `view` |
-| `reviewer-14` | B | No | Open: a field without `value` or `checked` in the view gets no events |
-| `reviewer-15` | C | No | Open: `repo:RD-25` puts a property hole after the content of its element |
+| `reviewer-14` | B | No | Closed at `de3ac89` by `repo:RD-23` property 1, the `README.md` and the JSDoc of `hydrate` |
+| `reviewer-15` | C | No | Closed at `642577f` by `repo:RD-25` property 1 |
 
 ### The findings of the first report
 
@@ -221,6 +221,7 @@ It was read in two parts on 2027-01-01, because the owner stopped it in between:
 - **Why it is a problem.** A field with a `ref` and a listener, and no `value`, is ordinary code. So is a group of radio buttons of which none has `checked`, which `repo:RD-21` property 23 allows. The author relies on the sentence, and early input is lost to the model without an error.
 - **Why it doesn't block.** The code does what the contract says. The first report had the same text before it and missed this.
 - **Required property.** Both texts say which fields get the events.
+- **Closed at `de3ac89`.** `repo:RD-23` property 1 says that an element without such a property in the view isn't compared, keeps what the user did and gets no event. The `README.md` and the JSDoc of `hydrate` say the same, and name the `select` with `selected` on its options and the group of radio buttons without `checked`. The `README.md` also names the first `pageshow`. This is what the code does: only a property hole that the user can change is compared, in `hydrate` and at `pageshow`. `texts.txt` shows it for a text field.
 
 ### Local id `reviewer-15`, tier C, on the contract, not blocking: a property hole can't come after the content of its element
 
@@ -228,6 +229,11 @@ It was read in two parts on 2027-01-01, because the owner stopped it in between:
 - **Current behavior.** The whole content of an element is a hole of it too (`repo:RD-18` property 2). A hole that the server writes as an attribute is in the start tag, so it always comes before the content, as `selected` of an `option` does before its text.
 - **Why it is a problem.** The compiler of #7 can't meet the sentence as it is written. The reason of the decision needs only the other attributes and properties.
 - **Required property.** The sentence covers the attributes and properties of the element alone.
+- **Closed at `642577f`.** The sentence names the element's other attributes and properties, and leaves the content where HTML has it. A compiler can meet that: the holes of a start tag can have any order, and the `value` of a `textarea`, which the server writes as text, comes after all of them.
+
+### The last difference
+
+`6ccdbd3..de3ac89` was read on 2027-01-01. In the package it changes the JSDoc of `hydrate` and one paragraph of the `README.md`, and no code. Everything else is in `.plan/`. So the readings at `6ccdbd3` hold for `de3ac89`, and no probe, mutation or engine was run again. The two full runs of `verify` on `de3ac89`, [53203725138](https://github.com/ausginer/opastin/actions/runs/53203725138) and [53203725413](https://github.com/ausginer/opastin/actions/runs/53203725413), were still running when this was written, so their result isn't part of this reading.
 
 ### What was run
 
