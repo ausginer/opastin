@@ -1,0 +1,153 @@
+chromium 158.0.8127.18
+  static text that ends with & or a part of a reference
+     ["<b>a&copy</b>","Mismatch","page: different","server \"<b>a©</b>\"","fresh \"<b>a&amp;copy</b>\""]
+     ["<b>?a=1&section=2</b>","Mismatch","page: different","server \"<b>?a=1§ion=2</b>\"","fresh \"<b>?a=1&amp;section=2</b>\""]
+     ["<b>R&D</b>","right","page: right"]
+     ["<b>a&lt;</b>","Mismatch","page: different","server \"<b>a&lt;</b>\"","fresh \"<b>a&lt;;</b>\""]
+     ["<b>a&lt;b</b>","Mismatch","page: different","server \"<b>a&lt;b</b>\"","fresh \"<b>a&amp;lt;b</b>\""]
+     ["<b>&#65;</b>","Mismatch","page: different","server \"<b>A</b>\"","fresh \"<b>&amp;#65;</b>\""]
+     ["<title>a&copy</title>","Mismatch","page: different","server \"<title>a©</title>\"","fresh \"<title>a&amp;copy</title>\""]
+     ["<textarea>a&copy</textarea>","Mismatch","page: different","server \"<textarea>a©</textarea>\"","fresh \"<textarea>a&amp;copy</textarea>\""]
+     ["<b>a&copy</b>","Mismatch","page: different","server \"<b>a©</b>\"","fresh \"<b>a&amp;copy</b>\""]
+  the same with &amp; or a whole reference
+     ["<b>a&amp;copy</b>","right","page: right"]
+     ["<b>?a=1&amp;section=2</b>","right","page: right"]
+     ["<b>a&amp;lt;b</b>","right","page: right"]
+     ["<b>a&lt;;</b>","right","page: right"]
+  a carriage return in static text
+     ["<b>a\r\nb</b>","Mismatch","page: different","server \"<b>a\\nb</b>\"","fresh \"<b>a\\n\\nb</b>\""]
+     ["<b>a\r\n\nb</b>","right","page: right"]
+     ["<pre>\r\na</pre>","Mismatch","page: different","server \"<pre>a</pre>\"","fresh \"<pre>\\na</pre>\""]
+     ["<pre>\r\na</pre>","Mismatch","page: different","server \"<pre>a</pre>\"","fresh \"<pre>\\na</pre>\""]
+     ["<pre>\n\na</pre>","right","page: right"]
+  the case of an attribute hole inside svg and math
+     ["<svg viewBox=\"0 0 1 1\"></svg>","right","page: right"]
+     ["<svg viewbox=\"0 0 1 1\"></svg>","Mismatch","page: different","server \"<svg viewBox=\\\"0 0 1 1\\\"></svg>\"","fresh \"<svg viewbox=\\\"0 0 1 1\\\"></svg>\""]
+     ["<svg tabindex=\"0\"></svg>","right","page: right"]
+     ["<svg tabIndex=\"0\"></svg>","Mismatch","page: different","server \"<svg tabindex=\\\"0\\\"></svg>\"","fresh \"<svg tabIndex=\\\"0\\\"></svg>\""]
+     ["<svg data-itemId=\"1\"></svg>","Mismatch","page: different","server \"<svg data-itemid=\\\"1\\\"></svg>\"","fresh \"<svg data-itemId=\\\"1\\\"></svg>\""]
+     ["<math definitionurl=\"a\"></math>","Mismatch","page: different","server \"<math definitionURL=\\\"a\\\"></math>\"","fresh \"<math definitionurl=\\\"a\\\"></math>\""]
+  the same in static HTML
+     ["<svg viewbox=\"0 0 1 1\" tabIndex=\"0\" data-itemId=\"1\"></svg>","right","page: right"]
+  the same outside svg and math
+     ["<b tabIndex=\"0\"></b>","right","page: right"]
+  one attribute twice
+     ["<b class=\"a\" class=\"b\"></b>","Mismatch","page: different","server \"<b class=\\\"a\\\"></b>\"","fresh \"<b class=\\\"b\\\"></b>\""]
+     ["<b class=\"a\" class=\"b\"></b>","Mismatch","page: different","server \"<b class=\\\"a\\\"></b>\"","fresh \"<b class=\\\"b\\\"></b>\""]
+  a div in a p, with something between that the parser stops at
+     ["<p><svg><foreignObject><div>x</div></foreignObject></svg></p>","right","page: right"]
+     ["<p><button><div>x</div></button></p>","right","page: right"]
+     ["<p><object><div>x</div></object></p>","right","page: right"]
+  svg style
+     ["<svg><style>@media (width < 600px) { a > b {} }</style></svg><b>\nx</b>","right","page: right"]
+  random trees that meet the conditions, wrong of 20000
+     0
+     "with a second line feed: 309"
+  random trees with & before a hole, wrong of 20000
+     10
+     "with a second line feed: 315"
+     ["&copy","Mismatch"]
+     ["&copy","Mismatch"]
+     ["&copy","Mismatch"]
+firefox 159.0
+  static text that ends with & or a part of a reference
+     ["<b>a&copy</b>","Mismatch","page: different","server \"<b>a©</b>\"","fresh \"<b>a&amp;copy</b>\""]
+     ["<b>?a=1&section=2</b>","Mismatch","page: different","server \"<b>?a=1§ion=2</b>\"","fresh \"<b>?a=1&amp;section=2</b>\""]
+     ["<b>R&D</b>","right","page: right"]
+     ["<b>a&lt;</b>","Mismatch","page: different","server \"<b>a&lt;</b>\"","fresh \"<b>a&lt;;</b>\""]
+     ["<b>a&lt;b</b>","Mismatch","page: different","server \"<b>a&lt;b</b>\"","fresh \"<b>a&amp;lt;b</b>\""]
+     ["<b>&#65;</b>","Mismatch","page: different","server \"<b>A</b>\"","fresh \"<b>&amp;#65;</b>\""]
+     ["<title>a&copy</title>","Mismatch","page: different","server \"<title>a©</title>\"","fresh \"<title>a&amp;copy</title>\""]
+     ["<textarea>a&copy</textarea>","Mismatch","page: different","server \"<textarea>a©</textarea>\"","fresh \"<textarea>a&amp;copy</textarea>\""]
+     ["<b>a&copy</b>","Mismatch","page: different","server \"<b>a©</b>\"","fresh \"<b>a&amp;copy</b>\""]
+  the same with &amp; or a whole reference
+     ["<b>a&amp;copy</b>","right","page: right"]
+     ["<b>?a=1&amp;section=2</b>","right","page: right"]
+     ["<b>a&amp;lt;b</b>","right","page: right"]
+     ["<b>a&lt;;</b>","right","page: right"]
+  a carriage return in static text
+     ["<b>a\r\nb</b>","Mismatch","page: different","server \"<b>a\\nb</b>\"","fresh \"<b>a\\n\\nb</b>\""]
+     ["<b>a\r\n\nb</b>","right","page: right"]
+     ["<pre>\r\na</pre>","Mismatch","page: different","server \"<pre>a</pre>\"","fresh \"<pre>\\na</pre>\""]
+     ["<pre>\r\na</pre>","Mismatch","page: different","server \"<pre>a</pre>\"","fresh \"<pre>\\na</pre>\""]
+     ["<pre>\n\na</pre>","right","page: right"]
+  the case of an attribute hole inside svg and math
+     ["<svg viewBox=\"0 0 1 1\"></svg>","right","page: right"]
+     ["<svg viewbox=\"0 0 1 1\"></svg>","Mismatch","page: different","server \"<svg viewBox=\\\"0 0 1 1\\\"></svg>\"","fresh \"<svg viewbox=\\\"0 0 1 1\\\"></svg>\""]
+     ["<svg tabindex=\"0\"></svg>","right","page: right"]
+     ["<svg tabIndex=\"0\"></svg>","Mismatch","page: different","server \"<svg tabindex=\\\"0\\\"></svg>\"","fresh \"<svg tabIndex=\\\"0\\\"></svg>\""]
+     ["<svg data-itemId=\"1\"></svg>","Mismatch","page: different","server \"<svg data-itemid=\\\"1\\\"></svg>\"","fresh \"<svg data-itemId=\\\"1\\\"></svg>\""]
+     ["<math definitionurl=\"a\"></math>","Mismatch","page: different","server \"<math definitionURL=\\\"a\\\"></math>\"","fresh \"<math definitionurl=\\\"a\\\"></math>\""]
+  the same in static HTML
+     ["<svg viewbox=\"0 0 1 1\" tabIndex=\"0\" data-itemId=\"1\"></svg>","right","page: right"]
+  the same outside svg and math
+     ["<b tabIndex=\"0\"></b>","right","page: right"]
+  one attribute twice
+     ["<b class=\"a\" class=\"b\"></b>","Mismatch","page: different","server \"<b class=\\\"a\\\"></b>\"","fresh \"<b class=\\\"b\\\"></b>\""]
+     ["<b class=\"a\" class=\"b\"></b>","Mismatch","page: different","server \"<b class=\\\"a\\\"></b>\"","fresh \"<b class=\\\"b\\\"></b>\""]
+  a div in a p, with something between that the parser stops at
+     ["<p><svg><foreignObject><div>x</div></foreignObject></svg></p>","right","page: right"]
+     ["<p><button><div>x</div></button></p>","right","page: right"]
+     ["<p><object><div>x</div></object></p>","right","page: right"]
+  svg style
+     ["<svg><style>@media (width < 600px) { a > b {} }</style></svg><b>\nx</b>","right","page: right"]
+  random trees that meet the conditions, wrong of 20000
+     0
+     "with a second line feed: 309"
+  random trees with & before a hole, wrong of 20000
+     10
+     "with a second line feed: 315"
+     ["&copy","Mismatch"]
+     ["&copy","Mismatch"]
+     ["&copy","Mismatch"]
+webkit 27.2
+  static text that ends with & or a part of a reference
+     ["<b>a&copy</b>","Mismatch","page: different","server \"<b>a©</b>\"","fresh \"<b>a&amp;copy</b>\""]
+     ["<b>?a=1&section=2</b>","Mismatch","page: different","server \"<b>?a=1§ion=2</b>\"","fresh \"<b>?a=1&amp;section=2</b>\""]
+     ["<b>R&D</b>","right","page: right"]
+     ["<b>a&lt;</b>","Mismatch","page: different","server \"<b>a&lt;</b>\"","fresh \"<b>a&lt;;</b>\""]
+     ["<b>a&lt;b</b>","Mismatch","page: different","server \"<b>a&lt;b</b>\"","fresh \"<b>a&amp;lt;b</b>\""]
+     ["<b>&#65;</b>","Mismatch","page: different","server \"<b>A</b>\"","fresh \"<b>&amp;#65;</b>\""]
+     ["<title>a&copy</title>","Mismatch","page: different","server \"<title>a©</title>\"","fresh \"<title>a&amp;copy</title>\""]
+     ["<textarea>a&copy</textarea>","Mismatch","page: different","server \"<textarea>a©</textarea>\"","fresh \"<textarea>a&amp;copy</textarea>\""]
+     ["<b>a&copy</b>","Mismatch","page: different","server \"<b>a©</b>\"","fresh \"<b>a&amp;copy</b>\""]
+  the same with &amp; or a whole reference
+     ["<b>a&amp;copy</b>","right","page: right"]
+     ["<b>?a=1&amp;section=2</b>","right","page: right"]
+     ["<b>a&amp;lt;b</b>","right","page: right"]
+     ["<b>a&lt;;</b>","right","page: right"]
+  a carriage return in static text
+     ["<b>a\r\nb</b>","Mismatch","page: different","server \"<b>a\\nb</b>\"","fresh \"<b>a\\n\\nb</b>\""]
+     ["<b>a\r\n\nb</b>","right","page: right"]
+     ["<pre>\r\na</pre>","Mismatch","page: different","server \"<pre>a</pre>\"","fresh \"<pre>\\na</pre>\""]
+     ["<pre>\r\na</pre>","Mismatch","page: different","server \"<pre>a</pre>\"","fresh \"<pre>\\na</pre>\""]
+     ["<pre>\n\na</pre>","right","page: right"]
+  the case of an attribute hole inside svg and math
+     ["<svg viewBox=\"0 0 1 1\"></svg>","right","page: right"]
+     ["<svg viewbox=\"0 0 1 1\"></svg>","Mismatch","page: different","server \"<svg viewBox=\\\"0 0 1 1\\\"></svg>\"","fresh \"<svg viewbox=\\\"0 0 1 1\\\"></svg>\""]
+     ["<svg tabindex=\"0\"></svg>","right","page: right"]
+     ["<svg tabIndex=\"0\"></svg>","Mismatch","page: different","server \"<svg tabindex=\\\"0\\\"></svg>\"","fresh \"<svg tabIndex=\\\"0\\\"></svg>\""]
+     ["<svg data-itemId=\"1\"></svg>","Mismatch","page: different","server \"<svg data-itemid=\\\"1\\\"></svg>\"","fresh \"<svg data-itemId=\\\"1\\\"></svg>\""]
+     ["<math definitionurl=\"a\"></math>","Mismatch","page: different","server \"<math definitionURL=\\\"a\\\"></math>\"","fresh \"<math definitionurl=\\\"a\\\"></math>\""]
+  the same in static HTML
+     ["<svg viewbox=\"0 0 1 1\" tabIndex=\"0\" data-itemId=\"1\"></svg>","right","page: right"]
+  the same outside svg and math
+     ["<b tabIndex=\"0\"></b>","right","page: right"]
+  one attribute twice
+     ["<b class=\"a\" class=\"b\"></b>","Mismatch","page: different","server \"<b class=\\\"a\\\"></b>\"","fresh \"<b class=\\\"b\\\"></b>\""]
+     ["<b class=\"a\" class=\"b\"></b>","Mismatch","page: different","server \"<b class=\\\"a\\\"></b>\"","fresh \"<b class=\\\"b\\\"></b>\""]
+  a div in a p, with something between that the parser stops at
+     ["<p><svg><foreignObject><div>x</div></foreignObject></svg></p>","right","page: right"]
+     ["<p><button><div>x</div></button></p>","right","page: right"]
+     ["<p><object><div>x</div></object></p>","right","page: right"]
+  svg style
+     ["<svg><style>@media (width < 600px) { a > b {} }</style></svg><b>\nx</b>","right","page: right"]
+  random trees that meet the conditions, wrong of 20000
+     0
+     "with a second line feed: 309"
+  random trees with & before a hole, wrong of 20000
+     10
+     "with a second line feed: 315"
+     ["&copy","Mismatch"]
+     ["&copy","Mismatch"]
+     ["&copy","Mismatch"]

@@ -46,7 +46,9 @@ export type Hole =
  * };
  * ```
  *
- * Nothing checks these conditions:
+ * Nothing checks these conditions.
+ *
+ * The HTML has one form:
  *
  * - There is one chunk more than there are holes, and the holes are in the order
  *   of the HTML.
@@ -54,19 +56,39 @@ export type Hole =
  *   start tag, where an attribute can be. The hole of an element's content, and
  *   of a property that the server writes as text, is the only thing between the
  *   start tag and the end tag.
+ * - A text and the value of an attribute are written as `renderToString`
+ *   writes a value: `&`, `<`, `>`, `"` and a carriage return as `&amp;`, `&lt;`,
+ *   `&gt;`, `&quot;` and `&#13;`, and every other character as itself.
+ * - An attribute's value is in double quotes. An element has each attribute once,
+ *   and the ones that its holes name count.
+ * - Each element has its end tag in the same template, except one that never has
+ *   an end tag, such as `br`, and one that ends with `/>` inside `svg` or `math`.
+ * - The text of `script`, `style` or another element whose text the parser doesn't
+ *   decode is written as it is, and no letter follows a `<` in it directly. A
+ *   comment contains no `<`.
+ * - The name in an attribute hole, and the attribute in a property hole, is the
+ *   one that the parser gives the attribute: in lower case, except for the ones
+ *   that SVG and MathML write otherwise, such as `viewBox`.
+ * - No attribute hole inside `svg` or `math` is named `xmlns`, or has a name that
+ *   starts with `xlink:`, `xml:` or `xmlns:`. Use `href` in place of `xlink:href`,
+ *   and `lang` in place of `xml:lang`. As static HTML, such an attribute is fine.
+ * - The hole of a property that depends on other attributes or properties of its
+ *   element comes after theirs, as `value` of a range does after `min`, `max` and
+ *   `step`. An update that changes both writes it last.
+ * - The HTML has no NUL character and no lone surrogate.
+ *
+ * The browser's parser keeps its elements:
+ *
+ * - The parser makes exactly the elements and the texts that the HTML has, nested
+ *   as they are written, also where one template is inside another. So a `table`
+ *   has its `tbody` and no text directly in it. There is no `div` in a `p`, no `a`
+ *   in an `a` and no `li` in an `li`, also when a `span` or a custom element is
+ *   between them. An `li` may be in a `ul` or an `ol` of its own inside the outer
+ *   `li`.
  * - No hole is inside `script`, `style` or another element whose text the parser
  *   doesn't decode, and none is inside a `template` element.
  * - The HTML has no `noscript` element, not even without a hole. A page with
  *   scripts reads its content as text, and a template may read it as elements.
- * - The HTML has the elements that the parser would add, such as `tbody`.
- * - The parser keeps the nesting of the elements, also where one template is
- *   inside another. There is no `div` in a `p`, no `a` in an `a`, no `li` directly
- *   in an `li`, and no text directly in a `table`.
- * - No attribute hole inside `svg` or `math` has a name that starts with `xlink:`
- *   or `xml:`. Use `href` and `lang`. As static HTML, such an attribute is fine.
- * - The hole of a property that depends on other attributes or properties of its
- *   element comes after theirs, as `value` of a range does after `min`, `max` and
- *   `step`. An update that changes both writes it last.
  * - A root isn't an element that belongs inside `svg` or `math`. A whole `<svg>`
  *   is fine.
  * - The HTML has no declarative shadow root. One that a later step adds to the

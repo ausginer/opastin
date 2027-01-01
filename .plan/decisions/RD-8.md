@@ -49,7 +49,7 @@ export const Reader = component({
 
 - **An asynchronous `init`, or a component that waits for its children.** The server can't read the device, so it would show the waiting state in any case, and `init` would no longer be the same on both sides (`repo:RD-2` property 4).
 - **A fourth function for loading.** It would hide one effect, and it has no answer for pieces and for speech.
-- **A helper of the package.** `@preact/signals-core` has one since 1.15: `asyncComputed` keeps the last value, tells _pending_ and _failed_, and ignores a load that was overtaken. An application can use it, and it ends with the instance (`repo:RD-19` property 4). Its authors call it experimental, so the package doesn't build on it.
+- **A helper of the package.** `@preact/signals-core` has one since 1.15: `asyncComputed` keeps the last value, tells _pending_ and _failed_, and ignores a load that was overtaken. An application can use it, and it ends with the instance (`repo:RD-21` property 4). Its authors call it experimental, so the package doesn't build on it.
 
 **Read** ([runtime-1](../checks/runtime-1/)).
 

@@ -45,6 +45,7 @@ const WITNESSES = [
   ['16', 'the whole string is searched', STRING, ['DROPS_LINE_FEED.test(output.end)', 'DROPS_LINE_FEED.test(output.html)']],
   ['4', 'a start tag with a hole is not found', STRING, ['      output.end += chunk;', '      output.end = chunk;']],
   ['4', 'an attribute with > ends the start tag', STRING, [`"[^"]*"|'[^']*'|[^"'<>]`, '[^<>]']],
+  ['4', 'an escaped start tag counts as one', STRING, ['/<(?:pre', '/(?:<|&lt;)(?:pre'], [')?>$/iu', ')?(?:>|&gt;)$/iu']],
   ['9', 'another attribute', 'mismatch.ts', ['if (found !== expected) {', 'if (false) {']],
   ['9', 'another element', 'server-cursor.ts', [' || element.localName !== localName', '']],
   ['9', 'another text', 'server-cursor.ts', ['if (!text.startsWith(last.data, length)) {', 'if (false) {']],
