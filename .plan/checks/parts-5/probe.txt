@@ -1,0 +1,51 @@
+chromium 158.0.8127.18
+   line feeds: wrong of 87                              [["<textarea><pre>","\nx","server: <pre>\n\nx","Mismatch"],["<textarea><pre>","\n\nx","server: <pre>\n\n\nx","Mismatch"],["<title>the <pre>","\nx","server: the <pre>\n\nx","Mismatch"],["<title>the <pre>","\n\nx","server: the <pre>\n\n\nx","Mismatch"],["<pre title=a<b>","\nx","server: x","Mismatch"],["<pre title=a<b>","\n\nx","server: \nx","Mismatch"],["<pre title=it's>","\nx","server: x","Mismatch"],["<pre title=it's>","\n\nx","server: \nx","Mismatch"],["<pre a<b>","\nx","server: x","Mismatch"],["<pre a<b>","\n\nx","server: \nx","Mismatch"]]
+   a repaired group between two others                  "b, a old, c old"
+   the same, the host is not in the document            "b, a old, c old"
+   the inner group differs, the outer one is repaired   "outer, inner"
+   a failed hydration: error and told                   ["Mismatch: Expected \"3\", found #text",0]
+   nesting: li in div in li                             {"same":false,"hydration":"Mismatch: Expected <li>, found nothing"}
+   nesting: li in span in li                            {"same":false,"hydration":"Mismatch: Expected <li>, found nothing"}
+   nesting: li in ul in li                              {"same":true,"hydration":"no error"}
+   nesting: div in span in p                            {"same":false,"hydration":"Mismatch: Expected <div>, found nothing"}
+   a hole xmlns                                         {"sameNamespace":false,"sameXml":true,"validXml":[true,true]}
+   a hole xmlns:xlink                                   {"sameNamespace":false,"sameXml":true,"validXml":[true,true]}
+   a hole xml:lang                                      {"sameNamespace":false,"sameXml":true,"validXml":[true,true]}
+   a hole lang                                          {"sameNamespace":true,"sameXml":true,"validXml":[true,true]}
+   a hole viewBox                                       {"sameNamespace":true,"sameXml":true,"validXml":[true,true]}
+   ranges, the value last: wrong of 300                 {"fresh":0,"updated":0,"hydratedAndUpdated":0}
+   20,000 properties, in ms                             {"check":0.91,"write":0.55}
+firefox 159.0
+   line feeds: wrong of 87                              [["<textarea><pre>","\nx","server: <pre>\n\nx","Mismatch"],["<textarea><pre>","\n\nx","server: <pre>\n\n\nx","Mismatch"],["<title>the <pre>","\nx","server: the <pre>\n\nx","Mismatch"],["<title>the <pre>","\n\nx","server: the <pre>\n\n\nx","Mismatch"],["<pre title=a<b>","\nx","server: x","Mismatch"],["<pre title=a<b>","\n\nx","server: \nx","Mismatch"],["<pre title=it's>","\nx","server: x","Mismatch"],["<pre title=it's>","\n\nx","server: \nx","Mismatch"],["<pre a<b>","\nx","server: x","Mismatch"],["<pre a<b>","\n\nx","server: \nx","Mismatch"]]
+   a repaired group between two others                  "b, a old, c old"
+   the same, the host is not in the document            "b, a old, c old"
+   the inner group differs, the outer one is repaired   "outer, inner"
+   a failed hydration: error and told                   ["Mismatch: Expected \"3\", found #text",0]
+   nesting: li in div in li                             {"same":false,"hydration":"Mismatch: Expected <li>, found nothing"}
+   nesting: li in span in li                            {"same":false,"hydration":"Mismatch: Expected <li>, found nothing"}
+   nesting: li in ul in li                              {"same":true,"hydration":"no error"}
+   nesting: div in span in p                            {"same":false,"hydration":"Mismatch: Expected <div>, found nothing"}
+   a hole xmlns                                         {"sameNamespace":false,"sameXml":true,"validXml":[true,true]}
+   a hole xmlns:xlink                                   {"sameNamespace":false,"sameXml":true,"validXml":[true,true]}
+   a hole xml:lang                                      {"sameNamespace":false,"sameXml":true,"validXml":[true,true]}
+   a hole lang                                          {"sameNamespace":true,"sameXml":true,"validXml":[true,true]}
+   a hole viewBox                                       {"sameNamespace":true,"sameXml":true,"validXml":[true,true]}
+   ranges, the value last: wrong of 300                 {"fresh":0,"updated":0,"hydratedAndUpdated":0}
+   20,000 properties, in ms                             {"check":0.74,"write":0.86}
+webkit 27.2
+   line feeds: wrong of 87                              [["<textarea><pre>","\nx","server: <pre>\n\nx","Mismatch"],["<textarea><pre>","\n\nx","server: <pre>\n\n\nx","Mismatch"],["<title>the <pre>","\nx","server: the <pre>\n\nx","Mismatch"],["<title>the <pre>","\n\nx","server: the <pre>\n\n\nx","Mismatch"],["<pre title=a<b>","\nx","server: x","Mismatch"],["<pre title=a<b>","\n\nx","server: \nx","Mismatch"],["<pre title=it's>","\nx","server: x","Mismatch"],["<pre title=it's>","\n\nx","server: \nx","Mismatch"],["<pre a<b>","\nx","server: x","Mismatch"],["<pre a<b>","\n\nx","server: \nx","Mismatch"]]
+   a repaired group between two others                  "b, a old, c old"
+   the same, the host is not in the document            "b, a old, c old"
+   the inner group differs, the outer one is repaired   "outer, inner"
+   a failed hydration: error and told                   ["Mismatch: Expected \"3\", found #text",0]
+   nesting: li in div in li                             {"same":false,"hydration":"Mismatch: Expected <li>, found nothing"}
+   nesting: li in span in li                            {"same":false,"hydration":"Mismatch: Expected <li>, found nothing"}
+   nesting: li in ul in li                              {"same":true,"hydration":"no error"}
+   nesting: div in span in p                            {"same":false,"hydration":"Mismatch: Expected <div>, found nothing"}
+   a hole xmlns                                         {"sameNamespace":false,"sameXml":true,"validXml":[true,true]}
+   a hole xmlns:xlink                                   {"sameNamespace":false,"sameXml":true,"validXml":[true,true]}
+   a hole xml:lang                                      {"sameNamespace":false,"sameXml":true,"validXml":[true,true]}
+   a hole lang                                          {"sameNamespace":true,"sameXml":true,"validXml":[true,true]}
+   a hole viewBox                                       {"sameNamespace":true,"sameXml":true,"validXml":[true,true]}
+   ranges, the value last: wrong of 300                 {"fresh":0,"updated":0,"hydratedAndUpdated":0}
+   20,000 properties, in ms                             {"check":0.78,"write":0.56}

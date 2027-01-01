@@ -1,6 +1,8 @@
 # Feature proof: the `parts` package
 
-**Verdict: not accepted yet, with three blocking findings,** at `1a91008839151c156fd885b3e6c0ea101b25b81f` (pull request #12, for #4), read against `main` at `4ff089eb58d57b0fb5cf0ab5f479b3d88e4dda04`. Everything else that the contract asks for holds in Chromium, Firefox and WebKit.
+**The [recheck](#recheck) at `50d2eea` accepts the package.** What follows up to there is the first proof.
+
+**Verdict of the first proof: not accepted yet, with three blocking findings,** at `1a91008839151c156fd885b3e6c0ea101b25b81f` (pull request #12, for #4), read against `main` at `4ff089eb58d57b0fb5cf0ab5f479b3d88e4dda04`. Everything else that the contract asks for holds in Chromium, Firefox and WebKit.
 
 **Contract:** `repo:RD-15`, and `repo:RD-4` properties 1 to 3. **Plan:** [`parts-plan.md`](../../parts-plan.md). **Evidence of this review:** [`checks/parts-3`](../../checks/parts-3/README.md).
 
@@ -106,3 +108,51 @@
 | 15 | The old template goes first; the function is kept although it threw; the removed rows go first |
 
 **13 mutations read from the implementer's record in Chromium:** the five for properties 1 and 2; no escape of `>`; no comment; a template, a row and a new row that are told twice; and the three for `repo:RD-4` property 3. Most of them show in Node, and none rests on something that engines implement differently.
+
+## Recheck
+
+**Verdict: accepted, with no blocking finding,** at `50d2eeab243b3610dd10aec281d5aee3c4852864`, against `repo:RD-16`. The six findings are closed. Two new ones don't block. **Evidence:** [`checks/parts-5`](../../checks/parts-5/README.md).
+
+**Covered:** the diff from `1f06b83`, the changed properties 5, 8, 14 and 16, and the rows and mutations that the repairs touch. **Not covered:** the speed of the list and of hydration as a whole, the sizes, the `mx-*` elements, Safari itself, and the mutations of files that didn't change.
+
+### The six findings
+
+| Finding | State | Evidence |
+| --- | --- | --- |
+| `reviewer-1` | Closed by the code | 16,000 rows with line feeds take about 4 ms, and took 6 s. Nine other shapes of templates and values also grow in proportion, up to 256,000 places or repeats. The row for the time passed in 25 of 25 runs on the loaded machine |
+| `reviewer-2` | Closed by the condition | The contract, the JSDoc of `Template` and the `README.md` name it. `lang` in its place gives the same DOM as the server's. `href` is the architect's reading |
+| `reviewer-3` | Closed by the condition | It is in the same three places, and in the JSDoc of `PropertyPart.write`. With the value last, none of 300 random ranges is wrong: fresh, updated, or hydrated and updated |
+| `reviewer-4` | Closed by the conditions | Both are in the contract and in the published text. `reviewer-8` is about the examples |
+| `reviewer-5` | Closed by the code | The old element gets no write, also when the host isn't in the document, and when only a group inside the repaired one differs. The groups beside it get theirs |
+| `reviewer-6` | Closed by the test | With the row's own check of the namespace taken out, `describeNodes` alone still catches the mutation |
+
+### The changed properties
+
+- **5** is right as a rule. Its example for `li` is too narrow (`reviewer-8`).
+- **8** holds. The check of the host takes about 1 ms for 20,000 properties in each engine.
+- **14** holds: a hydration that fails at the third row tells nobody, and the `README.md` and the JSDoc of both parts say that the caller ends its groups.
+- **16** holds, as `reviewer-1` shows.
+
+### Local id `reviewer-7`, tier A, not blocking: some start tags still get a wrong first line feed
+
+- **Contract.** Property 4: the parser gives back the exact value of every text.
+- **Current behavior.** `render-to-string.ts` finds the open element by a pattern over the template's HTML, which differs from the parser in two cases:
+  - **Text that only looks like a tag.** In `textarea` and `title`, `<pre>` is text. When a hole follows it directly, a value that starts with a line feed gets a second one. The HTML is valid, and the code at `1a91008` did the same.
+  - **A start tag with a parse error.** `<pre title=a<b>`, `<pre a<b>` and `<pre title=it's>` open a `pre` for the parser and not for the pattern, so the value loses its first line feed. The repair brought the first two: at `1a91008` they were right.
+- **Evidence.** [`probe.txt`](../../checks/parts-5/probe.txt), line `line feeds`, the same in the three engines. The other starts that the probe has are right, `<pre/>` included. `string-equal.mjs` has no such start tag, so it couldn't show the change.
+- **Why it doesn't block.** Each case needs unusual static HTML directly before a hole, and a value that starts with a line feed. It isn't silent: hydration throws `Mismatch`.
+- **Required property.** Property 4 holds for these templates, or property 5 excludes them. Which one is the architect's choice.
+
+### Local id `reviewer-8`, tier B, on the contract, not blocking: two conditions of property 5 are narrower than the parser
+
+- **Nesting.** "No `li` directly in an `li`" reads as if an element between them were enough. The parser also closes the outer `li` when a `div` or a `span` is between them, and hydration throws `Mismatch`. Only an element such as `ul` allows it. The rule before the examples is right.
+- **Namespaces.** The parser also gives `xmlns` and `xmlns:xlink` a namespace, and a hole for one of them doesn't. I found no effect: the serialized XML is the same. So this part matters only to the letter of property 6.
+- **Evidence.** `probe.txt`, lines `nesting: …` and `a hole …`, the same in the three engines.
+- **Required property.** The published examples don't suggest a nesting that the parser changes.
+
+### What was run
+
+- **The affected files,** which are all of the package's tests, because the shared comparison changed. `verify` [run 53078820470](https://github.com/ausginer/opastin/actions/runs/53078820470) is a full run on the reviewed head that this review started, and it passed. The 8 browser files passed in Chromium, Firefox and WebKit with 449 tests each, and the 2 Node files with 34. All 483 tests also passed locally in Chromium, in a fresh clone.
+- **15 mutations in the three engines,** one engine at a time, and all are caught: for property 4, the four escapes `&`, `<`, `"` and a carriage return, the three second line feeds, a start tag with a hole, and an attribute with `>`; for 5 to 7, the value's hole first, and a static attribute without its namespace; for 8 and 9, a property on a removed element, one that isn't set, and one that is set before the end; for 13, `cloneNode`. Some probes ran beside the ones in Chromium.
+- **13 mutations in Node,** and all are caught: the whole string is searched; the five for properties 1 and 2; the three for `repo:RD-4` property 3; and for property 4, no escape of `>`, no second line feed in `pre`, a start tag with a hole, and an attribute with `>`.
+- **The others** are in files or code that the repairs don't change. They are read from the first proof and from the implementer's record at `bec495f`.
