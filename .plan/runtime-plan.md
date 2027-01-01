@@ -88,9 +88,7 @@ The [review](reviews/runtime-1/feature-proof-reviewer.md) read `35cb6d2`. Each f
 | `reviewer-10` | Property 17 is narrower, and was narrowed again after the implementer's argument in [runtime-8](checks/runtime-8/README.md). The rest needs no decision | The rows for `repo:RD-21` properties 1, 3 and 17 and `repo:RD-22` property 4. The order of a list that has gone costs only memory, so it joins the `pageshow` listener among the witnesses that survive. The new count for a waiting thing gets a row that shows it, or goes |
 | Found here | The events for one choice among several elements go where the browser sends them (`repo:RD-23` property 1). `repo:RD-10` lost the user's choice when it was before the model's in the document | The code and its rows |
 
-**`repo:RD-18` comes with `main`** and supersedes `repo:RD-16` under the same property numbers. Its form of the static HTML binds the templates that the tests of `runtime` write by hand. Its conditions on the elements are for the author of a view, so the list in the `README.md` follows them. `.agents/docs/architecture.md` still names `repo:RD-19`, `repo:RD-9` and `repo:RD-10`, and gets the new numbers with the merge, where it conflicts anyway.
-
-**The unit owes a recheck** of the findings and of what their repair changes, in the three engines: the events, the restored form, and the repair that is undone. The speed of a first render is read again, because each first step notes what it may have to read again.
+**`repo:RD-18` comes with `main`** and supersedes `repo:RD-16` under the same property numbers. Its form of the static HTML binds the templates that the tests of `runtime` write by hand. Its conditions on the elements are for the author of a view, so the list in the `README.md` follows them. **The unit owes a recheck** of the findings and of what their repair changes, in the three engines: the events, the restored form, and the repair that is undone. The speed of a first render is read again, because each first step notes what it may have to read again.
 
 ## Order
 
