@@ -1,0 +1,57 @@
+--- a/packages/parts/src/list-part.ts
++++ b/packages/parts/src/list-part.ts
+@@ -79,6 +79,15 @@
+   }
+ }
+ 
++/** Tells the new rows of a write, or of a walk, that failed. */
++function disposeNewRows(rows: ReadonlyArray<KeyedRow<unknown>>): void {
++  for (const { index, row } of rows) {
++    if (index < 0) {
++      row.dispose();
++    }
++  }
++}
++
+ /** Inserts the nodes of a new row, or moves the ones of a row in the document. */
+ function insertNodes(
+   parent: Node,
+@@ -172,13 +181,19 @@
+   hydrate(items: readonly T[], cursor: ServerCursor): void {
+     const rowsByKey = new Map<unknown, KeyedRow<T>>();
+ 
+-    this.#keep(
+-      items.map((item) => {
++    const rows: Array<KeyedRow<T>> = [];
++
++    try {
++      for (const item of items) {
+         const row = cursor.group((server) => this.#create(item, server));
+-        return addRow(rowsByKey, this.#getKey(item), row);
+-      }),
+-      rowsByKey,
+-    );
++        rows.push(addRow(rowsByKey, this.#getKey(item), row));
++      }
++    } catch (error) {
++      disposeNewRows(rows);
++      throw error;
++    }
++
++    this.#keep(rows, rowsByKey);
+     this.#place.adopt(items.length > 0 ? this.#range : cursor.empty());
+   }
+ 
+@@ -215,12 +230,7 @@
+       }
+     } catch (error) {
+       // Only the list knows the rows that it has made for this write.
+-      for (const { index, row } of rows) {
+-        if (index < 0) {
+-          row.dispose();
+-        }
+-      }
+-
++      disposeNewRows(rows);
+       throw error;
+     }
