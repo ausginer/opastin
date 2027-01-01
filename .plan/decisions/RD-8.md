@@ -1,6 +1,6 @@
 #### RD-8 — Data that arrives later is a model field that `runtime` writes
 
-2027-01-01. Unimplemented: #6 implements it, by the [plan](../runtime-plan.md).
+2027-01-01. Unimplemented: #6 implements it, by the [plan](../runtime-plan.md). **Implemented** by #15.
 
 **Decision.** `init` gives a field the state that it has before the data is there, and the view shows that state. `runtime` loads the data and writes the field. There is no waiting component, no asynchronous `init` and no function for loading.
 

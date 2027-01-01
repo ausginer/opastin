@@ -1,6 +1,6 @@
 #### RD-2 — A component is one `component()` call with `init`, `view` and `runtime`
 
-2026-12-31. Unimplemented: #6 implements the part of the runtime. The compiler has no issue yet.
+2026-12-31. Unimplemented: #6 implements the part of the runtime. The compiler has no issue yet. **Implemented** by #15 for the part of the runtime.
 
 **Decision.** A component is the value of a call to `component()`, which `@opastinjs/runtime` exports and the compiler replaces. The call takes one object with up to three functions, in this order. A module holds any number of components.
 
