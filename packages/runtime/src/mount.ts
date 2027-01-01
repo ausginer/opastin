@@ -17,6 +17,8 @@ import { untracked } from './signals.ts';
  * - the custom elements of the views are defined before the call;
  * - the props are values that JSON keeps, so there is no function among them.
  *
+ * `view` of `ComponentDefinition` lists what the author of a view guarantees.
+ *
  * @param props - They don't change later. What changes is in the model or in a
  *   context.
  * @returns A function that ends every instance and empties the host. Call it once.

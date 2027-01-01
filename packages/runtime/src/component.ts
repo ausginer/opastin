@@ -62,6 +62,28 @@ export type ComponentDefinition<P, M, R> = Readonly<{
   /**
    * Returns the JSX for the props and the model. It is pure. In the browser, each
    * expression in it runs again when a value that it reads changes.
+   *
+   * The author guarantees that:
+   *
+   * - two rows of a list don't have the same key;
+   * - no text contains a NUL character or a lone surrogate;
+   * - a URL in an attribute is safe. `javascript:` isn't filtered;
+   * - the HTML parser makes exactly the elements and the texts of the views, nested as
+   *   they are written, also where a component is inside another. So a `tr` is in a
+   *   `tbody`, and a `table` has no text directly in it. There is no `div` in a `p`, no
+   *   `a` in an `a` and no `li` in an `li`, also when a `span` or a custom element is
+   *   between them. An `li` may be in a `ul` or an `ol` of its own inside the outer `li`;
+   * - no expression is inside `script`, `style` or another element whose text the parser
+   *   doesn't decode, and none is inside a `template`;
+   * - there is no `noscript`, not even without an expression, and no `template` with
+   *   `shadowrootmode`;
+   * - `value` of a field gets what the field reads back unchanged, such as a string for
+   *   an `input`;
+   * - a `select` that has options and neither `multiple` nor `size` has one with
+   *   `selected`. Otherwise the page shows the first one, and the model can have another
+   *   value;
+   * - in a group of radio buttons, each has `checked` or none has. A button that alone
+   *   has none isn't shown as chosen when the model has its value.
    */
   view: (props: P, model: ModelValues<M>, refs: R) => JSX.Element;
   /**

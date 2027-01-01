@@ -63,7 +63,7 @@ export const Reader = component({
 
 For the JSX types, set `"jsx": "preserve"` and `"jsxImportSource": "@opastinjs/runtime"` in `tsconfig.json`. They know each element in `HTMLElementTagNameMap`, so also one that a library declares there. The elements of SVG aren't among them yet. An element of HTML takes the attributes of HTML under HTML's names, such as `class`, apart from event handlers and `is`.
 
-### The chosen option of a `select`
+### The choice in a `select` and among radio buttons
 
 HTML has no `value` attribute for a `select`, so the types refuse it. Write `selected` on each option:
 
@@ -77,7 +77,17 @@ HTML has no `value` attribute for a `select`, so the types refuse it. Write `sel
 </select>
 ```
 
-The server's HTML then shows the right option, and the choice stays right when options come, go and move. Always select one of them in a `select` that has options and neither `multiple` nor `size`. Otherwise the page shows the first one, and the `select` gets an `input` and a `change` event for it, as for a choice of the user.
+The server's HTML then shows the right option, and the choice stays right when options come, go and move. Always select one of them in a `select` that has options and neither `multiple` nor `size`. Otherwise the page shows the first one, and the model can have another value. The `select` gets an `input` and a `change` event for it only in `hydrate` and at the first `pageshow`. Later, nothing tells the model.
+
+Write `checked` on each radio button of a group, or on none:
+
+```tsx
+{levels.map((l) => (
+  <input key={l} type="radio" name="level" value={l} checked={l === level} />
+))}
+```
+
+If one button alone has no `checked`, the page doesn't show it as chosen when the model has its value. And when the user chooses it before `hydrate`, no event tells the model.
 
 ## On the server
 
@@ -194,4 +204,5 @@ Nothing checks these conditions.
 - No expression is inside `script`, `style` or another element whose text the parser doesn't decode, and none is inside a `template`.
 - A view has no `noscript`, not even without an expression, and no `template` with `shadowrootmode`.
 - `value` of a field gets what the field reads back unchanged, such as a string for an `input`.
+- A `select` that has options and neither `multiple` nor `size` has one with `selected`. In a group of radio buttons, each has `checked` or none has.
 - A listener that refuses what the user typed sets the element itself. A write that doesn't change a signal reaches no element.

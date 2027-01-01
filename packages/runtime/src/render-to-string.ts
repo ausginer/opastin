@@ -45,16 +45,9 @@ export function renderComponent(
  * the application writes the page around it. An error in `init` or in a view leaves
  * the call.
  *
- * The caller guarantees that:
- *
- * - no text contains a NUL character or a lone surrogate;
- * - a URL in an attribute is safe. `javascript:` isn't filtered;
- * - the HTML parser makes exactly the elements and the texts of the views, nested as they
- *   are written, also where a component is inside another. So a `tr` is in a `tbody`, and
- *   there is no `div` in a `p`, no `a` in an `a` and no `li` in an `li`, also with another
- *   element between them. An `li` may be in a list of its own inside the outer `li`;
- * - the element that gets the HTML has nothing else in it, not even white space, when
- *   `hydrate` takes it.
+ * When `hydrate` takes the HTML, the caller guarantees that the element around it has
+ * nothing else in it, not even white space. `view` of `ComponentDefinition` lists what the
+ * author of a view guarantees.
  *
  * @param props - For `hydrate`, they are values that JSON keeps.
  */

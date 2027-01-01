@@ -38,6 +38,8 @@ const HOST: Template = { chunks: ['', ''], holes: [{ kind: 'place' }] };
  * - the props are the ones of the server, read with `JSON.parse`. So they are values that
  *   JSON keeps.
  *
+ * `view` of `ComponentDefinition` lists what the author of a view guarantees.
+ *
  * @param props - They don't change later. What changes is in the model or in a
  *   context.
  * @returns A function that ends every instance and empties the host. Call it once.
