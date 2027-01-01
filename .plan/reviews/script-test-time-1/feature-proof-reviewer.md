@@ -1,6 +1,8 @@
 # Feature proof: the script tests don't depend on the machine's load
 
-**Verdict: both required properties of #9 revision 2 hold,** at `94e22674a39e4268cd840cb1b33c0563b708a93e` (pull request #16), read against `main` at `4dcaf5c`. **One finding blocks:** the unit makes one of the tests that it changed blind to the behavior in its name.
+**The [recheck](#recheck) at `70f7b1f` accepts the unit.** What follows up to there is the first proof.
+
+**Verdict of the first proof: both required properties of #9 revision 2 hold,** at `94e22674a39e4268cd840cb1b33c0563b708a93e` (pull request #16), read against `main` at `4dcaf5c`. **One finding blocks:** the unit makes one of the tests that it changed blind to the behavior in its name.
 
 **Contract:** the two properties of #9 revision 2, with their witnesses. The finding names no decision.
 
@@ -61,3 +63,38 @@
 | The holder of the lock outlives its run | "should not keep the next run waiting…" fails at 120 s |
 
 **Read from the author's record alone:** none.
+
+## Recheck
+
+**Verdict: accepted, with no finding open,** at `70f7b1fd3db46e1a52ccf648cb09045106494887`, against #9 revision 2. `reviewer-1` is closed by the test and by the record.
+
+**Covered:** the diff `15c7c98..70f7b1f`, the two tests that it touches, the README of the checks, and both properties of #9 on the repaired tree. **Not covered:** the defects of the killed `wait` and of the lock's holder, whose tests and scripts didn't change after the first proof, and property 1's ten runs in a row, which are read from `load.txt`.
+
+### `reviewer-1`
+
+- **The test fails when the script ignores the status:** in 11 of 11 runs, 5 of them at a load of 101 to 113. Without the defect it passes in 11 of 11, 5 of them at a load of 96 to 113.
+- **Why the result doesn't depend on the speed.** The stub of `tmux` counts the readings, and the session becomes idle at the seventh. The time for which a session must stay idle is four pauses, so a script that ignores the status ends before that reading. A slower machine only makes it end at an earlier one.
+- **The time that is left.** The test can fail without a defect only when the first six readings take longer than 20 s. At a load of about 100 the whole test took 11.3 s at most. The README's _Limits_ now names this limit.
+- **The other test still fails with its defects.** "should call a cleared session ready only when every reading for a time is idle" fails in 6 of 6 runs when the first idle reading is enough, and in 6 of 6 when a busy reading doesn't start the time again. 2 of each 6 were at a load of about 100. Without a defect it passes at both loads.
+- **The record is right.** The README names four tests with a reading and the defect of each, and says that the other changed tests have none. Each of the four has its reading in `witnesses.txt`, `cleared-session.txt` or this review. The README says that the other test's two defects were put in again at `ba00b55`, and has no output of those runs. The runs here confirm the statement.
+
+### The properties of #9
+
+- **Property 1 holds.** At a load of 100 at the start and 103 at the end, on 12 cores, every script test passed in one run: 538 of 538 in 698 s, the slowest in 16.8 s. The two named tests passed in two more runs of two, in 22 s at most.
+- **Property 2 holds.** With `coordinator.sh` running a command that never ends, the two named tests and "should wait until a cleared session is idle" failed at 120 s, and the run exited with 1 after 242 s.
+- **`verify`:** [run 53182893333](https://github.com/ausginer/opastin/actions/runs/53182893333) passed on the reviewed head.
+
+### Mutations of the recheck
+
+Each ran in a scratch copy of the reviewed head, in Node alone, for the reason in _Scope_.
+
+| Mutation | Result |
+| --- | --- |
+| `untilIdle` ignores the status | "should wait until a cleared session is idle" fails, 11 of 11 |
+| `untilIdle` returns the first busy reading | The same test fails, 1 of 1 |
+| `prepare` reads the session once and doesn't wait | The same test and "should call a cleared session ready only when…" fail, 1 of 1 |
+| `untilIdle` returns at the first idle reading | "should call a cleared session ready only when…" fails, 6 of 6 |
+| A busy reading doesn't reset `idleSince` | The same test fails, 6 of 6 |
+| `coordinator.sh` runs `exec sleep` in place of `node` | Three tests fail at 120 s, 1 of 1 |
+
+The processes that made the load and the three commands that the last mutation left were stopped by their PIDs.
