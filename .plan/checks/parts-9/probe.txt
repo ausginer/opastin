@@ -1,0 +1,222 @@
+chromium 158.0.8127.18, the code as it is
+  reviewer-1, in the form
+     ["<div>?a=1&amp;section=2</div>","right","page: right"]
+     ["<div>a&amp;copy</div>","right","page: right"]
+     ["<div>a&amp;lt;</div>","right","page: right"]
+     ["<div>&amp;#65;</div>","right","page: right"]
+  reviewer-2, in the form
+     ["<svg tabindex=\"1\"></svg>","right","page: right"]
+     ["<svg viewBox=\"0 0 1 1\"></svg>","right","page: right"]
+     ["<svg data-itemid=\"1\"></svg>","right","page: right"]
+     ["<math definitionURL=\"1\"></math>","right","page: right"]
+  reviewer-3, in the form
+     ["<div>a&#13;\nx</div>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+  reviewer-5: a div in a foreignObject in a p
+     ["<p><svg><foreignObject><div>x</div></foreignObject></svg></p>","right","page: right"]
+  reviewer-6: texts in the form with an escaped start tag
+     ["<div>&lt;pre&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '<!--'-->\nx</div>","right","page: right"]
+     ["<div>&lt;textarea don't <!-- it's -->\nx</div>","right","page: right"]
+  a start tag in the form that no row has
+     ["<pre\n title=\"a\"\tlang=\"b\" hidden >\n\nx</pre>","right","page: right"]
+     ["<pre hidden data-a=\"&lt;&gt;'&quot;\">\n\nx</pre>","right","page: right"]
+  random trees in the form, wrong of 20000
+     0
+  the same, read by the parser of a page
+     0
+  what the trees have
+     ["a second line feed",432]
+     ["table",697]
+     ["li",423]
+     ["svg",1121]
+     ["math",685]
+     ["&#13;",3960]
+chromium 158.0.8127.18, mutation: the pattern takes "&lt;" for "<", and not "&gt;" for ">"
+  reviewer-1, in the form
+     ["<div>?a=1&amp;section=2</div>","right","page: right"]
+     ["<div>a&amp;copy</div>","right","page: right"]
+     ["<div>a&amp;lt;</div>","right","page: right"]
+     ["<div>&amp;#65;</div>","right","page: right"]
+  reviewer-2, in the form
+     ["<svg tabindex=\"1\"></svg>","right","page: right"]
+     ["<svg viewBox=\"0 0 1 1\"></svg>","right","page: right"]
+     ["<svg data-itemid=\"1\"></svg>","right","page: right"]
+     ["<math definitionURL=\"1\"></math>","right","page: right"]
+  reviewer-3, in the form
+     ["<div>a&#13;\nx</div>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+  reviewer-5: a div in a foreignObject in a p
+     ["<p><svg><foreignObject><div>x</div></foreignObject></svg></p>","right","page: right"]
+  reviewer-6: texts in the form with an escaped start tag
+     ["<div>&lt;pre&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '<!--'-->\n\nx</div>","different, Mismatch","page: different"]
+     ["<div>&lt;textarea don't <!-- it's -->\n\nx</div>","different, Mismatch","page: different"]
+  a start tag in the form that no row has
+     ["<pre\n title=\"a\"\tlang=\"b\" hidden >\n\nx</pre>","right","page: right"]
+     ["<pre hidden data-a=\"&lt;&gt;'&quot;\">\n\nx</pre>","right","page: right"]
+  random trees in the form, wrong of 20000
+     1
+     ["&#13;\f&lt;listing '<!-- it's -->\n\n&#13;\n\n&lt;&lt;textarea ","different, Mismatch"]
+  the same, read by the parser of a page
+     1
+     ["&#13;\f&lt;listing '<!-- it's -->\n\n&#13;\n\n&lt;&lt;textarea "]
+  what the trees have
+     ["a second line feed",432]
+     ["table",697]
+     ["li",423]
+     ["svg",1121]
+     ["math",685]
+     ["&#13;",3960]
+firefox 159.0, the code as it is
+  reviewer-1, in the form
+     ["<div>?a=1&amp;section=2</div>","right","page: right"]
+     ["<div>a&amp;copy</div>","right","page: right"]
+     ["<div>a&amp;lt;</div>","right","page: right"]
+     ["<div>&amp;#65;</div>","right","page: right"]
+  reviewer-2, in the form
+     ["<svg tabindex=\"1\"></svg>","right","page: right"]
+     ["<svg viewBox=\"0 0 1 1\"></svg>","right","page: right"]
+     ["<svg data-itemid=\"1\"></svg>","right","page: right"]
+     ["<math definitionURL=\"1\"></math>","right","page: right"]
+  reviewer-3, in the form
+     ["<div>a&#13;\nx</div>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+  reviewer-5: a div in a foreignObject in a p
+     ["<p><svg><foreignObject><div>x</div></foreignObject></svg></p>","right","page: right"]
+  reviewer-6: texts in the form with an escaped start tag
+     ["<div>&lt;pre&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '<!--'-->\nx</div>","right","page: right"]
+     ["<div>&lt;textarea don't <!-- it's -->\nx</div>","right","page: right"]
+  a start tag in the form that no row has
+     ["<pre\n title=\"a\"\tlang=\"b\" hidden >\n\nx</pre>","right","page: right"]
+     ["<pre hidden data-a=\"&lt;&gt;'&quot;\">\n\nx</pre>","right","page: right"]
+  random trees in the form, wrong of 20000
+     0
+  the same, read by the parser of a page
+     0
+  what the trees have
+     ["a second line feed",432]
+     ["table",697]
+     ["li",423]
+     ["svg",1121]
+     ["math",685]
+     ["&#13;",3960]
+firefox 159.0, mutation: the pattern takes "&lt;" for "<", and not "&gt;" for ">"
+  reviewer-1, in the form
+     ["<div>?a=1&amp;section=2</div>","right","page: right"]
+     ["<div>a&amp;copy</div>","right","page: right"]
+     ["<div>a&amp;lt;</div>","right","page: right"]
+     ["<div>&amp;#65;</div>","right","page: right"]
+  reviewer-2, in the form
+     ["<svg tabindex=\"1\"></svg>","right","page: right"]
+     ["<svg viewBox=\"0 0 1 1\"></svg>","right","page: right"]
+     ["<svg data-itemid=\"1\"></svg>","right","page: right"]
+     ["<math definitionURL=\"1\"></math>","right","page: right"]
+  reviewer-3, in the form
+     ["<div>a&#13;\nx</div>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+  reviewer-5: a div in a foreignObject in a p
+     ["<p><svg><foreignObject><div>x</div></foreignObject></svg></p>","right","page: right"]
+  reviewer-6: texts in the form with an escaped start tag
+     ["<div>&lt;pre&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '<!--'-->\n\nx</div>","different, Mismatch","page: different"]
+     ["<div>&lt;textarea don't <!-- it's -->\n\nx</div>","different, Mismatch","page: different"]
+  a start tag in the form that no row has
+     ["<pre\n title=\"a\"\tlang=\"b\" hidden >\n\nx</pre>","right","page: right"]
+     ["<pre hidden data-a=\"&lt;&gt;'&quot;\">\n\nx</pre>","right","page: right"]
+  random trees in the form, wrong of 20000
+     1
+     ["&#13;\f&lt;listing '<!-- it's -->\n\n&#13;\n\n&lt;&lt;textarea ","different, Mismatch"]
+  the same, read by the parser of a page
+     1
+     ["&#13;\f&lt;listing '<!-- it's -->\n\n&#13;\n\n&lt;&lt;textarea "]
+  what the trees have
+     ["a second line feed",432]
+     ["table",697]
+     ["li",423]
+     ["svg",1121]
+     ["math",685]
+     ["&#13;",3960]
+webkit 27.2, the code as it is
+  reviewer-1, in the form
+     ["<div>?a=1&amp;section=2</div>","right","page: right"]
+     ["<div>a&amp;copy</div>","right","page: right"]
+     ["<div>a&amp;lt;</div>","right","page: right"]
+     ["<div>&amp;#65;</div>","right","page: right"]
+  reviewer-2, in the form
+     ["<svg tabindex=\"1\"></svg>","right","page: right"]
+     ["<svg viewBox=\"0 0 1 1\"></svg>","right","page: right"]
+     ["<svg data-itemid=\"1\"></svg>","right","page: right"]
+     ["<math definitionURL=\"1\"></math>","right","page: right"]
+  reviewer-3, in the form
+     ["<div>a&#13;\nx</div>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+  reviewer-5: a div in a foreignObject in a p
+     ["<p><svg><foreignObject><div>x</div></foreignObject></svg></p>","right","page: right"]
+  reviewer-6: texts in the form with an escaped start tag
+     ["<div>&lt;pre&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '<!--'-->\nx</div>","right","page: right"]
+     ["<div>&lt;textarea don't <!-- it's -->\nx</div>","right","page: right"]
+  a start tag in the form that no row has
+     ["<pre\n title=\"a\"\tlang=\"b\" hidden >\n\nx</pre>","right","page: right"]
+     ["<pre hidden data-a=\"&lt;&gt;'&quot;\">\n\nx</pre>","right","page: right"]
+  random trees in the form, wrong of 20000
+     0
+  the same, read by the parser of a page
+     0
+  what the trees have
+     ["a second line feed",432]
+     ["table",697]
+     ["li",423]
+     ["svg",1121]
+     ["math",685]
+     ["&#13;",3960]
+webkit 27.2, mutation: the pattern takes "&lt;" for "<", and not "&gt;" for ">"
+  reviewer-1, in the form
+     ["<div>?a=1&amp;section=2</div>","right","page: right"]
+     ["<div>a&amp;copy</div>","right","page: right"]
+     ["<div>a&amp;lt;</div>","right","page: right"]
+     ["<div>&amp;#65;</div>","right","page: right"]
+  reviewer-2, in the form
+     ["<svg tabindex=\"1\"></svg>","right","page: right"]
+     ["<svg viewBox=\"0 0 1 1\"></svg>","right","page: right"]
+     ["<svg data-itemid=\"1\"></svg>","right","page: right"]
+     ["<math definitionURL=\"1\"></math>","right","page: right"]
+  reviewer-3, in the form
+     ["<div>a&#13;\nx</div>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+     ["<pre>&#13;\na</pre>","right","page: right"]
+  reviewer-5: a div in a foreignObject in a p
+     ["<p><svg><foreignObject><div>x</div></foreignObject></svg></p>","right","page: right"]
+  reviewer-6: texts in the form with an escaped start tag
+     ["<div>&lt;pre&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '&gt;\nx</div>","right","page: right"]
+     ["<div>&lt;pre '<!--'-->\n\nx</div>","different, Mismatch","page: different"]
+     ["<div>&lt;textarea don't <!-- it's -->\n\nx</div>","different, Mismatch","page: different"]
+  a start tag in the form that no row has
+     ["<pre\n title=\"a\"\tlang=\"b\" hidden >\n\nx</pre>","right","page: right"]
+     ["<pre hidden data-a=\"&lt;&gt;'&quot;\">\n\nx</pre>","right","page: right"]
+  random trees in the form, wrong of 20000
+     1
+     ["&#13;\f&lt;listing '<!-- it's -->\n\n&#13;\n\n&lt;&lt;textarea ","different, Mismatch"]
+  the same, read by the parser of a page
+     1
+     ["&#13;\f&lt;listing '<!-- it's -->\n\n&#13;\n\n&lt;&lt;textarea "]
+  what the trees have
+     ["a second line feed",432]
+     ["table",697]
+     ["li",423]
+     ["svg",1121]
+     ["math",685]
+     ["&#13;",3960]

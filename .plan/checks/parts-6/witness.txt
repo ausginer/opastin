@@ -1,0 +1,9 @@
+node .plan/checks/parts-1/witnesses.mjs chromium 'an escaped start tag counts as one' tests/parser.browser.test.ts
+
+fails | 4 | an escaped start tag counts as one | 2 rows
+    parser.browser.test.ts > a line feed that opens an element > should be read back after a text like a start tag in textarea
+    parser.browser.test.ts > a line feed that opens an element > should be read back after a text like a start tag in title
+
+The same with only `&lt;` taken for `<`, as #13 had it at first:
+
+SURVIVED | 4 | an escaped start tag counts as one | 0 rows
