@@ -138,8 +138,10 @@ Nothing checks these conditions.
 - A template has no `noscript` element, not even without a hole. A page with scripts reads its content as text, and a template may read it as elements.
 - No value contains a NUL character or a lone surrogate.
 - The template has the elements that the parser would add, such as `tbody`.
-- The parser keeps the nesting of the elements, also where one template is inside another. There is no `div` in a `p`, no `a` in an `a`, no `li` directly in an `li`, and no text directly in a `table`.
-- No attribute hole inside `svg` or `math` has a name that starts with `xlink:` or `xml:`. Use `href` and `lang`. As static HTML, such an attribute is fine.
+- In the static HTML, `<` only starts a tag or a comment. Write it as `&lt;` in a text and in the value of an attribute, and leave it out of a comment. Inside `script`, `style` or another element whose text the parser doesn't decode, `<` stays as it is, and no letter follows it directly.
+- No start tag has a parse error. So an attribute value with a quote in it is quoted.
+- The parser keeps the nesting of the elements, also where one template is inside another. There is no `div` in a `p`, no `a` in an `a` and no `li` in an `li`, also with another element between them, such as a `span` or a custom element. An `li` may be in a `ul` or an `ol` of its own inside the outer `li`. There is no text directly in a `table`.
+- No attribute hole inside `svg` or `math` is named `xmlns`, or has a name that starts with `xlink:`, `xml:` or `xmlns:`. Use `href` in place of `xlink:href`, and `lang` in place of `xml:lang`. As static HTML, such an attribute is fine.
 - A property that depends on other attributes or properties of its element is written after them, as `value` of a range is after `min`, `max` and `step`. So its hole comes after theirs, and an update that changes both writes it last.
 - A URL in an attribute is safe. `javascript:` isn't filtered.
 - A template's root isn't an element that belongs inside `svg` or `math`. A whole `<svg>` is fine.

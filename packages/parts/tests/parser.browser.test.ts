@@ -69,6 +69,20 @@ describe('a line feed that opens an element', () => {
     expect(host.firstElementChild!.textContent).toBe('\n\na');
   });
 
+  it.each(['textarea', 'title'])(
+    'should be read back after a text like a start tag in %s',
+    (name) => {
+      const host = parseServer({
+        template: {
+          chunks: [`<${name}>&lt;pre&gt;`, `</${name}>`],
+          holes: [PLACE],
+        },
+        values: ['\na'],
+      });
+      expect(host.firstElementChild!.textContent).toBe('<pre>\na');
+    },
+  );
+
   it('should hydrate', () => {
     const { host } = hydrateServer({ template: inPre, values });
     expect(host.firstElementChild!.textContent).toBe('\n\na');
