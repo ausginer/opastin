@@ -17,6 +17,19 @@ export function lastNode(nodes: PlaceNodes): ChildNode {
   return 'nodeType' in nodes ? nodes : nodes.last;
 }
 
+/** Removes the neighbors from `first` to `last`. */
+export function removeNodes(first: ChildNode, last: ChildNode): void {
+  if (first !== last) {
+    while (first.nextSibling !== last) {
+      first.nextSibling!.remove();
+    }
+
+    last.remove();
+  }
+
+  first.remove();
+}
+
 /**
  * Where a part puts its nodes: among other nodes, or as the whole content of an
  * element. A template's nodes give it, and a part takes it.
@@ -26,24 +39,25 @@ export function lastNode(nodes: PlaceNodes): ChildNode {
  * text node would be assigned to the slot and hide its fallback content.
  */
 export class Place {
-  readonly #parent: Element | null;
-  /** `null` only in an element that had no content yet, which needs no comment. */
+  /** The element whose whole content the place is. Its child nodes are the place. */
+  readonly #element: Element | null;
+  /** What a place among other nodes holds. An element's content doesn't keep it. */
   #nodes: PlaceNodes | null;
 
   /** @internal */
-  constructor(parent: Element | null, nodes: PlaceNodes | null) {
-    this.#parent = parent;
+  constructor(element: Element | null, nodes: PlaceNodes | null) {
+    this.#element = element;
     this.#nodes = nodes;
   }
 
   /** @internal */
   get first(): ChildNode {
-    return firstNode(this.#nodes!);
+    return this.#element ? this.#element.firstChild! : firstNode(this.#nodes!);
   }
 
   /** @internal */
   get last(): ChildNode {
-    return lastNode(this.#nodes!);
+    return this.#element ? this.#element.lastChild! : lastNode(this.#nodes!);
   }
 
   /**
@@ -56,36 +70,54 @@ export class Place {
   }
 
   /**
-   * Removes the nodes of the place, and inserts others.
+   * Removes the nodes of the place, and lets others be inserted.
    *
    * @param nodes - What the place holds from now on.
-   * @param inserted - The node to insert: the same one, or a fragment with them.
+   * @param insert - Inserts them before a child of the parent, or at its end.
    * @internal
    */
-  replace(nodes: PlaceNodes, inserted: Node): void {
-    if (this.#nodes) {
-      const { first, last } = this;
-      const parent = first.parentNode!;
-
-      if (first === last) {
-        first.replaceWith(inserted);
-      } else if (!first.previousSibling && !last.nextSibling) {
-        parent.replaceChildren(inserted);
-      } else {
-        parent.insertBefore(inserted, first);
-
-        while (first.nextSibling !== last) {
-          first.nextSibling!.remove();
-        }
-
-        first.remove();
-        last.remove();
-      }
-    } else {
-      this.#parent!.append(inserted);
+  replace(
+    nodes: PlaceNodes,
+    insert: (parent: Node, before: ChildNode | null) => void,
+  ): void {
+    if (this.#element) {
+      this.#element.textContent = '';
+      insert(this.#element, null);
+      return;
     }
 
+    const { first, last } = this;
+    const parent = first.parentNode!;
     this.#nodes = nodes;
+
+    if (first !== last && !first.previousSibling && !last.nextSibling) {
+      // One call removes many rows faster than a loop.
+      parent.textContent = '';
+      insert(parent, null);
+      return;
+    }
+
+    insert(parent, first);
+
+    removeNodes(first, last);
+  }
+
+  /**
+   * Shows a text, which isn't empty.
+   *
+   * @param isText - Whether the place holds a text already.
+   * @internal
+   */
+  write(text: string, isText: boolean): void {
+    // The parser may have split the server's text into several nodes.
+    if (isText && this.first === this.last) {
+      // This costs the browser less than another node.
+      (this.first as Text).data = text;
+    } else if (this.#element) {
+      this.#element.textContent = text;
+    } else {
+      this.insert(document.createTextNode(text));
+    }
   }
 
   /**
@@ -94,7 +126,17 @@ export class Place {
    * @internal
    */
   clear(): void {
-    const comment = document.createComment('');
-    this.replace(comment, comment);
+    this.insert(document.createComment(''));
+  }
+
+  /**
+   * Replaces the nodes of the place with one.
+   *
+   * @internal
+   */
+  insert(node: ChildNode): void {
+    this.replace(node, (parent, before) => {
+      parent.insertBefore(node, before);
+    });
   }
 }

@@ -22,8 +22,7 @@ export type TemplateContent = Readonly<{
 
 /**
  * What an element's content or a place holds on the server: text or nothing, a
- * template with its values, or the rows of a list. The template of a row has one
- * root element.
+ * template with its values, or the rows of a list.
  */
 export type PlaceContent =
   | TextValue

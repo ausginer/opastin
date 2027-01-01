@@ -17,7 +17,7 @@ The prototype's `parts/reactive.js` shows an approach that works, and is evidenc
 - **Hydration differs from a fresh render in where the nodes come from and in the first step of each part.** Generated code is the same for both. `hydrate` brings the server's nodes, so that a bundle with `mount` alone has none of it.
 - **A property that the server couldn't write is set by `runtime` after the walk,** and not through the cursor's own list. An attempt that failed then leaves no write for a dropped element.
 - **A component gives its place a group with the nodes that its view has,** whatever they are. Whether it can repair a mismatch itself is known from its template: it has one root element or not. Otherwise the `Mismatch` goes on to the component outside, and at the end to `hydrate`, which renders the host again.
-- **What a failed write has made is ended by `runtime`.** A `parts` list doesn't know the rows that it made before one of them threw.
+- **When a row or a branch throws while it is made, `runtime` ends what that one has made.** The rows that the same write had finished before are told by the `parts` list (`repo:RD-15` property 14), and end through the same call as a removed row.
 
 Inside `repo:RD-14` and the named decisions, names, modules and the form of the generated entry are the implementer's. When `parts` turns out to lack something, the question goes to the coordinator at once.
 

@@ -4,7 +4,7 @@ A signal-based component framework that renders on the server and hydrates in th
 
 | Package | What it is |
 | --- | --- |
-| [`@opastinjs/parts`](packages/parts) | The template format, a template's HTML on the server, and the parts that write into the DOM. It exports nothing yet |
+| [`@opastinjs/parts`](packages/parts) | The template format, a template's HTML on the server, and the parts that attach to it and write into the DOM |
 
 Nothing here is released.
 

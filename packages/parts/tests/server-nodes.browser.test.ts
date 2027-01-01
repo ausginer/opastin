@@ -12,6 +12,7 @@ import { CASES } from './support/cases.ts';
 import { attribute, CONTENT, PLACE, unwritten } from './support/holes.ts';
 import { createLog, Instance, type Item } from './support/instance.ts';
 import {
+  areSameNodes,
   countElementChanges,
   createHost,
   describeNodes,
@@ -52,7 +53,7 @@ describe('ServerNodes', () => {
         hydrate(host, item);
       }),
     ).toBe(0);
-    expect(listElements(host)).toEqual(elements);
+    expect(areSameNodes(listElements(host), elements)).toBe(true);
     expect(describeNodes(host)).toEqual(describeNodes(parseServer(item)));
   });
 

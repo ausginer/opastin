@@ -10,7 +10,7 @@ grep -h '^#### ' .plan/decisions/*.md | sort -V
 
 ## Plans
 
-- [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-13`.
+- [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-15`. Its readings are in [`checks/parts-1/`](checks/parts-1/README.md).
 - [`runtime-plan.md`](runtime-plan.md): the `runtime` package, for #6. Its contract is `repo:RD-14`.
 
 ## Open questions
@@ -22,11 +22,11 @@ What the prototype and its handoff left open, and when each has to be settled. T
 | Question | Answer |
 | --- | --- |
 | A parent changes a prop that `init` copied | `repo:RD-3` |
-| A condition whose result is text | `repo:RD-13` property 3 |
-| Firefox and WebKit | The prototype holds in both, and `repo:RD-13` names what the parsers add |
-| Escaping of text and attributes, and URLs | `repo:RD-13` properties 4 and 5 |
+| A condition whose result is text | `repo:RD-15` property 3 |
+| Firefox and WebKit | The prototype holds in both, and `repo:RD-15` names what the parsers add |
+| Escaping of text and attributes, and URLs | `repo:RD-15` properties 4 and 5 |
 | Escaping of the props that the page carries | `repo:RD-4` property 6, which `runtime` implements |
-| A property written before a custom element is upgraded | `repo:RD-13` property 13 |
+| A property written before a custom element is upgraded | `repo:RD-15` property 13 |
 | Real custom elements in a template | `repo:RD-7`. The first application uses the `mx-*` elements |
 
 **Settled by the plan of `runtime`:**
@@ -39,7 +39,7 @@ What the prototype and its handoff left open, and when each has to be settled. T
 | A form that the browser fills in again | `repo:RD-10` property 2. Chromium does it after the scripts, and without an event |
 | A click before the script has loaded | `repo:RD-10` property 3. It is lost |
 | What the page does until its elements are defined | `repo:RD-10` property 4. `runtime` doesn't wait, and the page is the server's HTML |
-| How many root elements a component has | Any number. `repo:RD-14` property 9, and `repo:RD-13` property 3 for the rows of a list |
+| How many root elements a component has | Any number. `repo:RD-14` property 9, and `repo:RD-15` property 3 for the rows of a list |
 | State that several components share, and contexts that change | `repo:RD-11` |
 
 **Settled by the plan of `compiler`:** the paths to the holes at build time; how a view writes a property or an attribute of a custom element; hot reload. For the second, the public attributes of the `mx-*` elements are their input, so an attribute is right for nearly everything, `checked` of `mx-checkbox` included. The exception that was read is `value` of a text field, whose attribute is only the default.
@@ -54,7 +54,7 @@ A selector for the current row belongs to this plan too (`repo:RD-14`).
 
 **Waits until something needs it:**
 
-- Hydration as a module that loads by itself. The prototype's cost was about 0.9 KB with Brotli, and the readings of #4 give the real number.
+- Hydration as a module that loads by itself. It costs 575 bytes with Brotli beside fresh rendering ([readings](checks/parts-1/README.md#size)).
 - A child that inspects its children. They stay opaque.
 - Exit animation. A part removes its nodes at once, so this needs a removal that waits.
 - Streaming. HTML in document order needs nothing new. Parts that arrive out of order would need a placeholder.

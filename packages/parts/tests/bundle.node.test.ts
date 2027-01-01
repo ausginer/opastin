@@ -11,9 +11,9 @@ function runInNode(script: string): Promise<string> {
     execFile(
       process.execPath,
       ['--input-type=module', '--eval', script],
-      (error, stdout) => {
+      (error, stdout, stderr) => {
         if (error) {
-          reject(error);
+          reject(new Error(stderr, { cause: error }));
         } else {
           resolve(stdout);
         }
