@@ -106,6 +106,17 @@ export function describeNodes(
   return nodes;
 }
 
+/** Whether both lists have the same nodes. `toEqual` also accepts equal ones. */
+export function areSameNodes(
+  actual: ReadonlyArray<Node | undefined>,
+  expected: ReadonlyArray<Node | undefined>,
+): boolean {
+  return (
+    actual.length === expected.length &&
+    actual.every((node, index) => node === expected[index])
+  );
+}
+
 /** Every element inside, in document order. */
 export function listElements(root: Element): Element[] {
   return [...root.querySelectorAll('*')];

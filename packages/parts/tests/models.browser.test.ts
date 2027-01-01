@@ -9,6 +9,7 @@ import {
 } from './support/holes.ts';
 import type { Item, Value } from './support/instance.ts';
 import {
+  areSameNodes,
   countComments,
   countElementChanges,
   describeNodes,
@@ -164,7 +165,7 @@ describe('random models', () => {
         hydrate(host, model);
       });
       expect(changes).toBe(0);
-      expect(listElements(host)).toEqual(elements);
+      expect(areSameNodes(listElements(host), elements)).toBe(true);
       expect(countComments(host)).toBe(countEmptyPlaces(model));
       expectModel(host, model);
     }

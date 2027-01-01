@@ -1,8 +1,8 @@
-import type { NodeRange, Place } from './place.ts';
+import { removeNodes, type NodeRange, type Place } from './place.ts';
 import type { ServerCursor } from './server-cursor.ts';
-import type { Group } from './template-nodes.ts';
+import type { Group, TemplateNodes } from './template-nodes.ts';
 
-/** One row of a list. Its template has one root element. */
+/** One row of a list. Its template has any number of roots. */
 export interface Row<T> extends Group {
   /** Takes the item that has the row's key now. */
   update(item: T): void;
@@ -17,9 +17,8 @@ export type RowFactory<T> = (item: T, cursor?: ServerCursor) => Row<T>;
 type KeyedRow<T> = Readonly<{
   key: unknown;
   row: Row<T>;
-  root: Element;
 }> & {
-  /** The position before the current write, or -1 when the root isn't in place. */
+  /** The position before the current write, or -1 when the row isn't in place. */
   index: number;
 };
 
@@ -28,7 +27,7 @@ function addRow<T>(
   key: unknown,
   row: Row<T>,
 ): KeyedRow<T> {
-  const keyed = { key, row, root: row.nodes.root as Element, index: -1 };
+  const keyed = { key, row, index: -1 };
   rowsByKey.set(key, keyed);
   return keyed;
 }
@@ -80,6 +79,34 @@ function releaseMovedRows(rows: ReadonlyArray<KeyedRow<unknown>>): void {
   }
 }
 
+/** Inserts the nodes of a new row, or moves the ones of a row in the document. */
+function insertNodes(
+  parent: Node,
+  nodes: TemplateNodes,
+  before: ChildNode | null,
+): void {
+  // A getter, when the nodes came from the server.
+  const { root } = nodes;
+
+  // The fragment of several roots is empty after they were inserted once.
+  if (root instanceof Element || root?.firstChild) {
+    parent.insertBefore(root, before);
+    return;
+  }
+
+  // Getters, and a move changes the neighbors.
+  const { first, last } = nodes;
+  let node = first;
+
+  while (node !== last) {
+    const next = node.nextSibling!;
+    parent.insertBefore(node, before);
+    node = next;
+  }
+
+  parent.insertBefore(last, before);
+}
+
 /**
  * Inserts each row that isn't in place before the next one that is.
  *
@@ -88,7 +115,7 @@ function releaseMovedRows(rows: ReadonlyArray<KeyedRow<unknown>>): void {
 function insertRows(
   parent: Node,
   rows: ReadonlyArray<KeyedRow<unknown>>,
-  end: Node | null,
+  end: ChildNode | null,
 ): void {
   let next = 0;
 
@@ -98,13 +125,17 @@ function insertRows(
         next += 1;
       }
 
-      parent.insertBefore(rows[position]!.root, rows[next]?.root ?? end);
+      insertNodes(
+        parent,
+        rows[position]!.row.nodes,
+        rows[next]?.row.nodes.first ?? end,
+      );
     }
   }
 }
 
 /**
- * Writes a list of rows into a place. A row whose key stays keeps its element, and
+ * Writes a list of rows into a place. A row whose key stays keeps its elements, and
  * the fewest possible rows move.
  *
  * Two rows never have the same key.
@@ -129,10 +160,10 @@ export class ListPart<T> {
     const getRows = () => this.#rows;
     this.#range = {
       get first() {
-        return getRows()[0]!.root;
+        return getRows()[0]!.row.nodes.first;
       },
       get last() {
-        return getRows().at(-1)!.root;
+        return getRows().at(-1)!.row.nodes.last;
       },
     };
   }
@@ -151,6 +182,11 @@ export class ListPart<T> {
     this.#place.adopt(items.length > 0 ? this.#range : cursor.empty());
   }
 
+  /**
+   * Updates the rows whose keys stay, makes the new ones, and removes the others.
+   * When the function for a row throws, the place keeps its rows, and the next
+   * write works as usual.
+   */
   write(items: readonly T[]): void {
     const before = this.#rows;
     const rowsByKey = new Map<unknown, KeyedRow<T>>();
@@ -185,8 +221,8 @@ export class ListPart<T> {
       if (kept < before.length) {
         removed = before.filter(({ key }) => !rowsByKey.has(key));
 
-        for (const { root } of removed) {
-          root.remove();
+        for (const { row } of removed) {
+          removeNodes(row.nodes.first, row.nodes.last);
         }
       }
 

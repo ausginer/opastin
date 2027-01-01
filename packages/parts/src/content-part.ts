@@ -40,24 +40,28 @@ export class ContentPart {
     this.#place.adopt(text ? cursor.text(text) : cursor.empty());
   }
 
+  /**
+   * Writes what the place holds from now on. When the function for a template
+   * throws, the place keeps its nodes, and the next write works as usual.
+   */
   write(value: Content): void {
     if (value === this.#value) {
       return;
     }
 
+    // It comes first, because it may throw. The part then keeps what it holds.
+    const next = typeof value === 'function' ? value() : null;
     const group = this.#group;
     const oldText = group ? '' : toText(this.#value as TextValue);
     this.#value = value;
+    this.#group = next;
 
-    if (typeof value === 'function') {
-      const next = value();
-      this.#group = next;
+    if (next) {
       this.#place.replace(next.nodes, (parent, before) => {
         parent.insertBefore(next.nodes.root!, before);
       });
     } else {
-      const text = toText(value);
-      this.#group = null;
+      const text = toText(value as TextValue);
 
       if (text) {
         this.#place.write(text, oldText !== '');

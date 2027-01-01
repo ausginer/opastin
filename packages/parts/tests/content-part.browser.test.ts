@@ -1,8 +1,21 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { attribute, CONTENT, PLACE } from './support/holes.ts';
-import type { Item, Value } from './support/instance.ts';
 import {
+  ContentPart,
+  FreshNodes,
+  type Content,
+  type Group,
+} from '../src/index.ts';
+import { attribute, CONTENT, PLACE } from './support/holes.ts';
+import {
+  createLog,
+  Instance,
+  type Item,
+  type Value,
+} from './support/instance.ts';
+import {
+  areSameNodes,
   countComments,
+  createHost,
   describeNodes,
   html,
   hydrateServer,
@@ -112,6 +125,47 @@ describe('ContentPart', () => {
     instance.update(among({ ...one, values: ['two'] }));
     expect(host.querySelector('b')).toBe(element);
     expect(element!.textContent).toBe('two');
+  });
+});
+
+describe('a template that throws while it is made', () => {
+  it.each(KINDS)('should leave %s in the place', (_, value) => {
+    const host = createHost();
+    const nodes = new FreshNodes(html`<p>a${PLACE}b</p>`);
+    const part = new ContentPart(nodes.place());
+    host.append(nodes.root);
+    const show = (next: Value): Content =>
+      typeof next === 'object' && next !== null
+        ? () => new Instance(next as Item, createLog())
+        : next;
+    part.write(show(value));
+    const before = [...host.firstElementChild!.childNodes];
+    let isBroken = true;
+    const create = (): Group => {
+      if (isBroken) {
+        throw new RangeError('broken');
+      }
+
+      return new Instance(one, createLog());
+    };
+
+    expect(() => {
+      part.write(create);
+    }).toThrow(RangeError);
+    expect(areSameNodes([...host.firstElementChild!.childNodes], before)).toBe(
+      true,
+    );
+
+    part.write('next');
+    expect(host.textContent).toBe('anextb');
+    part.write(null);
+    expect(() => {
+      part.write(create);
+    }).toThrow(RangeError);
+
+    isBroken = false;
+    part.write(create);
+    expect(host.innerHTML).toBe('<p>a<b>one</b>b</p>');
   });
 });
 

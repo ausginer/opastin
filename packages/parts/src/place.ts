@@ -17,6 +17,19 @@ export function lastNode(nodes: PlaceNodes): ChildNode {
   return 'nodeType' in nodes ? nodes : nodes.last;
 }
 
+/** Removes the neighbors from `first` to `last`. */
+export function removeNodes(first: ChildNode, last: ChildNode): void {
+  if (first !== last) {
+    while (first.nextSibling !== last) {
+      first.nextSibling!.remove();
+    }
+
+    last.remove();
+  }
+
+  first.remove();
+}
+
 /**
  * Where a part puts its nodes: among other nodes, or as the whole content of an
  * element. A template's nodes give it, and a part takes it.
@@ -86,15 +99,7 @@ export class Place {
 
     insert(parent, first);
 
-    if (first !== last) {
-      while (first.nextSibling !== last) {
-        first.nextSibling!.remove();
-      }
-
-      last.remove();
-    }
-
-    first.remove();
+    removeNodes(first, last);
   }
 
   /**

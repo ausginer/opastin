@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { CONTENT, INPUT_VALUE, PLACE } from './support/holes.ts';
 import type { Item } from './support/instance.ts';
 import {
+  areSameNodes,
   describeNodes,
   html,
   hydrateServer,
@@ -99,7 +100,12 @@ describe.each([
       const changed = findMoved(host, () => {
         instance.update(list(after));
       });
-      expect(kept.map((key) => findRow(host, key))).toEqual(elements);
+      expect(
+        areSameNodes(
+          kept.map((key) => findRow(host, key)),
+          elements,
+        ),
+      ).toBe(true);
       expect(elements.filter((element) => changed.has(element!))).toHaveLength(
         moved,
       );
@@ -172,5 +178,40 @@ describe('a list in a template that is removed', () => {
     const { instance, log } = renderFresh({ template, values: [list] });
     instance.update({ template, values: [null] });
     expect(log.disposed.map(({ key }) => key)).toEqual([undefined, 1, 2]);
+  });
+});
+
+describe('a row that throws while it is made', () => {
+  it.each([
+    ['fresh', renderFresh],
+    ['hydrated', hydrateServer],
+  ])('should leave the %s place as it was', (_, render) => {
+    const list = (rows: readonly Item[]): Item => ({
+      template: AMONG_NODES,
+      values: [rows],
+    });
+    const broken: Item = {
+      template: html`<li>${CONTENT}</li>`,
+      values: [
+        {
+          toString(): string {
+            throw new TypeError('broken');
+          },
+        },
+      ],
+      key: 9,
+    };
+    const { host, instance, log } = render(list([row(1), row(2)]));
+    const elements = [...host.querySelectorAll('li')];
+
+    expect(() => {
+      instance.update(list([row(2), row(3), broken]));
+    }).toThrow(TypeError);
+    expect(areSameNodes([...host.querySelectorAll('li')], elements)).toBe(true);
+    expect(log.disposed).toEqual([]);
+
+    const next = list([row(3), row(2)]);
+    instance.update(next);
+    expect(describeNodes(host)).toEqual(describeNodes(parseServer(next)));
   });
 });
