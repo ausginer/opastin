@@ -233,7 +233,7 @@ It was read in two parts on 2027-01-01, because the owner stopped it in between:
 
 ### The last difference
 
-`6ccdbd3..de3ac89` was read on 2027-01-01. In the package it changes the JSDoc of `hydrate` and one paragraph of the `README.md`, and no code. Everything else is in `.plan/`. So the readings at `6ccdbd3` hold for `de3ac89`, and no probe, mutation or engine was run again. The two full runs of `verify` on `de3ac89`, [53203725138](https://github.com/ausginer/opastin/actions/runs/53203725138) and [53203725413](https://github.com/ausginer/opastin/actions/runs/53203725413), were still running when this was written, so their result isn't part of this reading.
+`6ccdbd3..de3ac89` was read on 2027-01-01. In the package it changes the JSDoc of `hydrate` and one paragraph of the `README.md`, and no code. Everything else is in `.plan/`. So the readings at `6ccdbd3` hold for `de3ac89`, and no probe, mutation or engine was run again. The two full runs of `verify` on `de3ac89`, [53203725138](https://github.com/ausginer/opastin/actions/runs/53203725138) and [53203725413](https://github.com/ausginer/opastin/actions/runs/53203725413), passed in Chromium, Firefox and WebKit.
 
 ### What was run
 
