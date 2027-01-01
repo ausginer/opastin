@@ -236,6 +236,17 @@ describe.each(CHOICES)(
       return { page, log, model };
     };
 
+    it('should be told only for the choice of the user, when a listener refuses it', () => {
+      const { page, log } = createChoice();
+      const host = createHost(renderToString(page.server, {}));
+      choose(host, 0);
+      host.addEventListener('change', () => {
+        choose(host, 1);
+      });
+      hydrate(page.browser, {}, host);
+      expect(log).toEqual([`input ${target} a`, `change ${target} a`]);
+    });
+
     it.each([
       ['before', 0],
       ['after', 2],

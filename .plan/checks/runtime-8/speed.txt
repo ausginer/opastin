@@ -1,0 +1,163 @@
+== repaired, run 1, load average: 13.42, 39.63, 60.75
+Chromium 158.0.8127.18, the lower quartile of 60 samples, in ms
+script, not displayed
+  create 1,000             prototype     5.070  runtime     6.005    18.4 %
+  create 10,000            prototype    52.675  runtime    65.410    24.2 %
+  replace 1,000            prototype     4.710  runtime     5.050     7.2 %
+  append 1,000             prototype     3.415  runtime     4.145    21.4 %
+  change every tenth       prototype     0.199  runtime     0.215     8.0 %
+  swap two                 prototype     0.121  runtime     0.122     0.0 %
+  remove one               prototype     0.136  runtime     0.077   -43.0 %
+  clear 1,000              prototype     0.785  runtime     0.790     0.6 %
+  text of 500              prototype     1.215  runtime     1.405    15.6 %
+  next sentence, 500       prototype     0.028  runtime     0.037    30.4 %
+  a translation, 500       prototype     0.046  runtime     0.023   -48.9 %
+  every translation, 500   prototype     0.205  runtime     0.295    43.9 %
+  the end, 500             prototype     0.090  runtime     0.110    22.2 %
+  text of 5000             prototype     9.090  runtime    11.490    26.4 %
+  next sentence, 5000      prototype     0.298  runtime     0.507    69.8 %
+  a translation, 5000      prototype     0.491  runtime     0.294   -40.1 %
+  every translation, 5000  prototype     2.810  runtime     3.670    30.6 %
+  the end, 5000            prototype     1.210  runtime     1.040   -14.0 %
+script and layout, displayed
+  create 1,000             prototype    42.020  runtime    44.495     5.9 %
+  create 10,000            prototype   473.220  runtime   594.165    25.6 %
+  replace 1,000            prototype    65.925  runtime    66.645     1.1 %
+  append 1,000             prototype    45.025  runtime    43.840    -2.6 %
+  change every tenth       prototype    12.315  runtime    13.390     8.7 %
+  swap two                 prototype     3.541  runtime     2.661   -24.9 %
+  remove one               prototype     3.133  runtime     3.258     4.0 %
+  clear 1,000              prototype     4.660  runtime     3.685   -20.9 %
+  text of 500              prototype    12.305  runtime    11.860    -3.6 %
+  next sentence, 500       prototype     0.062  runtime     0.077    23.4 %
+  a translation, 500       prototype     0.242  runtime     0.228    -6.0 %
+  every translation, 500   prototype     3.150  runtime     3.085    -2.1 %
+  the end, 500             prototype     0.920  runtime     1.020    10.9 %
+  text of 5000             prototype   129.115  runtime   118.875    -7.9 %
+  next sentence, 5000      prototype     0.347  runtime     0.713   105.5 %
+  a translation, 5000      prototype     3.965  runtime     3.566   -10.1 %
+  every translation, 5000  prototype    33.170  runtime    34.260     3.3 %
+  the end, 5000            prototype    15.240  runtime    18.010    18.2 %
+
+== 3c74bf7, run 1, load average: 10.47, 29.09, 53.97
+Chromium 158.0.8127.18, the lower quartile of 60 samples, in ms
+script, not displayed
+  create 1,000             prototype     6.325  runtime     7.845    24.0 %
+  create 10,000            prototype    64.745  runtime    90.630    40.0 %
+  replace 1,000            prototype     6.570  runtime     6.825     3.9 %
+  append 1,000             prototype     7.310  runtime     8.725    19.4 %
+  change every tenth       prototype     0.360  runtime     0.306   -15.0 %
+  swap two                 prototype     0.178  runtime     0.161    -9.3 %
+  remove one               prototype     0.146  runtime     0.129   -11.6 %
+  clear 1,000              prototype     0.970  runtime     1.030     6.2 %
+  text of 500              prototype     2.405  runtime     2.935    22.0 %
+  next sentence, 500       prototype     0.061  runtime     0.073    21.5 %
+  a translation, 500       prototype     0.073  runtime     0.049   -34.0 %
+  every translation, 500   prototype     0.460  runtime     0.670    45.7 %
+  the end, 500             prototype     0.140  runtime     0.195    39.3 %
+  text of 5000             prototype    16.585  runtime    30.970    86.7 %
+  next sentence, 5000      prototype     0.995  runtime     1.463    47.0 %
+  a translation, 5000      prototype     1.333  runtime     0.669   -49.8 %
+  every translation, 5000  prototype     5.815  runtime     6.690    15.0 %
+  the end, 5000            prototype     1.835  runtime     2.060    12.3 %
+script and layout, displayed
+  create 1,000             prototype    55.220  runtime    57.040     3.3 %
+  create 10,000            prototype   568.470  runtime   678.455    19.3 %
+  replace 1,000            prototype    41.560  runtime    55.365    33.2 %
+  append 1,000             prototype    71.805  runtime    70.015    -2.5 %
+  change every tenth       prototype    16.744  runtime    17.547     4.8 %
+  swap two                 prototype     5.380  runtime     5.251    -2.4 %
+  remove one               prototype     3.895  runtime     4.414    13.3 %
+  clear 1,000              prototype     5.450  runtime     4.610   -15.4 %
+  text of 500              prototype    12.345  runtime    12.695     2.8 %
+  next sentence, 500       prototype     0.035  runtime     0.045    28.6 %
+  a translation, 500       prototype     0.478  runtime     0.428   -10.4 %
+  every translation, 500   prototype     3.115  runtime     3.410     9.5 %
+  the end, 500             prototype     1.330  runtime     1.425     7.1 %
+  text of 5000             prototype   143.110  runtime   133.920    -6.4 %
+  next sentence, 5000      prototype     0.483  runtime     1.038   114.6 %
+  a translation, 5000      prototype     6.958  runtime     7.001     0.6 %
+  every translation, 5000  prototype    75.200  runtime    73.615    -2.1 %
+  the end, 5000            prototype    16.370  runtime    17.315     5.8 %
+
+== repaired, run 2, load average: 13.69, 22.79, 47.61
+Chromium 158.0.8127.18, the lower quartile of 60 samples, in ms
+script, not displayed
+  create 1,000             prototype     7.600  runtime     9.035    18.9 %
+  create 10,000            prototype   111.525  runtime    97.860   -12.3 %
+  replace 1,000            prototype     8.695  runtime     9.280     6.7 %
+  append 1,000             prototype     7.955  runtime     9.200    15.7 %
+  change every tenth       prototype     0.242  runtime     0.178   -26.4 %
+  swap two                 prototype     0.169  runtime     0.159    -5.9 %
+  remove one               prototype     0.164  runtime     0.145   -11.9 %
+  clear 1,000              prototype     1.115  runtime     1.130     1.3 %
+  text of 500              prototype     2.865  runtime     3.550    23.9 %
+  next sentence, 500       prototype     0.070  runtime     0.090    29.3 %
+  a translation, 500       prototype     0.056  runtime     0.027   -51.4 %
+  every translation, 500   prototype     0.355  runtime     0.465    31.0 %
+  the end, 500             prototype     0.165  runtime     0.230    39.4 %
+  text of 5000             prototype    19.810  runtime    21.440     8.2 %
+  next sentence, 5000      prototype     0.422  runtime     1.184   180.9 %
+  a translation, 5000      prototype     0.653  runtime     0.419   -35.8 %
+  every translation, 5000  prototype     2.455  runtime     3.565    45.2 %
+  the end, 5000            prototype     1.185  runtime     1.365    15.2 %
+script and layout, displayed
+  create 1,000             prototype    38.730  runtime    41.000     5.9 %
+  create 10,000            prototype   423.270  runtime   596.130    40.8 %
+  replace 1,000            prototype    67.685  runtime    69.165     2.2 %
+  append 1,000             prototype    71.185  runtime    70.475    -1.0 %
+  change every tenth       prototype    20.171  runtime    20.178     0.0 %
+  swap two                 prototype     5.298  runtime     5.280    -0.3 %
+  remove one               prototype     4.439  runtime     5.105    15.0 %
+  clear 1,000              prototype     5.005  runtime     4.265   -14.8 %
+  text of 500              prototype    11.175  runtime    11.085    -0.8 %
+  next sentence, 500       prototype     0.037  runtime     0.048    26.7 %
+  a translation, 500       prototype     0.298  runtime     0.280    -6.2 %
+  every translation, 500   prototype     7.150  runtime     7.230     1.1 %
+  the end, 500             prototype     1.635  runtime     1.705     4.3 %
+  text of 5000             prototype   239.880  runtime   225.605    -6.0 %
+  next sentence, 5000      prototype     0.507  runtime     0.820    61.7 %
+  a translation, 5000      prototype     9.056  runtime     8.260    -8.8 %
+  every translation, 5000  prototype    83.645  runtime    85.655     2.4 %
+  the end, 5000            prototype    16.430  runtime    20.230    23.1 %
+
+== 3c74bf7, run 2, load average: 21.49, 21.89, 43.06
+Chromium 158.0.8127.18, the lower quartile of 60 samples, in ms
+script, not displayed
+  create 1,000             prototype     8.755  runtime    10.595    21.0 %
+  create 10,000            prototype    79.490  runtime   107.975    35.8 %
+  replace 1,000            prototype     9.290  runtime     9.690     4.3 %
+  append 1,000             prototype     8.835  runtime     9.935    12.5 %
+  change every tenth       prototype     0.391  runtime     0.338   -13.6 %
+  swap two                 prototype     0.206  runtime     0.183   -10.9 %
+  remove one               prototype     0.196  runtime     0.171   -12.5 %
+  clear 1,000              prototype     1.215  runtime     1.330     9.5 %
+  text of 500              prototype     2.610  runtime     3.010    15.3 %
+  next sentence, 500       prototype     0.079  runtime     0.098    25.5 %
+  a translation, 500       prototype     0.128  runtime     0.065   -48.8 %
+  every translation, 500   prototype     0.550  runtime     0.865    57.3 %
+  the end, 500             prototype     0.240  runtime     0.325    35.4 %
+  text of 5000             prototype    29.185  runtime    33.905    16.2 %
+  next sentence, 5000      prototype     1.164  runtime     2.413   107.3 %
+  a translation, 5000      prototype     1.574  runtime     0.965   -38.7 %
+  every translation, 5000  prototype     9.605  runtime    11.765    22.5 %
+  the end, 5000            prototype     2.835  runtime     3.040     7.2 %
+script and layout, displayed
+  create 1,000             prototype    68.160  runtime    68.880     1.1 %
+  create 10,000            prototype   714.635  runtime   806.470    12.9 %
+  replace 1,000            prototype    69.215  runtime    72.900     5.3 %
+  append 1,000             prototype    77.965  runtime    80.870     3.7 %
+  change every tenth       prototype    17.118  runtime    16.900    -1.3 %
+  swap two                 prototype     4.791  runtime     4.901     2.3 %
+  remove one               prototype     4.776  runtime     4.210   -11.9 %
+  clear 1,000              prototype     5.840  runtime     6.030     3.3 %
+  text of 500              prototype    23.030  runtime    23.380     1.5 %
+  next sentence, 500       prototype     0.087  runtime     0.106    22.4 %
+  a translation, 500       prototype     0.364  runtime     0.333    -8.5 %
+  every translation, 500   prototype     5.390  runtime     6.025    11.8 %
+  the end, 500             prototype     1.550  runtime     1.520    -1.9 %
+  text of 5000             prototype   219.925  runtime   254.045    15.5 %
+  next sentence, 5000      prototype     1.077  runtime     1.936    79.8 %
+  a translation, 5000      prototype     9.628  runtime     8.622   -10.4 %
+  every translation, 5000  prototype    71.300  runtime    77.990     9.4 %
+  the end, 5000            prototype    20.865  runtime    21.140     1.3 %
