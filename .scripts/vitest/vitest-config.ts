@@ -7,6 +7,7 @@ import {
   mergeConfig,
   type TestProjectInlineConfiguration,
 } from 'vitest/config';
+import { SCRIPT_TEST_LIMIT } from './script-test-limit.ts';
 import { oneShotTestExecution } from './vitest-one-shot.ts';
 
 const isCI = process.env['CI'] === 'true';
@@ -337,7 +338,15 @@ export function createWorkspaceTestConfig(
         ...packages.flatMap((name) =>
           createPackageTestProjects(new URL(`packages/${name}/`, root), name),
         ),
-        createNodeTestProject(root, 'repo', ['.scripts/**/*.node.test.ts']),
+        mergeConfig(
+          createNodeTestProject(root, 'repo', ['.scripts/**/*.node.test.ts']),
+          {
+            test: {
+              testTimeout: SCRIPT_TEST_LIMIT,
+              hookTimeout: SCRIPT_TEST_LIMIT,
+            },
+          } satisfies UserConfig,
+        ),
       ]),
     },
   });

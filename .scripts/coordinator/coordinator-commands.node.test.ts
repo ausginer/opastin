@@ -181,10 +181,15 @@ describe('coordinator.sh prepare', () => {
 `,
     );
 
-    const { code, err, json } = await prepare(fixture, ['Op A', true]);
+    const { code, out, err } = await run(
+      fixture,
+      ['prepare', JSON.stringify([{ session: 'Op A', clear: true }])],
+      // On a loaded machine, the session becomes idle long after 0.4 s.
+      { COORDINATOR_TEST_IDLE_MS: '20000' },
+    );
 
     expect({ code, err }).toEqual({ code: 0, err: '' });
-    expect(json).toEqual({
+    expect(JSON.parse(out)).toEqual({
       sessions: [{ session: 'Op A', ready: true, cleared: true, id: 's2' }],
     });
     expect(await readCleared(fixture)).toBe('Op A\n');
@@ -194,33 +199,29 @@ describe('coordinator.sh prepare', () => {
     const fixture = await createFixture();
     const idle = { name: 'Op A', id: 's2' };
     await savePanes(fixture, [11]);
-    await onClear(
-      fixture,
-      'Op A',
-      `${become(fixture, idle)}
-(
-  sleep 0.05
+    await onClear(fixture, 'Op A', '');
+    // Each reading runs `tmux` first. So every second reading finds the session
+    // idle, however long a reading takes, and the one after it finds it busy.
+    await writeFile(
+      join(fixture.gh, 'tmux'),
+      `#!/usr/bin/env sh
+if rmdir "\${0%/*}/was-idle" 2>/dev/null; then
   ${become(fixture, { ...idle, status: 'busy' })}
-  sleep 0.4
+else
+  mkdir "\${0%/*}/was-idle"
   ${become(fixture, idle)}
-  sleep 0.1
-  ${become(fixture, { ...idle, status: 'busy' })}
-) > /dev/null 2>&1 &
+fi
+exec cat "\${0%/*}/panes"
 `,
     );
 
-    // The session has to stay idle for 300 ms, and never does.
-    const { code, out } = await run(
-      fixture,
-      ['prepare', JSON.stringify([{ session: 'Op A', clear: true }])],
-      { COORDINATOR_TEST_IDLE_MS: '3000' },
-    );
+    const { code, json } = await prepare(fixture, ['Op A', true]);
 
     expect(code).toBe(1);
-    expect(JSON.parse(out)).toMatchObject({
+    expect(json).toMatchObject({
       sessions: [{ ready: false, cleared: true, id: 's2' }],
     });
-  }, 15_000);
+  });
 
   it('should refuse a cleared session that stays busy, and say that it is cleared', async () => {
     const fixture = await createFixture();

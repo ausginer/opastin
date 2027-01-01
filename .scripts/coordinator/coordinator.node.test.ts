@@ -577,7 +577,7 @@ describe('coordinator.sh edit', () => {
     expect(results.map(({ code }) => code)).toEqual(ids.map(() => 0));
     const { note } = await readFiles(fixture);
     expect(ids.filter((id) => note.includes(`- **${id}:** x\n`))).toEqual(ids);
-  }, 30_000);
+  });
 });
 
 describe('coordinator.sh wait', () => {
@@ -1149,8 +1149,12 @@ describe('coordinator.sh wait', () => {
     ]);
     await wait(fixture);
     await wait(fixture, '1');
-    const killed = await run(fixture, ['wait', '2'], {}, 1500);
-    expect(await countCalls(fixture)).toBe(4);
+    const controller = new AbortController();
+    const waiting = run(fixture, ['wait', '2'], {}, controller.signal);
+    // It saves what the third answer changed before it asks again.
+    await called(fixture, 4);
+    controller.abort();
+    const killed = await waiting;
     await release();
 
     const report = await wait(fixture, '2');

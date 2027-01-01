@@ -20,6 +20,7 @@ A file with another suffix isn't collected. The shared factory, `.scripts/vitest
 - **Prefer an exact assertion to a snapshot.** A snapshot is for a structure whose whole shape is the contract. The browser serializes it, so a new browser version can change one without a defect: read the difference before you update it.
 - **Check that a test can fail.** Remove the mechanism that the test covers, and see the row fail. That run is the row's witness.
 - **Test what must not happen too,** such as an update after a node has been disconnected.
+- **Don't measure a process by time.** A loaded machine slows a process down many times over. So a test of the repository's scripts has no limit of its own: `.scripts/vitest/script-test-limit.ts` sets one for all, which only a process that never ends reaches. A test that needs a state of a process waits until it observes that state, not for a number of milliseconds.
 - **Coverage is diagnostic.** A percentage doesn't replace the contracts that the rows assert.
 
 ## Run lifecycle
