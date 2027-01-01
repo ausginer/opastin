@@ -1,0 +1,8 @@
+Chromium 158.0.8127.18, 1,000 rows, the lower quartile of 100 samples, in ms
+  attribute and two texts        before   3.50  after   3.80  before, again   3.70
+  four properties as attributes  before   3.60  after   4.60  before, again   3.50
+  four properties as text        before   4.20  after   5.70  before, again   4.20
+Chromium 158.0.8127.18, 1,000 rows, the lower quartile of 100 samples, in ms
+  attribute and two texts        before   3.40  after   3.60  before, again   3.50
+  four properties as attributes  before   3.50  after   4.40  before, again   3.50
+  four properties as text        before   3.90  after   5.40  before, again   3.90
