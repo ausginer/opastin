@@ -1,6 +1,6 @@
 # Plan: the `parts` package
 
-The plan for #4. Its contract is `repo:RD-7`, whose properties the numbers below name, and `repo:RD-4` §Properties 1 to 3. It starts after #3, which leaves `packages/parts` as an empty package (`repo:RD-5`).
+The plan for #4. Its contract is `repo:RD-13`, whose properties the numbers below name, and `repo:RD-4` §Properties 1 to 3. It starts after #3, which leaves `packages/parts` as an empty package (`repo:RD-5`).
 
 **What it delivers.** A template can be rendered to HTML in Node, attached to that HTML in a browser without changing an element, rendered fresh, and updated. All of it works with written-out templates and plain values: no signal, no component, no compiler. Custom elements are normal content of a template, because the first application is made of them.
 
@@ -16,6 +16,7 @@ The prototype's `parts/dom.js`, and `template` and `toHTML` in its `rt.js`, show
 - **The clone is made with `document.importNode`,** for property 13. It costs no measurable time.
 - **One part per kind of hole,** each with a write for an update and a separate first step for hydration. The caller that compiled the template knows the kind, so no part looks at its value to find out what it is, except where property 3 lets a place change.
 - **Keyed rows are reconciled in place.** Solid's `reconcileArrays` (MIT), which the prototype uses, is good enough. When the code is derived from it, its notice goes into the source and into the published package.
+- **A list asks each row for its first and its last node when it needs them,** as a place does, because a place at the end of a row changes its nodes. A row with one element moves as that element, without another step. A [patch](checks/roots-1/list-part.diff) shows that this is enough, and is evidence and not a draft.
 
 The exports are what `runtime` and generated code need, and no more: the template with its kinds of holes, its rendering to a string, its two ways to become nodes, the parts, and `Mismatch`. Their names are the implementer's, by [technical English](../.agents/docs/technical-english.md). They become a proposal to the architect only if a property can't be met with this set.
 
@@ -41,9 +42,11 @@ The custom elements in the rows are small ones that the tests define, each with 
 | 5, 8 | A page whose parser has made a shadow root from a declarative one hydrates | None: the row guards the condition |
 | 10 | A text of 200,000 characters between two others hydrates, and a later write replaces all of it. **Only WebKit shows this** | Compare with the first node alone |
 | 11 | Text typed and a box checked before hydration stay, and the caller learns of each, also for a property hole of a custom element. A write of the old value after the user's edit reaches the element | Compare with the last written value |
+| 3, 12 | Rows with one root, with two, and with a place at one or both ends that changes between nothing, text, one element and two: at least 200 random lists, fresh, updated and hydrated. A moved row with two roots keeps both elements | Move only the first and the last node, and separately insert before the last node of the next row |
 | 12 | Add, remove, swap, reverse and shuffle by key: a kept key has the same element. Appending and removing move no other row | Make the rows new each time |
 | 13 | A defined element's accessor gets the value, in a fresh render and in a list's new row | Use `cloneNode` |
 | 14 | A removed row, a replaced template and a cleared list each tell their creator once | Leave out the call, and separately make it twice |
+| 15 | A row and a template that throw while they are made: the place shows what it showed, the caller gets the error, and the next write shows | Remove the old nodes first |
 | `repo:RD-4` 3 | In Node, the built entry loads and renders a string with no DOM | Touch `document` when the module loads |
 | `repo:RD-4` 3 | A bundle that only renders a string has no browser code, and one that only attaches has no escaping code | Join the two halves in one object |
 
@@ -68,6 +71,6 @@ Each step ends with its rows green, so a problem in the format shows before the 
 
 ## Documentation
 
-The package's `README.md`, the published JSDoc with the conditions of property 5 and the ones that properties 12 and 13 put on the caller, and the package's section in `.agents/docs/architecture.md`. That document's table names `repo:RD-6`, and `repo:RD-7` comes in its place. The implementer updates the status of `repo:RD-7` and, for its part, `repo:RD-4`.
+The package's `README.md`, the published JSDoc with the conditions of property 5 and the ones that properties 12 and 13 put on the caller, and the package's section in `.agents/docs/architecture.md`. That document's table names `repo:RD-6`, and `repo:RD-13` comes in its place. The implementer updates the status of `repo:RD-13` and, for its part, `repo:RD-4`.
 
 The package gets a record of its own, with a row in `SCOPES`, when its first decision is made. Until then this plan and the decisions stay here.

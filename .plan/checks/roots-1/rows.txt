@@ -1,0 +1,20 @@
+The package's suites with the patch, and the new file, in Chromium: 444 of 444 pass.
+The new file with a fault:
+  the nodes between the first and the last one of a moved row stay behind: 2 of 3 fail
+  a row is inserted before the last node of the next row: 3 of 3 fail
+
+Size of the whole entry, minified, and with Brotli, in bytes:
+  before 8774 2992
+  after  9084 3070
+
+Speed of the scripts, with speed.mjs of #4 (8 pages each, the median over the pages of the lower quartile, in ms).
+The load of the machine was about 70, so a difference below about 15 % says nothing:
+                     before    after
+  create 1,000       12.490   10.845
+  create 10,000     128.605  117.880
+  replace 1,000      12.385   10.845
+  append 1,000       11.445    9.445
+  change every tenth  0.236    0.225
+  swap two            0.296    0.276
+  remove one          0.200    0.200
+  clear 1,000         0.660    0.670

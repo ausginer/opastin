@@ -1,6 +1,6 @@
 #### RD-7 — Hydration without markers, for templates with custom elements
 
-2027-01-01. Unimplemented: #4 implements it, by the [plan](../parts-plan.md). It supersedes `repo:RD-6`.
+2027-01-01. It supersedes `repo:RD-6`. **Superseded** by `repo:RD-13` on 2027-01-01, before it was implemented. Its reasons and its readings stand.
 
 **What changed.** The first application uses the `mx-*` elements, and everything in it is made with ydinjs. This is known since 2026-12-31. So custom elements are the normal content of a template and not a special case, and real ones were tried against `repo:RD-6` in Chromium, Firefox and WebKit ([mx-elements.txt](../checks/template-1/mx-elements.txt)). The idea holds. Properties 2, 5, 6, 7, 8, 9 and 11 change, and the others are the same. The numbers are those of `repo:RD-6`.
 
