@@ -1,0 +1,19 @@
+Chromium 158.0.8127.18, the lower quartile of 60 samples, in ms
+script, not displayed
+  create 1,000         prototype     7.455  parts     7.705     3.4 %
+  create 10,000        prototype    87.230  parts    85.545    -1.9 %
+  replace 1,000        prototype     8.515  parts     8.505    -0.1 %
+  append 1,000         prototype     7.165  parts     7.740     8.0 %
+  change every tenth   prototype     0.318  parts     0.267   -16.0 %
+  swap two             prototype     0.157  parts     0.169     8.3 %
+  remove one           prototype     0.174  parts     0.179     2.9 %
+  clear 1,000          prototype     0.840  parts     0.825    -1.8 %
+script and layout, displayed
+  create 1,000         prototype    87.685  parts    80.485    -8.2 %
+  create 10,000        prototype   771.760  parts   827.370     7.2 %
+  replace 1,000        prototype    83.390  parts    85.625     2.7 %
+  append 1,000         prototype    84.070  parts    94.940    12.9 %
+  change every tenth   prototype    22.907  parts    21.552    -5.9 %
+  swap two             prototype     6.872  parts     7.303     6.3 %
+  remove one           prototype     7.203  parts     6.206   -13.8 %
+  clear 1,000          prototype     6.640  parts     6.065    -8.7 %

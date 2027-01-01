@@ -110,12 +110,12 @@ cursor.finish();
 - **`ContentPart` holds nothing, text or a template.** For a template, write a function that makes its nodes, such as `(cursor) => createItem(item, cursor)`. The part calls it once, and keeps the template while it gets the same function.
 - **`ListPart` holds rows by key:** `new ListPart(nodes.place(), (item) => item.id, createItem)`. A row whose key stays keeps its elements, and the fewest possible rows move. A row can have several roots, and a root can be a place, so a row can also be a text or nothing for a while.
 - **`dispose()` of a group runs once, after its nodes were removed.** Call `dispose()` of the `ContentPart`s and `ListPart`s inside it there, so that the groups inside are told too.
-- **When a function that makes a template or a row throws,** the place keeps its nodes, and `write()` throws the error. The next write works as usual.
+- **When a function that makes a template or a row throws,** the place keeps its nodes, and `write()` throws the error. The next write works as usual. A list calls `dispose()` of the other new rows of that write, because they never reach the document. Rows that stay may have their new items already.
 - **An empty place holds an empty comment.** It is made in the browser only. No slot is assigned it, and `:empty` still matches.
 
 ### When the HTML doesn't match
 
-Hydration throws `Mismatch` when the HTML isn't what the template and the values give, and it has changed no element then. A missing or extra node, another element, another text and another value of an attribute hole don't match. Static attributes aren't compared, and neither are attributes that the template doesn't name, such as one that a custom element gives itself.
+Hydration throws `Mismatch` when the HTML isn't what the template and the values give, and it has changed no element then. A missing or extra node, another element, another text and another value of an attribute hole don't match. Neither does a property hole that the user can't change, when the attribute or the text that the server wrote for it has another value. Static attributes aren't compared, and neither are attributes that the template doesn't name, such as one that a custom element gives itself.
 
 The package repairs nothing. A group with one root element can do it: it catches the error, replaces the element that was `cursor.next` when it started, and returns fresh nodes. Hydration then goes on after them.
 
@@ -123,7 +123,7 @@ The package repairs nothing. A group with one root element can do it: it catches
 
 Mark it with `editable: true`, as `value` and `checked` of an `input`. Then:
 
-- `hydrate()` keeps what the user typed before the script loaded, and returns `true`;
+- `hydrate()` keeps what the user typed before the script loaded, and returns `true`. An old value from the server looks the same, so it stays too;
 - `write()` compares with the element and not with the last written value, and doesn't write an equal value.
 
 A property with `server: 'nothing'` is set at hydration even when it is editable, because the HTML can't tell the user's value from a missing one.
@@ -132,7 +132,8 @@ A property with `server: 'nothing'` is set at hydration even when it is editable
 
 Nothing checks these conditions.
 
-- No hole is inside `script`, `style` or another element whose text the parser doesn't decode.
+- No hole is inside `script`, `style` or another element whose text the parser doesn't decode, and none is inside a `template` element.
+- A template has no `noscript` element, not even without a hole. A page with scripts reads its content as text, and a template may read it as elements.
 - No value contains a NUL character.
 - The template has the elements that the parser would add, such as `tbody`.
 - A URL in an attribute is safe. `javascript:` isn't filtered.

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { PropertyHole } from '../src/index.ts';
+import { Mismatch, type PropertyHole } from '../src/index.ts';
 import {
   CHECKED,
   INPUT_VALUE,
@@ -8,6 +8,7 @@ import {
 } from './support/holes.ts';
 import type { Item } from './support/instance.ts';
 import {
+  countElementChanges,
   html,
   hydrate,
   hydrateServer,
@@ -112,6 +113,66 @@ describe('a property that the server wrote', () => {
     const field = host.querySelector('textarea')!;
     field.textContent = 'b';
     expect(field.value).toBe('b');
+  });
+});
+
+describe('a property that the user cannot change', () => {
+  const COUNT: PropertyHole = {
+    kind: 'property',
+    name: 'count',
+    server: { attribute: 'count' },
+  };
+  const NOTE: PropertyHole = { kind: 'property', name: 'note', server: 'text' };
+  const AS_ATTRIBUTE = html`<i${unwritten('data')}></i><b${COUNT}></b>`;
+  const AS_TEXT = html`<i${unwritten('data')}></i><b>${NOTE}</b>`;
+
+  it.each([
+    ['another attribute', AS_ATTRIBUTE, 3, 5],
+    ['a missing attribute', AS_ATTRIBUTE, null, 5],
+    ['an attribute where none should be', AS_ATTRIBUTE, 3, false],
+    ['another text', AS_TEXT, 'old', 'new'],
+    ['a longer text', AS_TEXT, 'old', 'ol'],
+    ['a missing text', AS_TEXT, '', 'new'],
+    ['a text where none should be', AS_TEXT, 'old', null],
+  ])('should be a mismatch with %s', (_, template, server, value) => {
+    const host = parseServer({ template, values: [1, server] });
+    const changes = countElementChanges(host, () => {
+      expect(() => hydrate(host, { template, values: [1, value] })).toThrow(
+        Mismatch,
+      );
+    });
+    expect(changes).toBe(0);
+    expect(host.querySelector('i')).not.toHaveProperty('data');
+  });
+
+  it.each([
+    ['attribute', AS_ATTRIBUTE, 3],
+    ['left-out attribute', AS_ATTRIBUTE, false],
+    ['text', AS_TEXT, '<a>'],
+    ['empty text', AS_TEXT, ''],
+  ])('should hydrate with the same %s', (_, template, value) => {
+    const item: Item = { template, values: [1, value] };
+    const host = parseServer(item);
+    const before = host.innerHTML;
+    const { log } = hydrate(host, item);
+    expect(host.innerHTML).toBe(before);
+    expect(log.changed).toEqual([]);
+  });
+});
+
+describe('a property that the element writes into its attribute', () => {
+  it('should keep the change of the user and be reported', () => {
+    const item: Item = {
+      template: html`<details${{ ...CHECKED, name: 'open', server: { attribute: 'open' } }}><summary>a</summary></details>`,
+      values: [false],
+    };
+    const host = parseServer(item);
+    const details = host.querySelector('details')!;
+    details.querySelector('summary')!.click();
+    expect(details.hasAttribute('open')).toBe(true);
+    const { log } = hydrate(host, item);
+    expect(details.open).toBe(true);
+    expect(log.changed).toEqual(['open']);
   });
 });
 

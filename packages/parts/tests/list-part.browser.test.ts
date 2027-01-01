@@ -208,10 +208,12 @@ describe('a row that throws while it is made', () => {
       instance.update(list([row(2), row(3), broken]));
     }).toThrow(TypeError);
     expect(areSameNodes([...host.querySelectorAll('li')], elements)).toBe(true);
-    expect(log.disposed).toEqual([]);
+    // Row 3 was made, and never reached the document.
+    expect(log.disposed.map(({ key }) => key)).toEqual([3]);
 
     const next = list([row(3), row(2)]);
     instance.update(next);
     expect(describeNodes(host)).toEqual(describeNodes(parseServer(next)));
+    expect(log.disposed.map(({ key }) => key)).toEqual([3, 1]);
   });
 });

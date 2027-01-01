@@ -1,0 +1,19 @@
+--- a/packages/parts/src/attribute-part.ts
++++ b/packages/parts/src/attribute-part.ts
+@@ -29,7 +29,15 @@
+     if (text === null) {
+       this.#element.removeAttribute(this.#name);
+     } else {
+-      this.#element.setAttribute(this.#name, text);
++      this.#element.setAttributeNS(
++        this.#name.startsWith('xlink:')
++          ? 'http://www.w3.org/1999/xlink'
++          : this.#name.startsWith('xml:')
++            ? 'http://www.w3.org/XML/1998/namespace'
++            : null,
++        this.#name,
++        text,
++      );
+     }
+   }
+ }

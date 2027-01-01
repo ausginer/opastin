@@ -1,0 +1,48 @@
+chromium 158.0.8127.18
+  range, the value is the first hole: wrong of 300: {"server":0,"fresh":214,"updatedFresh":225,"updatedHydrated":225}
+  range, the value is the last hole: wrong of 300: {"server":0,"fresh":0,"updatedFresh":0,"updatedHydrated":0}
+  effects; holes: max value; the batch writes: max value: "100"
+  effects; holes: max value; the batch writes: value max: "150"
+  effects; holes: value max; the batch writes: max value: "100"
+  effects; holes: value max; the batch writes: value max: "150"
+  effects, the value waits; holes: max value; the batch writes: max value: "150"
+  effects, the value waits; holes: max value; the batch writes: value max: "150"
+  effects, the value waits; holes: value max; the batch writes: max value: "150"
+  effects, the value waits; holes: value max; the batch writes: value max: "150"
+  a repaired group: ["new outside","new outside","same in the document"]
+  a repaired group, the host is not in the document: ["new outside","new outside","same outside"]
+  a hole xlink:href: width, server and fresh: [9,0]
+  a static xlink:href: width, server and fresh: [9,9]
+  a hole href: width, server and fresh: [9,9]
+firefox 159.0
+  range, the value is the first hole: wrong of 300: {"server":0,"fresh":214,"updatedFresh":225,"updatedHydrated":225}
+  range, the value is the last hole: wrong of 300: {"server":0,"fresh":0,"updatedFresh":0,"updatedHydrated":0}
+  effects; holes: max value; the batch writes: max value: "100"
+  effects; holes: max value; the batch writes: value max: "150"
+  effects; holes: value max; the batch writes: max value: "100"
+  effects; holes: value max; the batch writes: value max: "150"
+  effects, the value waits; holes: max value; the batch writes: max value: "150"
+  effects, the value waits; holes: max value; the batch writes: value max: "150"
+  effects, the value waits; holes: value max; the batch writes: max value: "150"
+  effects, the value waits; holes: value max; the batch writes: value max: "150"
+  a repaired group: ["new outside","new outside","same in the document"]
+  a repaired group, the host is not in the document: ["new outside","new outside","same outside"]
+  a hole xlink:href: width, server and fresh: [9,0]
+  a static xlink:href: width, server and fresh: [9,9]
+  a hole href: width, server and fresh: [9,9]
+webkit 27.2
+  range, the value is the first hole: wrong of 300: {"server":0,"fresh":219,"updatedFresh":264,"updatedHydrated":264}
+  range, the value is the last hole: wrong of 300: {"server":0,"fresh":0,"updatedFresh":0,"updatedHydrated":0}
+  effects; holes: max value; the batch writes: max value: "100"
+  effects; holes: max value; the batch writes: value max: "150"
+  effects; holes: value max; the batch writes: max value: "100"
+  effects; holes: value max; the batch writes: value max: "150"
+  effects, the value waits; holes: max value; the batch writes: max value: "150"
+  effects, the value waits; holes: max value; the batch writes: value max: "150"
+  effects, the value waits; holes: value max; the batch writes: max value: "150"
+  effects, the value waits; holes: value max; the batch writes: value max: "150"
+  a repaired group: ["new outside","new outside","same in the document"]
+  a repaired group, the host is not in the document: ["new outside","new outside","same outside"]
+  a hole xlink:href: width, server and fresh: [9,0]
+  a static xlink:href: width, server and fresh: [9,9]
+  a hole href: width, server and fresh: [9,9]

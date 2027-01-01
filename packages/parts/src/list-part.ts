@@ -184,8 +184,9 @@ export class ListPart<T> {
 
   /**
    * Updates the rows whose keys stay, makes the new ones, and removes the others.
-   * When the function for a row throws, the place keeps its rows, and the next
-   * write works as usual.
+   * When the function for a row throws, the place keeps its rows, the other new
+   * rows are disposed of, and the next write works as usual. Rows that stay may
+   * have their new items already.
    */
   write(items: readonly T[]): void {
     const before = this.#rows;
@@ -196,20 +197,31 @@ export class ListPart<T> {
     let isOrdered = true;
     const rows: Array<KeyedRow<T>> = [];
 
-    for (const item of items) {
-      const key = this.#getKey(item);
-      const current = this.#rowsByKey.get(key);
+    try {
+      for (const item of items) {
+        const key = this.#getKey(item);
+        const current = this.#rowsByKey.get(key);
 
-      if (current) {
-        current.row.update(item);
-        rowsByKey.set(key, current);
-        rows.push(current);
-        kept += 1;
-        isOrdered &&= current.index > lastIndex;
-        lastIndex = current.index;
-      } else {
-        rows.push(addRow(rowsByKey, key, this.#create(item)));
+        if (current) {
+          current.row.update(item);
+          rowsByKey.set(key, current);
+          rows.push(current);
+          kept += 1;
+          isOrdered &&= current.index > lastIndex;
+          lastIndex = current.index;
+        } else {
+          rows.push(addRow(rowsByKey, key, this.#create(item)));
+        }
       }
+    } catch (error) {
+      // Only the list knows the rows that it has made for this write.
+      for (const { index, row } of rows) {
+        if (index < 0) {
+          row.dispose();
+        }
+      }
+
+      throw error;
     }
 
     if (kept > 0) {
