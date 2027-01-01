@@ -138,6 +138,69 @@ describe('renderToString', () => {
     ).toBe('<p>a<b>x</b><b>y</b>b</p>');
   });
 
+  it.each([
+    ['<pre>', '<pre>\n\na</pre>'],
+    ['<pre/>', '<pre/>\n\na</pre>'],
+    ['<PRE class="a>b">', '<PRE class="a>b">\n\na</pre>'],
+    ['<i title="<pre ">', '<i title="<pre ">\na</pre>'],
+    ['<pre><i>', '<pre><i>\na</pre>'],
+    ['<pre>b', '<pre>b\na</pre>'],
+  ])(
+    'should write the first line feed for the parser after %s',
+    (start, html) => {
+      expect(
+        renderToString({
+          template: { chunks: [start, '</pre>'], holes: [CONTENT] },
+          values: ['\na'],
+        }),
+      ).toBe(html);
+    },
+  );
+
+  it('should find the start tag before empty places and templates', () => {
+    const empty: Template = { chunks: ['', '', ''], holes: [PLACE, PLACE] };
+    expect(
+      renderToString({
+        template: {
+          chunks: ['<pre', ' id="b"', '>', '', '\nc</pre>'],
+          holes: [attribute('title'), REF, PLACE, PLACE],
+        },
+        values: [
+          '>',
+          undefined,
+          [],
+          [
+            { template: empty, values: [null, ''] },
+            { template: empty, values: ['', '\na'] },
+          ],
+        ],
+      }),
+    ).toBe('<pre title="&gt;" id="b">\n\na\nc</pre>');
+  });
+
+  it.each([
+    ['after each hole', '\n</li>', 'text'],
+    ['at the start of each value', '</li>', '\ntext'],
+  ])('should take linear time with a line feed %s', (_, end, text) => {
+    const measure = (chunk: string, value: string): number => {
+      const template: Template = { chunks: ['<li>', chunk], holes: [PLACE] };
+      const content = {
+        template: { chunks: ['<ul>', '</ul>'], holes: [CONTENT] },
+        values: [
+          Array.from({ length: 16_000 }, () => ({ template, values: [value] })),
+        ],
+      };
+      const times = Array.from({ length: 5 }, () => {
+        const start = performance.now();
+        renderToString(content);
+        return performance.now() - start;
+      });
+      return Math.min(...times);
+    };
+
+    expect(measure(end, text)).toBeLessThan(10 * measure('</li>', 'text'));
+  });
+
   it('should escape a text', () => {
     expect(renderToString({ template: BOLD, values: ['&<>"\r\n'] })).toBe(
       '<b>&amp;&lt;&gt;&quot;&#13;\n</b>',

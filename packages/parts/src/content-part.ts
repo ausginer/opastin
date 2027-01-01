@@ -26,7 +26,10 @@ export class ContentPart {
     this.#place = place;
   }
 
-  /** Takes the server's nodes. The function for a template gets the cursor. */
+  /**
+   * Takes the server's nodes. The function for a template gets the cursor. When
+   * hydration throws, the caller disposes of every group that it made in it.
+   */
   hydrate(value: Content, cursor: ServerCursor): void {
     this.#value = value;
 

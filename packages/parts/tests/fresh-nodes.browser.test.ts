@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { CASES } from './support/cases.ts';
-import { CONTENT, REF, unwritten } from './support/holes.ts';
+import { attribute, CONTENT, REF, unwritten } from './support/holes.ts';
 import {
   describeNodes,
   html,
@@ -36,6 +36,20 @@ describe('FreshNodes', () => {
       );
     },
   );
+
+  it('should give a static attribute the namespace that it has in an svg', () => {
+    const item = {
+      template: html`<svg><use${attribute('class')} xlink:href="#a"></use></svg>`,
+      values: ['b'],
+    };
+    const { host } = renderFresh(item);
+    expect(describeNodes(host)).toEqual(describeNodes(parseServer(item)));
+    expect(
+      host
+        .querySelector('use')!
+        .getAttributeNS('http://www.w3.org/1999/xlink', 'href'),
+    ).toBe('#a');
+  });
 
   it('should give the element of a reference', () => {
     const { host, instance } = renderFresh({

@@ -117,7 +117,9 @@ cursor.finish();
 
 Hydration throws `Mismatch` when the HTML isn't what the template and the values give, and it has changed no element then. A missing or extra node, another element, another text and another value of an attribute hole don't match. Neither does a property hole that the user can't change, when the attribute or the text that the server wrote for it has another value. Static attributes aren't compared, and neither are attributes that the template doesn't name, such as one that a custom element gives itself.
 
-The package repairs nothing. A group with one root element can do it: it catches the error, replaces the element that was `cursor.next` when it started, and returns fresh nodes. Hydration then goes on after them.
+The package repairs nothing. A group with one root element can do it: it catches the error, replaces the element that was `cursor.next` when it started, and returns fresh nodes. Hydration then goes on after them, and `finish()` sets no property on the element that was replaced.
+
+**When hydration throws, dispose of every group that you made in it.** Nothing does it for you. This includes the rows that a list had finished before: `dispose()` of that list doesn't reach them.
 
 ### A property that the user can change
 
@@ -134,8 +136,11 @@ Nothing checks these conditions.
 
 - No hole is inside `script`, `style` or another element whose text the parser doesn't decode, and none is inside a `template` element.
 - A template has no `noscript` element, not even without a hole. A page with scripts reads its content as text, and a template may read it as elements.
-- No value contains a NUL character.
+- No value contains a NUL character or a lone surrogate.
 - The template has the elements that the parser would add, such as `tbody`.
+- The parser keeps the nesting of the elements, also where one template is inside another. There is no `div` in a `p`, no `a` in an `a`, no `li` directly in an `li`, and no text directly in a `table`.
+- No attribute hole inside `svg` or `math` has a name that starts with `xlink:` or `xml:`. Use `href` and `lang`. As static HTML, such an attribute is fine.
+- A property that depends on other attributes or properties of its element is written after them, as `value` of a range is after `min`, `max` and `step`. So its hole comes after theirs, and an update that changes both writes it last.
 - A URL in an attribute is safe. `javascript:` isn't filtered.
 - A template's root isn't an element that belongs inside `svg` or `math`. A whole `<svg>` is fine.
 - A template has no declarative shadow root. One that a later step adds to the finished page is fine.

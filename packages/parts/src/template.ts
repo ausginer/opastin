@@ -59,6 +59,14 @@ export type Hole =
  * - The HTML has no `noscript` element, not even without a hole. A page with
  *   scripts reads its content as text, and a template may read it as elements.
  * - The HTML has the elements that the parser would add, such as `tbody`.
+ * - The parser keeps the nesting of the elements, also where one template is
+ *   inside another. There is no `div` in a `p`, no `a` in an `a`, no `li` directly
+ *   in an `li`, and no text directly in a `table`.
+ * - No attribute hole inside `svg` or `math` has a name that starts with `xlink:`
+ *   or `xml:`. Use `href` and `lang`. As static HTML, such an attribute is fine.
+ * - The hole of a property that depends on other attributes or properties of its
+ *   element comes after theirs, as `value` of a range does after `min`, `max` and
+ *   `step`. An update that changes both writes it last.
  * - A root isn't an element that belongs inside `svg` or `math`. A whole `<svg>`
  *   is fine.
  * - The HTML has no declarative shadow root. One that a later step adds to the

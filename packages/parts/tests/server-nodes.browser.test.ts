@@ -36,6 +36,35 @@ class OwnAttribute extends HTMLElement {
 
 customElements.define('own-attribute', OwnAttribute);
 
+/** Keeps what was written into its property. */
+class CountedData extends HTMLElement {
+  written: unknown[] = [];
+
+  get data(): unknown {
+    return this.written.at(-1);
+  }
+
+  set data(value: unknown) {
+    this.written.push(value);
+  }
+}
+
+customElements.define('counted-data', CountedData);
+
+/** Replaces the server's element when it doesn't match. */
+function createRepairedRow(item: Item, server?: ServerCursor): Instance {
+  // The cursor moves, and this is where the row starts.
+  const start = server!.next!;
+
+  try {
+    return new Instance(item, createLog(), server);
+  } catch {
+    const row = new Instance(item, createLog());
+    start.replaceWith(row.nodes.root!);
+    return row;
+  }
+}
+
 const BOLD = html`<b>${CONTENT}</b>`;
 const bold = (text: string): Item => ({
   template: BOLD,
@@ -240,18 +269,7 @@ describe('Mismatch', () => {
     const list = new ListPart<Item>(
       nodes.place(),
       ({ key }) => key,
-      (item, server) => {
-        // The cursor moves, and this is where the row starts.
-        const start = server!.next!;
-
-        try {
-          return new Instance(item, createLog(), server);
-        } catch {
-          const row = new Instance(item, createLog());
-          start.replaceWith(row.nodes.root!);
-          return row;
-        }
-      },
+      createRepairedRow,
     );
     list.hydrate([bold('1'), bold('2'), bold('3')], cursor);
     nodes.end();
@@ -259,6 +277,37 @@ describe('Mismatch', () => {
     expect(host.innerHTML).toBe('a<b>1</b><b>2</b><b>3</b>c');
     expect(host.children[0]).toBe(first);
     expect(host.children[2]).toBe(third);
+  });
+});
+
+describe('a property without HTML in a repaired group', () => {
+  it('should be set once on each element that stays', () => {
+    const template = html`<counted-data${unwritten('data')}>${CONTENT}</counted-data>`;
+    const create = (text: string): Item => ({
+      template,
+      values: [text, text],
+      key: text,
+    });
+    const host = parseServer({
+      template: html`${PLACE}`,
+      values: [[create('1'), create('x'), create('3')]],
+    });
+    const old = host.children[1] as CountedData;
+    const cursor = new ServerCursor(host);
+    const nodes = new ServerNodes(html`${PLACE}`, cursor);
+    const list = new ListPart<Item>(
+      nodes.place(),
+      ({ key }) => key,
+      createRepairedRow,
+    );
+    list.hydrate([create('1'), create('2'), create('3')], cursor);
+    nodes.end();
+    cursor.finish();
+    expect(
+      Array.from(host.children, (element) => (element as CountedData).written),
+    ).toEqual([['1'], ['2'], ['3']]);
+    expect(old.isConnected).toBe(false);
+    expect(old.written).toEqual([]);
   });
 });
 

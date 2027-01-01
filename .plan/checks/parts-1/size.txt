@@ -1,6 +1,6 @@
-everything                     9303   3218
-attach and render fresh        8497   2858
-only attach                    7391   2546
-only render fresh              6392   2280
-render fresh without lists     4545   1656
-only the string                 925    472
+everything                     9551   3275
+attach and render fresh        8575   2864
+only attach                    7469   2565
+only render fresh              6400   2281
+render fresh without lists     4553   1654
+only the string                1095    543

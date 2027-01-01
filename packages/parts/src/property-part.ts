@@ -26,7 +26,7 @@ export class PropertyPart {
     const { editable, name, server } = this.#hole;
 
     if (server === 'nothing') {
-      cursor.defer(() => {
+      cursor.defer(this.#element, () => {
         this.write(value);
       });
       return false;
@@ -65,6 +65,9 @@ export class PropertyPart {
   /**
    * Writes a value that the property doesn't have yet. For a property that the
    * user can change, that is read from the element.
+   *
+   * A property that depends on others of its element is written after them, as
+   * `value` of a range is after `min`, `max` and `step`.
    */
   write(value: unknown): void {
     const current = this.#hole.editable

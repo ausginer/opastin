@@ -1,0 +1,9 @@
+rows with a line feed on both sides                16,000 / 64,000 / 256,000:     10.4     16.9    121.5 ms
+empty rows after an open pre, then a line feed     16,000 / 64,000 / 256,000:      2.4     10.8     41.5 ms
+many places in one template                        16,000 / 64,000 / 256,000:      4.4     14.6    110.3 ms
+many empty places in one template                  16,000 / 64,000 / 256,000:      2.1      8.5     35.7 ms
+many attribute holes in one template               16,000 / 64,000 / 256,000:      7.8     34.2    254.9 ms
+start tags with open quotes in the static HTML     16,000 / 64,000 / 256,000:      2.1      8.2     34.8 ms
+one long start tag                                 16,000 / 64,000 / 256,000:      0.4      1.6      6.5 ms
+texts of special characters                        16,000 / 64,000 / 256,000:      7.8     25.3    150.4 ms
+large static HTML beside each place                16,000 / 64,000 / 256,000:      1.1      4.3     17.3 ms

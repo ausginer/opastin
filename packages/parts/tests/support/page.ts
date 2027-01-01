@@ -85,13 +85,12 @@ export function describeNodes(
       nodes.push({
         name: node.localName,
         namespace: node.namespaceURI,
-        attributes: Object.fromEntries(
-          Array.from(node.attributes, ({ name, value }) => [name, value])
-            .filter(
-              ([name]) => !live.includes(name!) && !ignored.includes(name!),
-            )
-            .toSorted(([a], [b]) => (a! < b! ? -1 : 1)),
-        ),
+        attributes: Array.from(
+          node.attributes,
+          ({ name, namespaceURI, value }) => [name, namespaceURI, value],
+        )
+          .filter(([name]) => !live.includes(name!) && !ignored.includes(name!))
+          .toSorted(([a], [b]) => (a! < b! ? -1 : 1)),
         properties: live.map(
           (name) => (node as Element & Record<string, unknown>)[name],
         ),

@@ -54,7 +54,7 @@ A selector for the current row belongs to this plan too (`repo:RD-14`).
 
 **Waits until something needs it:**
 
-- Hydration as a module that loads by itself. It costs 578 bytes with Brotli beside fresh rendering ([readings](checks/parts-1/README.md#size)).
+- Hydration as a module that loads by itself. It costs 583 bytes with Brotli beside fresh rendering ([readings](checks/parts-1/README.md#size)).
 - A child that inspects its children. They stay opaque.
 - Exit animation. A part removes its nodes at once, so this needs a removal that waits.
 - Streaming. HTML in document order needs nothing new. Parts that arrive out of order would need a placeholder.
