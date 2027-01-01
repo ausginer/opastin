@@ -111,7 +111,7 @@ One organization project, [`Opastin Board`](https://github.com/orgs/ausginer/pro
 - **_Done_ follows the issue.** The project's built-in workflows set _Done_ when an item is closed and when a pull request is merged, and set _Queued_ when an item is reopened. Nobody sets _Done_ by hand. To finish an item, close its issue ([Closing](#closing)). The workflow that closes an issue when its card reaches _Done_ is off.
 - **The coordinator sets a status with `.scripts/coordinator.sh board`,** by the status's name, and the command adds an item that the board doesn't have. A unit starts with `.scripts/coordinator.sh start`, which creates its branch, writes the comment on each issue and sets _In progress_.
 - **Items are added by hand.** Auto-add is off. An issue from another account reaches the board only when the coordinator adds it after triage.
-- **An open pull request is an item too.** A unit's pull request goes on the board in _In progress_ when it opens. Its issue is in _In progress_ from the unit's start, which for a planned unit is its plan, before any pull request exists. A comment on the issue names the slot, branch and base, and a new comment names the new slot when the implementer takes the branch. A unit starts from an issue.
+- **An open pull request is an item too.** A unit's pull request goes on the board in _In progress_ when it opens. Its issue is in _In progress_ from the unit's start, which for a planned unit is its plan, before any pull request exists. A comment on the issue names the slot, branch and base, and a new comment names the new slot when the branch moves to another one. A unit starts from an issue.
 
 ## Labels
 
