@@ -1,16 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  ContentPart,
-  ListPart,
-  Mismatch,
-  renderToString,
-  ServerCursor,
-  ServerNodes,
-  type Template,
-} from '../src/index.ts';
+import { Mismatch, renderToString } from '../src/index.ts';
 import { CASES } from './support/cases.ts';
-import { attribute, CONTENT, PLACE, unwritten } from './support/holes.ts';
-import { createLog, Instance, type Item } from './support/instance.ts';
+import {
+  attribute,
+  CONTENT,
+  INPUT_VALUE,
+  PLACE,
+  unwritten,
+} from './support/holes.ts';
+import { toTemplate, type Item } from './support/item.ts';
 import {
   areSameNodes,
   countElementChanges,
@@ -22,6 +20,7 @@ import {
   listElements,
   parseServer,
   renderFresh,
+  toLiteral,
 } from './support/page.ts';
 
 afterEach(() => {
@@ -51,20 +50,6 @@ class CountedData extends HTMLElement {
 
 customElements.define('counted-data', CountedData);
 
-/** Replaces the server's element when it doesn't match. */
-function createRepairedRow(item: Item, server?: ServerCursor): Instance {
-  // The cursor moves, and this is where the row starts.
-  const start = server!.next!;
-
-  try {
-    return new Instance(item, createLog(), server);
-  } catch {
-    const row = new Instance(item, createLog());
-    start.replaceWith(row.nodes.root!);
-    return row;
-  }
-}
-
 const BOLD = html`<b>${CONTENT}</b>`;
 const bold = (text: string): Item => ({
   template: BOLD,
@@ -72,7 +57,7 @@ const bold = (text: string): Item => ({
   key: text,
 });
 
-describe('ServerNodes', () => {
+describe('hydrate', () => {
   it.each(CASES)('should change no element for %s', (_, template, values) => {
     const item = { template, values };
     const host = parseServer(item);
@@ -87,8 +72,8 @@ describe('ServerNodes', () => {
   });
 
   it("should give the server's element as the root", () => {
-    const { host, instance } = hydrateServer(bold('a'));
-    expect(instance.nodes.root).toBe(host.firstElementChild);
+    const { host, group } = hydrateServer(bold('a'));
+    expect(group.root).toBe(host.firstElementChild);
   });
 
   it('should hydrate an element that gives itself an attribute', () => {
@@ -123,36 +108,33 @@ describe('ServerNodes', () => {
     };
     const host = createHost();
     host.setHTMLUnsafe(
-      renderToString(item).replace(
+      renderToString(toTemplate(item)).replace(
         '<div>',
         '<div><template shadowrootmode="open"><slot></slot></template>',
       ),
     );
     expect(host.firstElementChild!.shadowRoot).not.toBeNull();
-    const { instance } = hydrate(host, item);
-    instance.update({ ...item, values: ['y'] });
+    const { update } = hydrate(host, item);
+    update({ ...item, values: ['y'] });
     expect(host.innerHTML).toBe('<div>ay<b></b></div>');
   });
 
   it('should hydrate a long text, and replace all of it', () => {
     const template = html`<p>a${PLACE}${PLACE}</p>`;
-    const { host, instance } = hydrateServer({
+    const { host, update } = hydrateServer({
       template,
       values: ['0123456789'.repeat(20_000), 'b'],
     });
     expect(host.textContent).toHaveLength(200_002);
-    instance.update({ template, values: ['x', 'c'] });
+    update({ template, values: ['x', 'c'] });
     expect(host.textContent).toBe('axc');
   });
 
   it('should hydrate a long text of the template', () => {
     const text = 'x'.repeat(200_000);
-    const template: Template = {
-      chunks: [`<p>${text}`, `${text}</p>`],
-      holes: [PLACE],
-    };
-    const { host, instance } = hydrateServer({ template, values: ['b'] });
-    instance.update({ template, values: ['c'] });
+    const template = toLiteral([`<p>${text}`, `${text}</p>`], PLACE);
+    const { host, update } = hydrateServer({ template, values: ['b'] });
+    update({ template, values: ['c'] });
     expect(host.textContent).toBe(`${text}c${text}`);
   });
 });
@@ -165,17 +147,6 @@ describe('Mismatch', () => {
   const group = [5, 't', bold('1'), 'y'];
 
   it.each([
-    [
-      'an attribute has another value',
-      values,
-      '<i></i><p title="u">ax<b></b><!--c--></p>dy',
-    ],
-    ['an attribute is missing', values, '<i></i><p>ax<b></b><!--c--></p>dy'],
-    [
-      'an attribute should be missing',
-      [5, null, 'x', 'y'],
-      '<i></i><p title="t">ax<b></b><!--c--></p>dy',
-    ],
     [
       'a text of the template is another one',
       values,
@@ -254,55 +225,104 @@ describe('Mismatch', () => {
   });
 
   it('should name what was expected and found', () => {
-    expect(() => hydrate(createHost('<i></i>'), bold('a'))).toThrow(
-      'Expected <b>, found I',
-    );
-  });
-
-  it('should be repaired by the group that it happens in', () => {
-    const cursor = new ServerCursor(
-      createHost('a<b>1</b><b>x<i></i></b><b>3</b>c'),
-    );
-    const host = document.body.firstElementChild!;
-    const [first, , third] = host.children;
-    const nodes = new ServerNodes(html`a${PLACE}c`, cursor);
-    const list = new ListPart<Item>(
-      nodes.place(),
-      ({ key }) => key,
-      createRepairedRow,
-    );
-    list.hydrate([bold('1'), bold('2'), bold('3')], cursor);
-    nodes.end();
-    cursor.finish();
-    expect(host.innerHTML).toBe('a<b>1</b><b>2</b><b>3</b>c');
-    expect(host.children[0]).toBe(first);
-    expect(host.children[2]).toBe(third);
+    const { differences } = hydrate(createHost('<i></i>'), bold('a'));
+    expect(differences).toMatchObject([
+      { kind: 'remade', reason: { message: 'Expected <b>, found I' } },
+    ]);
   });
 });
 
-describe('a property without HTML in a repaired group', () => {
-  it('should be set once on each element that stays', () => {
+describe('another value of the server', () => {
+  const template = html`<section><p${attribute('title')}>${CONTENT}</p><hr></section>`;
+
+  it.each([
+    ['another attribute', ['t', 'a'], '<p title="u">a</p>'],
+    ['a missing attribute', ['t', 'a'], '<p>a</p>'],
+    ['an attribute too many', [null, 'a'], '<p title="t">a</p>'],
+    ['another text', ['t', 'a'], '<p title="t">b</p>'],
+    ['a longer text', ['t', 'a'], '<p title="t">ab</p>'],
+    ['a missing text', ['t', 'a'], '<p title="t"></p>'],
+    ['a text too many', ['t', null], '<p title="t">a</p>'],
+  ])('should be corrected in the same element for %s', (_, values, server) => {
+    const host = createHost(`<section>${server}<hr></section>`);
+    const elements = listElements(host);
+    const item = { template, values };
+    const { differences, update } = hydrate(host, item);
+    expect(areSameNodes(listElements(host), elements)).toBe(true);
+    expect(describeNodes(host)).toEqual(describeNodes(parseServer(item)));
+    expect(differences).toEqual([
+      {
+        kind: 'corrected',
+        element: host.querySelector('p'),
+        reason: expect.any(Mismatch),
+      },
+    ]);
+
+    const next = { template, values: ['v', 'c'] };
+    update(next);
+    expect(describeNodes(host)).toEqual(describeNodes(parseServer(next)));
+  });
+});
+
+describe('another element of the server', () => {
+  const list = html`<section><h2>${CONTENT}</h2><ul>a${PLACE}c</ul></section>`;
+  const create = (...keys: readonly string[]): Item => ({
+    template: list,
+    values: ['title', keys.map(bold)],
+  });
+
+  it('should cost only the row that it is in', () => {
+    const host = createHost(
+      '<section><h2>title</h2><ul>a<b>1</b><b>2<i></i></b><b>3</b>c</ul></section>',
+    );
+    const before = listElements(host);
+    const item = create('1', '2', '3');
+    const { differences } = hydrate(host, item);
+    const after = listElements(host);
+    expect(describeNodes(host)).toEqual(describeNodes(parseServer(item)));
+    expect(after.map((element) => before.includes(element))).toEqual([
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+    ]);
+    expect(differences).toMatchObject([{ kind: 'remade', element: after[4] }]);
+  });
+
+  it('should cost the template around the list when a row is missing', () => {
+    const outer = html`<main><h1></h1>${PLACE}</main>`;
+    const item = { template: outer, values: [create('1', '2')] };
+    const host = createHost(
+      '<main><h1></h1><section><h2>title</h2><ul>a<b>1</b>c</ul></section></main>',
+    );
+    const [main, heading] = listElements(host);
+    const { differences } = hydrate(host, item);
+    expect(describeNodes(host)).toEqual(describeNodes(parseServer(item)));
+    expect(areSameNodes(listElements(host).slice(0, 2), [main, heading])).toBe(
+      true,
+    );
+    expect(differences).toMatchObject([
+      { kind: 'remade', element: host.querySelector('section') },
+    ]);
+  });
+
+  it('should put nothing into the element that it drops', () => {
     const template = html`<counted-data${unwritten('data')}>${CONTENT}</counted-data>`;
-    const create = (text: string): Item => ({
+    const createCard = (text: string): Item => ({
       template,
       values: [text, text],
       key: text,
     });
-    const host = parseServer({
+    const item = {
       template: html`${PLACE}`,
-      values: [[create('1'), create('x'), create('3')]],
-    });
+      values: [['1', '2', '3'].map(createCard)],
+    };
+    const host = parseServer(item);
     const old = host.children[1] as CountedData;
-    const cursor = new ServerCursor(host);
-    const nodes = new ServerNodes(html`${PLACE}`, cursor);
-    const list = new ListPart<Item>(
-      nodes.place(),
-      ({ key }) => key,
-      createRepairedRow,
-    );
-    list.hydrate([create('1'), create('2'), create('3')], cursor);
-    nodes.end();
-    cursor.finish();
+    old.append(document.createElement('i'));
+    hydrate(host, item);
     expect(
       Array.from(host.children, (element) => (element as CountedData).written),
     ).toEqual([['1'], ['2'], ['3']]);
@@ -311,22 +331,42 @@ describe('a property without HTML in a repaired group', () => {
   });
 });
 
-describe('ContentPart', () => {
-  it('should give its function the cursor only during hydration', () => {
-    const calls: unknown[] = [];
-    const cursor = new ServerCursor(createHost('<b>1</b>'));
-    const nodes = new ServerNodes(html`${PLACE}`, cursor);
-    const part = new ContentPart(nodes.place());
-    part.hydrate((server) => {
-      calls.push(server);
-      return new Instance(bold('1'), createLog(), server);
-    }, cursor);
-    nodes.end();
-    cursor.finish();
-    part.write((server) => {
-      calls.push(server);
-      return new Instance(bold('2'), createLog(), server);
-    });
-    expect(calls).toEqual([cursor, undefined]);
+describe('what the user typed in a row', () => {
+  const row = html`<li><b>${CONTENT}</b><input${INPUT_VALUE}></li>`;
+  const list = html`<main><input${INPUT_VALUE}><ul>${CONTENT}</ul></main>`;
+  const create = (...names: readonly string[]): Item => ({
+    template: list,
+    values: [
+      '',
+      names.map((name) => ({ template: row, values: [name, ''], key: name })),
+    ],
+  });
+
+  it('should not get to another row when the rows are shifted', () => {
+    const host = parseServer(create('b', 'c', 'd'));
+    const before = listElements(host);
+    const fields = [...host.querySelectorAll('input')];
+    fields[0]!.value = 'search';
+    fields[1]!.value = 'about b';
+    const { differences } = hydrate(host, create('a', 'b', 'c'));
+    expect(areSameNodes(listElements(host), before)).toBe(true);
+    expect(host.textContent).toBe('abc');
+    expect(fields.map(({ value }) => value)).toEqual(['search', '', '', '']);
+    expect(differences.map(({ kind }) => kind)).toEqual([
+      'kept',
+      'corrected',
+      'replaced',
+      'corrected',
+      'corrected',
+    ]);
+  });
+
+  it('should stay in a row that is the same', () => {
+    const host = parseServer(create('a', 'x'));
+    const [, first, second] = host.querySelectorAll('input');
+    first!.value = 'about a';
+    second!.value = 'about x';
+    hydrate(host, create('a', 'b'));
+    expect([first!.value, second!.value]).toEqual(['about a', '']);
   });
 });

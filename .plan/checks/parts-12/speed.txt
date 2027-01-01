@@ -1,0 +1,64 @@
+Chromium 158.0.8127.18, the lower quartile of 30 samples, in ms. Load 77 80 70
+parts, script, not displayed
+  create 1,000             before    12.255  now    13.090     6.8 %
+  create 10,000            before   102.875  now   131.790    28.1 %
+  replace 1,000            before    11.800  now    15.310    29.7 %
+  append 1,000             before     8.620  now     9.140     6.0 %
+  change every tenth       before     0.324  now     0.345     6.5 %
+  swap two                 before     0.207  now     0.392    90.1 %
+  remove one               before     0.193  now     0.244    26.2 %
+  clear 1,000              before     0.875  now     0.970    10.9 %
+parts, script and layout, displayed
+  create 1,000             before    99.535  now    84.660   -14.9 %
+  create 10,000            before   993.930  now   980.025    -1.4 %
+  replace 1,000            before    90.195  now    88.015    -2.4 %
+  append 1,000             before   102.585  now    94.345    -8.0 %
+  change every tenth       before    23.682  now    24.670     4.2 %
+  swap two                 before     7.948  now     8.092     1.8 %
+  remove one               before     7.745  now     6.814   -12.0 %
+  clear 1,000              before     7.290  now     8.790    20.6 %
+runtime, script, not displayed
+  create 1,000             before    13.840  now    15.365    11.0 %
+  create 10,000            before   167.235  now   180.970     8.2 %
+  replace 1,000            before    12.855  now    15.400    19.8 %
+  append 1,000             before    11.655  now    12.640     8.5 %
+  change every tenth       before     0.341  now     0.527    54.5 %
+  swap two                 before     0.170  now     0.441   158.4 %
+  remove one               before     0.186  now     0.309    65.4 %
+  clear 1,000              before     1.450  now     1.705    17.6 %
+  text of 500              before     3.990  now     4.610    15.5 %
+  next sentence, 500       before     0.107  now     0.099    -7.0 %
+  a translation, 500       before     0.069  now     0.115    66.7 %
+  every translation, 500   before     0.930  now     0.965     3.8 %
+  the end, 500             before     0.360  now     0.450    25.0 %
+  text of 5000             before    38.145  now    59.895    57.0 %
+  next sentence, 5000      before     1.894  now     2.773    46.4 %
+  a translation, 5000      before     1.800  now     2.888    60.4 %
+  every translation, 5000  before    11.500  now    10.475    -8.9 %
+  the end, 5000            before     2.895  now     5.790   100.0 %
+runtime, script and layout, displayed
+  create 1,000             before    90.845  now   106.680    17.4 %
+  create 10,000            before   926.375  now  1025.795    10.7 %
+  replace 1,000            before    94.750  now    98.360     3.8 %
+  append 1,000             before   103.360  now    99.215    -4.0 %
+  change every tenth       before    25.951  now    23.464    -9.6 %
+  swap two                 before     7.865  now     7.665    -2.5 %
+  remove one               before     6.725  now     6.339    -5.7 %
+  clear 1,000              before     7.630  now     8.190     7.3 %
+  text of 500              before    25.630  now    26.530     3.5 %
+  next sentence, 500       before     0.082  now     0.104    25.5 %
+  a translation, 500       before     1.085  now     1.309    20.7 %
+  every translation, 500   before     9.010  now     9.545     5.9 %
+  the end, 500             before     2.695  now     2.755     2.2 %
+  text of 5000             before   284.440  now   325.815    14.5 %
+  next sentence, 5000      before     2.652  now     3.065    15.5 %
+  a translation, 5000      before    11.622  now    16.107    38.6 %
+  every translation, 5000  before   123.865  now   146.730    18.5 %
+  the end, 5000            before    22.050  now    41.400    87.8 %
+parts, hydration of 1,000 rows: before, now, now without the rule for typed text in a row
+  the same HTML                              5.42    6.52    6.00  field 500 then: ["","",""]
+  the same, with a typed text                4.02    5.64    5.94  field 500 then: ["typed","typed","typed"]
+  the first row missing, one too many           -   33.04   35.33  field 500 then: [null,"",""]
+  the same, with a typed text in it             -   32.78   29.62  field 500 then: [null,"","typed"]
+  made new, for comparison                      -   15.96       -  field 500 then: [null,""]
+Load at the end 57 62 65

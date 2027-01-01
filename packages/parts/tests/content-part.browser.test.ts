@@ -1,21 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  ContentPart,
-  FreshNodes,
-  type Content,
-  type Group,
-} from '../src/index.ts';
 import { attribute, CONTENT, PLACE } from './support/holes.ts';
-import {
-  createLog,
-  Instance,
-  type Item,
-  type Value,
-} from './support/instance.ts';
+import type { Item, Value } from './support/item.ts';
 import {
   areSameNodes,
   countComments,
-  createHost,
   describeNodes,
   html,
   hydrateServer,
@@ -86,10 +74,10 @@ describe('ContentPart', () => {
   ])('%s', (_, create) => {
     it.each(PAIRS)('should change from %s to %s and back', (...pair) => {
       const [, , before, after] = pair;
-      const { host, instance } = renderFresh(create(before));
+      const { host, update } = renderFresh(create(before));
 
       for (const value of [after, before]) {
-        instance.update(create(value));
+        update(create(value));
         expect(describeNodes(host)).toEqual(
           describeNodes(parseServer(create(value))),
         );
@@ -98,11 +86,11 @@ describe('ContentPart', () => {
 
     it.each(PAIRS)('should hydrate %s and change to %s', (...pair) => {
       const [, , before, after] = pair;
-      const { host, instance } = hydrateServer(create(before));
+      const { host, update } = hydrateServer(create(before));
       expect(describeNodes(host)).toEqual(
         describeNodes(parseServer(create(before))),
       );
-      instance.update(create(after));
+      update(create(after));
       expect(describeNodes(host)).toEqual(
         describeNodes(parseServer(create(after))),
       );
@@ -110,19 +98,19 @@ describe('ContentPart', () => {
   });
 
   it('should remove roots that changed after they were inserted', () => {
-    const { host, instance } = renderFresh(among(places));
-    instance.update(among({ ...places, values: [null, several] }));
-    instance.update(among({ ...places, values: ['a', one] }));
-    instance.update(among('text'));
+    const { host, update } = renderFresh(among(places));
+    update(among({ ...places, values: [null, several] }));
+    update(among({ ...places, values: ['a', one] }));
+    update(among('text'));
     expect(describeNodes(host)).toEqual(
       describeNodes(parseServer(among('text'))),
     );
   });
 
   it('should keep the nodes of a template whose values change', () => {
-    const { host, instance } = renderFresh(among(one));
+    const { host, update } = renderFresh(among(one));
     const element = host.querySelector('b');
-    instance.update(among({ ...one, values: ['two'] }));
+    update(among({ ...one, values: ['two'] }));
     expect(host.querySelector('b')).toBe(element);
     expect(element!.textContent).toBe('two');
   });
@@ -130,42 +118,43 @@ describe('ContentPart', () => {
 
 describe('a template that throws while it is made', () => {
   it.each(KINDS)('should leave %s in the place', (_, value) => {
-    const host = createHost();
-    const nodes = new FreshNodes(html`<p>a${PLACE}b</p>`);
-    const part = new ContentPart(nodes.place());
-    host.append(nodes.root);
-    const show = (next: Value): Content =>
-      typeof next === 'object' && next !== null
-        ? () => new Instance(next as Item, createLog())
-        : next;
-    part.write(show(value));
+    const around = html`<p>a${PLACE}b</p>`;
+    const show = (next: Value): Item => ({ template: around, values: [next] });
+    const { host, update } = renderFresh(show(value));
     const before = [...host.firstElementChild!.childNodes];
     let isBroken = true;
-    const create = (): Group => {
-      if (isBroken) {
-        throw new RangeError('broken');
-      }
+    const broken: Item = {
+      template: html`<q>${CONTENT}</q>`,
+      values: [
+        {
+          toString(): string {
+            if (isBroken) {
+              throw new RangeError('broken');
+            }
 
-      return new Instance(one, createLog());
+            return 'one';
+          },
+        },
+      ],
     };
 
     expect(() => {
-      part.write(create);
+      update(show(broken));
     }).toThrow(RangeError);
     expect(areSameNodes([...host.firstElementChild!.childNodes], before)).toBe(
       true,
     );
 
-    part.write('next');
+    update(show('next'));
     expect(host.textContent).toBe('anextb');
-    part.write(null);
+    update(show(null));
     expect(() => {
-      part.write(create);
+      update(show(broken));
     }).toThrow(RangeError);
 
     isBroken = false;
-    part.write(create);
-    expect(host.innerHTML).toBe('<p>a<b>one</b>b</p>');
+    update(show(broken));
+    expect(host.innerHTML).toBe('<p>a<q>one</q>b</p>');
   });
 });
 
@@ -207,7 +196,7 @@ describe('an empty place in a slot', () => {
       hydrateServer({ template, values: ['a', 'text'] }),
       renderFresh({ template, values: ['a', one] }),
     ]) {
-      rendered.instance.update({ template, values: ['a', value] });
+      rendered.update({ template, values: ['a', value] });
       expectFallback(rendered);
     }
   });
@@ -217,38 +206,38 @@ describe('an empty place in a slot', () => {
       template: amongSlotted,
       values: ['a', 'x', one],
     });
-    rendered.instance.update(emptyPlaces);
+    rendered.update(emptyPlaces);
     expectFallback(rendered);
   });
 });
 
 describe('a comment', () => {
   it('should be only in an empty place', () => {
-    const { host, instance } = hydrateServer(among(null));
+    const { host, update } = hydrateServer(among(null));
     expect(countComments(host)).toBe(2);
-    instance.update(among('a'));
+    update(among('a'));
     expect(countComments(host)).toBe(0);
   });
 });
 
 describe('a template that is removed', () => {
   it('should tell its creator once when a text replaces it', () => {
-    const { instance, log } = renderFresh(asContent(one));
-    instance.update(asContent('a'));
-    instance.update(asContent('b'));
-    expect(log.disposed).toEqual([one]);
+    const { update, log } = renderFresh(asContent(one));
+    update(asContent('a'));
+    update(asContent('b'));
+    expect(log.ended).toEqual([one]);
   });
 
   it('should tell its creator once when another template replaces it', () => {
-    const { instance, log } = hydrateServer(asContent(one));
-    instance.update(asContent(several));
-    expect(log.disposed).toEqual([one]);
+    const { update, log } = hydrateServer(asContent(one));
+    update(asContent(several));
+    expect(log.ended).toEqual([one]);
   });
 
   it('should tell the creators of the groups inside once', () => {
     const outer: Item = { template: AS_CONTENT, values: [one] };
-    const { instance, log } = renderFresh(asContent(outer));
-    instance.update(asContent(null));
-    expect(log.disposed).toEqual([outer, one]);
+    const { update, log } = renderFresh(asContent(outer));
+    update(asContent(null));
+    expect(log.ended).toEqual([one, outer]);
   });
 });

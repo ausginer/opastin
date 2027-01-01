@@ -75,7 +75,7 @@
       ],
       "import": {
         "index.js": "{ hydrate, effect }",
-        "generated.js": "{ attribute, content, property, list, keyed, fragment, instance, elementRef, OptionalRef, RowRefs }"
+        "generated.js": "{ attribute, content, property, list, keyed, fragment, instance, html, ref, OptionalRef, RowRefs }"
       }
     },
     {

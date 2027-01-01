@@ -7,7 +7,7 @@ import {
   PLACE,
   unwritten,
 } from './support/holes.ts';
-import type { Item, Value } from './support/instance.ts';
+import type { Item, Value } from './support/item.ts';
 import {
   areSameNodes,
   countComments,
@@ -123,25 +123,29 @@ const readData = (root: Element): unknown[] =>
     ({ data }) => data,
   );
 
-function countEmptyPlaces(value: unknown): number {
-  if (Array.isArray(value)) {
-    return value.length > 0
-      ? value.reduce<number>((sum, item) => sum + countEmptyPlaces(item), 0)
-      : 1;
+/** An element without content has no comment. */
+function countEmptyPlaces(value: unknown, isPlace = false): number {
+  if (Array.isArray(value) && value.length > 0) {
+    return value.reduce<number>((sum, item) => sum + countEmptyPlaces(item), 0);
   }
 
-  if (typeof value === 'object' && value !== null) {
+  if (typeof value === 'object' && value !== null && 'template' in value) {
     const { template, values } = value as Item;
     return template.holes.reduce(
       (sum, { kind }, index) =>
         kind === 'content' || kind === 'place'
-          ? sum + countEmptyPlaces(values[index])
+          ? sum + countEmptyPlaces(values[index], kind === 'place')
           : sum,
       0,
     );
   }
 
-  return value == null || typeof value === 'boolean' || value === '' ? 1 : 0;
+  const isEmpty =
+    value == null ||
+    typeof value === 'boolean' ||
+    value === '' ||
+    Array.isArray(value);
+  return isPlace && isEmpty ? 1 : 0;
 }
 
 function expectModel(host: HTMLElement, model: Item): void {
@@ -174,11 +178,11 @@ describe('random models', () => {
   it.each([
     ['fresh', renderFresh],
     ['hydrated', hydrateServer],
-  ])('should be written one after another into a %s instance', (_, render) => {
+  ])('should be written one after another into a %s group', (_, render) => {
     const rendered = render(models[0]!);
 
     for (const model of models) {
-      rendered.instance.update(model);
+      rendered.update(model);
       expectModel(rendered.host, model);
       const fresh = renderFresh(model);
       expect(readData(rendered.host)).toEqual(readData(fresh.host));

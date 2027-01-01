@@ -1,16 +1,27 @@
 import {
+  create,
+  hydrate as hydrateTemplate,
   renderToString,
-  ServerCursor,
-  type Hole,
-  type Template,
+  type Difference,
+  type Group,
 } from '../../src/index.ts';
-import { createLog, Instance, type Item, type Log } from './instance.ts';
+import type { HoleKind } from './holes.ts';
+import {
+  createLog,
+  toTemplate,
+  type Item,
+  type Literal,
+  type Log,
+} from './item.ts';
 
-/** A group in the document, with what its parts told. */
+/** A group in the document, with what the package told. */
 export type Rendered = Readonly<{
   host: HTMLElement;
-  instance: Instance;
+  group: Group;
   log: Log;
+  differences: readonly Difference[];
+  /** Writes other values of the same literal. */
+  update: (item: Item) => void;
 }>;
 
 export function createHost(html = ''): HTMLElement {
@@ -22,34 +33,64 @@ export function createHost(html = ''): HTMLElement {
 
 /** The server's HTML, as the browser's parser reads it. */
 export function parseServer(item: Item): HTMLElement {
-  return createHost(renderToString(item));
+  return createHost(renderToString(toTemplate(item)));
+}
+
+function describeRendered(
+  host: HTMLElement,
+  group: Group,
+  log: Log,
+  differences: readonly Difference[],
+): Rendered {
+  return {
+    host,
+    group,
+    log,
+    differences,
+    update(item) {
+      group.write(toTemplate(item, log));
+    },
+  };
 }
 
 export function renderFresh(item: Item): Rendered {
   const host = createHost();
   const log = createLog();
-  const instance = new Instance(item, log);
-  host.append(instance.nodes.root!);
-  return { host, instance, log };
+  const group = create(toTemplate(item, log));
+  group.insert(host);
+  return describeRendered(host, group, log, []);
 }
 
 export function hydrate(host: HTMLElement, item: Item): Rendered {
   const log = createLog();
-  const cursor = new ServerCursor(host);
-  const instance = new Instance(item, log, cursor);
-  cursor.finish();
-  return { host, instance, log };
+  const differences: Difference[] = [];
+  const group = hydrateTemplate(host, toTemplate(item, log), (difference) => {
+    differences.push(difference);
+
+    if (difference.kind === 'kept') {
+      log.changed.push(difference.property);
+    }
+  });
+  return describeRendered(host, group, log, differences);
 }
 
 export function hydrateServer(item: Item): Rendered {
   return hydrate(parseServer(item), item);
 }
 
-/** A template from its static HTML, with a hole at each interpolation. */
+/** A literal from its static HTML, with the kind of a hole at each interpolation. */
 export function html(
   chunks: TemplateStringsArray,
-  ...holes: readonly Hole[]
-): Template {
+  ...holes: readonly HoleKind[]
+): Literal {
+  return { chunks, holes };
+}
+
+/** A literal whose HTML the test computes. */
+export function toLiteral(
+  chunks: readonly string[],
+  ...holes: readonly HoleKind[]
+): Literal {
   return { chunks, holes };
 }
 

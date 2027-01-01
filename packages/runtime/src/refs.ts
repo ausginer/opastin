@@ -6,14 +6,12 @@ import {
   subscribeTo,
 } from './signals.ts';
 
-/** The element of the next hole, which is always there. */
-export function elementRef(block: Block): Element {
-  return block.nodes.element();
-}
-
-/** The root element of a block that has exactly one. */
+/**
+ * The root element of a component whose view is always the same one element. The view
+ * can be another component, which has the element.
+ */
 export function rootElement(block: Block): Element {
-  return block.nodes.first as Element;
+  return block.root!;
 }
 
 /** The ref of an element inside a condition. */

@@ -1,25 +1,26 @@
-import { Mismatch, type Template } from '@opastinjs/parts';
-import { content } from './bindings.ts';
+import {
+  create,
+  hydrate as hydrateTemplate,
+  Mismatch,
+  type Group,
+} from '@opastinjs/parts';
 import type { Component } from './component.ts';
-import { createBlock } from './fragment.ts';
-import { Hydration } from './hydration.ts';
 import { instance, type BrowserComponent } from './instance.ts';
 import { Root, type RenderOptions } from './root.ts';
-import type { Block } from './scope.ts';
 import { untracked } from './signals.ts';
-
-// A component can have several roots or none. So the host holds it as a place.
-const HOST: Template = { chunks: ['', ''], holes: [{ kind: 'place' }] };
 
 /**
  * Attaches a component to the HTML that `renderToString` gave for the same props and
  * contexts. Matching HTML keeps every element.
  *
- * Where the HTML doesn't match, a component is rendered again: the nearest one that
- * has one root element in its view and an element in the HTML. When there is none, the
- * whole host is. The mismatch goes to `reportError`.
+ * Where the HTML doesn't match, an attribute, a property that the user can't change or the
+ * whole text of an element is corrected. For another difference, the smallest piece of a
+ * view around it that has one root element and an element in the HTML gets new elements.
+ * When there is none, the whole host does. The instances stay, and each difference goes to
+ * `reportError`.
  *
- * What the user changed in a field before the call stays. When every `runtime` has
+ * What the user changed in a field before the call stays, unless something in the same row
+ * of a list differs. When every `runtime` has
  * run, the field gets one `input` and one `change` event. For a choice among options, the
  * `select` gets them, and among radio buttons the one that is checked.
  *
@@ -50,45 +51,39 @@ export function hydrate<P extends object>(
 ): () => void {
   return untracked(() => {
     const root = new Root(host, options);
-    const hydration = new Hydration(host);
-    const create = (walk?: Hydration): Block =>
-      createBlock(
-        HOST,
-        (block) => {
-          content(
-            block,
-            instance(
-              component as unknown as BrowserComponent,
-              props as Record<string, unknown>,
-            ),
-          );
-        },
-        root.scope,
-        walk,
-      );
+    /** The elements that the user changed before. */
+    const changed: Element[] = [];
 
     try {
-      let attempt: Block | undefined;
+      const { template } = instance(
+        component as unknown as BrowserComponent,
+        props as Record<string, unknown>,
+      ).create(root.scope);
+      let group: Group;
 
       try {
-        attempt = create(hydration);
-        hydration.finish();
+        group = hydrateTemplate(host, template, (difference) => {
+          if ('reason' in difference) {
+            reportError(difference.reason);
+          } else if (difference.kind === 'kept') {
+            changed.push(difference.element);
+          }
+        });
       } catch (error) {
-        attempt?.end();
-
         if (!(error instanceof Mismatch)) {
           throw error;
         }
 
-        host.replaceChildren(create().nodes.root!);
+        group = create(template);
+        host.replaceChildren();
+        group.insert(host);
         reportError(error);
       }
+
+      return root.run(group, changed);
     } catch (error) {
-      hydration.undoRepairs();
+      root.scope.end();
       throw error;
     }
-
-    hydration.reportRepairs();
-    return root.run(hydration.changed);
   });
 }

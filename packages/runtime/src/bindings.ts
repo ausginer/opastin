@@ -1,235 +1,129 @@
 import {
-  AttributePart,
-  ContentPart,
-  ListPart,
-  PropertyPart,
+  attribute as attributeHole,
+  content as contentHole,
+  element,
+  list as listHole,
+  property as propertyHole,
   type AttributeValue,
   type Content,
-  type PropertyHole,
+  type Hole,
+  type Part,
+  type Row,
   type TextValue,
+  type UnwrittenProperty,
+  type WrittenProperty,
 } from '@opastinjs/parts';
+import { connect, PLAIN, type Source, type Target } from './connect.ts';
+import { EditableTarget, FieldPart } from './editable-property.ts';
 import type { Fragment } from './fragment.ts';
-import type { Hydration } from './hydration.ts';
 import type { RowRefs } from './refs.ts';
-import type { Block, EditableProperty } from './scope.ts';
+import type { Block } from './scope.ts';
 import {
   computed,
-  engineEffect,
   signal,
-  untracked,
   type ReadonlySignal,
   subscribeTo,
 } from './signals.ts';
-import {
-  attempt,
-  noteRerun,
-  writeLater,
-  type WaitingWrite,
-} from './updates.ts';
-
-/**
- * A value, or a function that computes it from signals. The function runs again when
- * one of them changes. So a value that is a function itself needs a function that
- * returns it.
- */
-export type Source<T> = T | (() => T);
 
 /** What a place shows: text, nothing or a fragment. */
 export type PlaceValue = TextValue | Fragment;
 
-/** What a source is written into. Each of the parts for one attribute or property is one. */
-interface Target<T> {
-  /** The first step in place of {@link write}, which finds the value in the page. */
-  hydrate(value: T, hydration: Hydration): unknown;
-  write(value: T): void;
-  /** Each later step, when it isn't the same as {@link write}. */
-  update?(value: T): void;
-}
-
-/**
- * Writes a source into a target: now, and each time that the source gives a value
- * again.
- *
- * An error of the first time goes to the caller, who ends the block. A later one is
- * reported, and the target keeps what it has. The source is tried again when a signal
- * changes that the failed code depended on.
- */
-function connect<T>(block: Block, source: Source<T>, target: Target<T>): void {
-  // It is let go after the first step.
-  let { hydration } = block;
-  let isFirst = true;
-  let value: T;
-  const apply = () => {
-    if (!isFirst) {
-      if (target.update) {
-        target.update(value);
-      } else {
-        target.write(value);
-      }
-
-      return;
-    }
-
-    isFirst = false;
-
-    if (hydration) {
-      target.hydrate(value, hydration);
-      hydration = undefined;
-    } else {
-      target.write(value);
-    }
-  };
-
-  if (typeof source !== 'function') {
-    value = source;
-    apply();
-    return;
-  }
-
-  const run = () => {
-    value = (source as () => T)();
-    // A custom element may read signals when it is written to, and a fragment when it
-    // is made. The effect doesn't depend on them.
-    untracked(apply);
-  };
-
-  block.onEnd(
-    engineEffect(() => {
-      if (isFirst) {
-        try {
-          run();
-        } catch (error) {
-          block.mount.noteFailedRead(source as () => T);
-          throw error;
-        }
-      } else {
-        noteRerun();
-
-        if (!attempt(block, run)) {
-          block.mount.repeatFailedReads();
-        }
-      }
-    }),
-  );
-}
-
-/** Connects the next hole, an attribute. */
+/** An attribute. */
 export function attribute(
   block: Block,
   name: string,
   source: Source<AttributeValue>,
-): void {
-  connect(block, source, new AttributePart(block.nodes.element(), name));
-}
-
-/** A property that the user can change. Its later values wait for the end of the update. */
-class EditableTarget<T> implements Target<T>, EditableProperty, WaitingWrite {
-  readonly owner: Block;
-  readonly element: Element;
-  readonly #name: string;
-  readonly #part: PropertyPart;
-  /** The model's value. */
-  #last: T | undefined;
-
-  constructor(block: Block, element: Element, hole: PropertyHole) {
-    this.owner = block;
-    this.element = element;
-    this.#name = hole.name;
-    this.#part = new PropertyPart(element, hole);
-  }
-
-  isChanged(): boolean {
-    return (
-      (this.element as Element & Record<string, unknown>)[this.#name] !==
-      this.#last
-    );
-  }
-
-  hydrate(value: T, hydration: Hydration): void {
-    this.#last = value;
-
-    if (this.#part.hydrate(value, hydration)) {
-      hydration.addChanged(this.element, this.owner);
-    }
-  }
-
-  write(value: T): void {
-    this.#last = value;
-    this.#part.write(value);
-  }
-
-  update(value: T): void {
-    this.#last = value;
-    writeLater(this);
-  }
-
-  writeLast(): void {
-    this.#part.write(this.#last);
-  }
+): Hole {
+  return attributeHole(name, connect(block, source, PLAIN) as AttributeValue);
 }
 
 /**
- * Connects the next hole, a property.
+ * A property.
  *
  * An update of one that the user can change is written at the end, when the other
  * attributes and properties of its element have their new values. In the first
  * render, the order of the holes decides. So its hole comes after the ones that it
  * depends on, as `value` of a range does after `min`, `max` and `step`.
  */
-export function property<T>(
+export function property(
   block: Block,
-  hole: PropertyHole,
-  source: Source<T>,
-): void {
-  const element = block.nodes.element();
+  name: string,
+  source: Source<unknown>,
+  options: UnwrittenProperty | WrittenProperty = {},
+): Hole {
+  return options.editable
+    ? propertyHole(
+        name,
+        connect(block, source, new EditableTarget(block)),
+        options as UnwrittenProperty,
+        FieldPart,
+      )
+    : propertyHole(
+        name,
+        connect(block, source, PLAIN) as unknown,
+        options as UnwrittenProperty,
+      );
+}
 
-  if (hole.editable) {
-    const target = new EditableTarget<T>(block, element, hole);
-    block.addEditable(target);
-    connect(block, source, target);
-  } else {
-    connect(block, source, new PropertyPart(element, hole));
-  }
+/** The element itself. The function gets it when it is there. */
+export function ref(block: Block, take: (target: any) => void): Hole {
+  block.addHole(take);
+  return element();
 }
 
 /** A place that keeps what it shows while it gets the same fragment. */
-class ContentTarget implements Target<PlaceValue> {
+class ContentTarget implements Target<PlaceValue, Content> {
   readonly #block: Block;
-  readonly #part: ContentPart;
   #shown: PlaceValue;
+  /** What the fragment has made. */
+  #inner: Block | null = null;
 
   constructor(block: Block) {
     this.#block = block;
-    this.#part = new ContentPart(block.nodes.place());
   }
 
-  hydrate(value: PlaceValue, hydration: Hydration): void {
-    this.#part.hydrate(this.#toContent(value), hydration);
+  start(value: PlaceValue): Content {
     this.#shown = value;
+    this.#inner = this.#create(value);
+    return this.#inner ? this.#inner.template : (value as TextValue);
   }
 
-  write(value: PlaceValue): void {
-    if (value !== this.#shown) {
-      this.#part.write(this.#toContent(value));
-      // Only now, because a fragment that throws leaves the place as it was.
-      this.#shown = value;
+  write(part: Part<Content>, value: PlaceValue): void {
+    if (value === this.#shown) {
+      return;
     }
+
+    const previous = this.#inner;
+    const next = this.#create(value);
+
+    try {
+      part.write(next ? next.template : (value as TextValue));
+    } catch (error) {
+      next?.fail();
+      throw error;
+    }
+
+    // Only now, because new nodes that throw leave the place as it was.
+    this.#shown = value;
+    this.#inner = next;
+    // Its nodes have left the document.
+    previous?.end();
   }
 
-  #toContent(value: PlaceValue): Content {
+  #create(value: PlaceValue): Block | null {
     return typeof value === 'object' && value
-      ? (cursor) => value.create(this.#block, cursor as Hydration | undefined)
-      : value;
+      ? value.create(this.#block)
+      : null;
   }
 }
 
-/** Connects the next hole, the content of an element or a place among other nodes. */
-export function content(block: Block, source: Source<PlaceValue>): void {
-  connect(block, source, new ContentTarget(block));
+/** The content of an element, or a place among other nodes. */
+export function content(block: Block, source: Source<PlaceValue>): Hole {
+  return contentHole(connect(block, source, new ContentTarget(block)));
 }
 
 /**
- * Connects the next hole, a place that shows a fragment made anew for each key.
+ * A place that shows a fragment made anew for each key.
  *
  * @param key - Computes the key.
  */
@@ -237,10 +131,10 @@ export function keyed(
   block: Block,
   key: () => unknown,
   { create }: Fragment,
-): void {
+): Hole {
   const current = computed(key);
 
-  content(block, () => {
+  return content(block, () => {
     // The computed signal tells only of another key.
     subscribeTo(current);
     return { create };
@@ -248,7 +142,106 @@ export function keyed(
 }
 
 /**
- * Connects the next hole, a place or content that is a list.
+ * The rows of a list. A row that stays keeps its template, so the list doesn't compare
+ * its values: the effects in the row write them.
+ */
+class ListTarget<T> implements Target<readonly T[], readonly Row[]> {
+  readonly #block: Block;
+  readonly #getKey: (item: T) => unknown;
+  readonly #createRow: (item: ReadonlySignal<T>) => Fragment;
+  readonly #refs: ReadonlyArray<RowRefs<unknown, Element>>;
+  #rows: ReadonlyMap<unknown, Block> = new Map();
+
+  constructor(
+    block: Block,
+    getKey: (item: T) => unknown,
+    createRow: (item: ReadonlySignal<T>) => Fragment,
+    refs: ReadonlyArray<RowRefs<unknown, Element>>,
+  ) {
+    this.#block = block;
+    this.#getKey = getKey;
+    this.#createRow = createRow;
+    this.#refs = refs;
+  }
+
+  start(items: readonly T[]): readonly Row[] {
+    const rows = this.#update(items);
+    this.#keep(rows);
+    return Array.from(rows.values(), ({ template }) => template);
+  }
+
+  write(part: Part<readonly Row[]>, items: readonly T[]): void {
+    const before = this.#rows;
+    const rows = this.#update(items);
+
+    try {
+      part.write(Array.from(rows.values(), ({ template }) => template));
+    } catch (error) {
+      for (const [key, row] of rows) {
+        if (!before.has(key)) {
+          row.fail();
+        }
+      }
+
+      throw error;
+    }
+
+    this.#keep(rows);
+
+    // Their nodes have left the document.
+    for (const [key, row] of before) {
+      if (!rows.has(key)) {
+        row.end();
+      }
+    }
+  }
+
+  /** Gives the rows that stay their items, and makes the new ones. */
+  #update(items: readonly T[]): ReadonlyMap<unknown, Block> {
+    const rows = new Map<unknown, Block>();
+
+    try {
+      for (const item of items) {
+        const key = this.#getKey(item);
+        let row = this.#rows.get(key);
+
+        if (row) {
+          row.update(item);
+        } else {
+          const current = signal(item);
+          row = this.#createRow(current).create(this.#block, {
+            key,
+            item: current,
+          });
+        }
+
+        rows.set(key, row);
+      }
+    } catch (error) {
+      // The failed row has noted what it read.
+      for (const [key, row] of rows) {
+        if (!this.#rows.has(key)) {
+          row.end();
+        }
+      }
+
+      throw error;
+    }
+
+    return rows;
+  }
+
+  #keep(rows: ReadonlyMap<unknown, Block>): void {
+    this.#rows = rows;
+
+    for (const refs of this.#refs) {
+      refs.order(this.#block, [...rows.keys()]);
+    }
+  }
+}
+
+/**
+ * A place or content that is a list.
  *
  * @param getKey - Two items never have the same key.
  * @param createRow - Gets the item as a signal, which changes while the key stays.
@@ -260,25 +253,8 @@ export function list<T>(
   getKey: (item: T) => unknown,
   createRow: (item: ReadonlySignal<T>) => Fragment,
   refs: ReadonlyArray<RowRefs<unknown, Element>> = [],
-): void {
-  const part = new ListPart<T>(block.nodes.place(), getKey, (first, cursor) => {
-    const item = signal(first);
-    return createRow(item).create(block, cursor as Hydration | undefined, item);
-  });
-  const orderRefs = (items: readonly T[]) => {
-    for (const ref of refs) {
-      ref.order(block, items.map(getKey));
-    }
-  };
-
-  connect(block, source, {
-    hydrate(items, hydration) {
-      part.hydrate(items, hydration);
-      orderRefs(items);
-    },
-    write(items) {
-      part.write(items);
-      orderRefs(items);
-    },
-  });
+): Hole {
+  return listHole(
+    connect(block, source, new ListTarget(block, getKey, createRow, refs)),
+  );
 }

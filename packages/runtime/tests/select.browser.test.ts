@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { renderToString } from '../src/index.ts';
+import { batch, signal } from '../src/signals.ts';
 import {
   attribute,
   content,
@@ -6,9 +8,7 @@ import {
   fragment,
   list,
   property,
-} from '../src/generated.ts';
-import { renderToString } from '../src/index.ts';
-import { batch, signal } from '../src/signals.ts';
+} from './support/connect.ts';
 import {
   attributeHole,
   CONTENT,

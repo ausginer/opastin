@@ -11,6 +11,7 @@
   "include": [
     "./src/**/*",
     "./tests/**/*",
+    "./examples/**/*",
     "./eslint.config.ts",
     "./tsdown.config.ts",
     "./vitest.config.ts"

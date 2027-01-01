@@ -1,6 +1,6 @@
 import {
   renderToString as renderTemplate,
-  type TemplateContent,
+  type Template,
 } from '@opastinjs/parts';
 import type { Component } from './component.ts';
 import { createUse, type Provided, type Use } from './context.ts';
@@ -9,8 +9,8 @@ import { isSignal } from './signals.ts';
 /** A component as the compiler writes it for the server. */
 export type ServerComponent = Readonly<{
   init?: (props: any, use: Use) => object;
-  /** The view as the author wrote it, with its templates and their values. */
-  view: (props: any, model: any, use: Use) => TemplateContent;
+  /** The view as the author wrote it, as a template. */
+  view: (props: any, model: any, use: Use) => Template;
 }>;
 
 /** What `renderToString` takes beside the component. */
@@ -27,7 +27,7 @@ export function renderComponent(
   { init, view }: ServerComponent,
   props: object,
   use: Use,
-): TemplateContent {
+): Template {
   const model = Object.fromEntries(
     Object.entries(init?.(props, use) ?? {}).map(
       ([name, value]: [string, unknown]) => [

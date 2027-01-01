@@ -26,7 +26,7 @@ class FreshAccessor extends HTMLElement {
 
 customElements.define('fresh-accessor', FreshAccessor);
 
-describe('FreshNodes', () => {
+describe('create', () => {
   it.each(CASES)(
     "should equal the server's HTML for %s",
     (_, template, values) => {
@@ -52,11 +52,11 @@ describe('FreshNodes', () => {
   });
 
   it('should give the element of a reference', () => {
-    const { host, instance } = renderFresh({
+    const { host, group } = renderFresh({
       template: html`<p><i></i><b${REF}></b></p>`,
       values: [undefined],
     });
-    expect(instance.refs).toEqual([host.querySelector('b')]);
+    expect(group.parts).toEqual([host.querySelector('b')]);
   });
 
   it('should upgrade a custom element before a write', () => {
@@ -72,8 +72,8 @@ describe('FreshNodes', () => {
   it('should upgrade a custom element in a new row', () => {
     const template = html`<p>${CONTENT}</p>`;
     const element = html`<fresh-accessor${unwritten('data')}></fresh-accessor>`;
-    const { host, instance } = renderFresh({ template, values: [[]] });
-    instance.update({
+    const { host, update } = renderFresh({ template, values: [[]] });
+    update({
       template,
       values: [[{ template: element, values: [5], key: 1 }]],
     });

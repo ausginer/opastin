@@ -1,22 +1,31 @@
 import type { Hole, Template } from './template.ts';
 
-/** A template as the browser's parser reads it, in an inert document. */
-export type ParsedTemplate = Readonly<{
+/** A literal as the browser's parser reads it, in an inert document. */
+export type Blueprint = Readonly<{
   /** The root element, or the fragment that holds several roots. */
   root: Element | DocumentFragment;
-  /** For each hole its element, or for a place the empty comment in it. */
+  /**
+   * For each hole its element, or the empty comment of a place among other nodes. For
+   * a place that is the whole content of an element, it is that element.
+   */
   nodes: readonly Node[];
+  /** For each hole the index among the child nodes, at each level from the root. */
+  paths: ReadonlyArray<readonly number[]>;
+  /** The holes of the places at the two ends of several roots, or -1. */
+  firstPlace: number;
+  lastPlace: number;
 }>;
 
 const MARK = 'opastin:';
 const COMMENT_MARK = `<!--${MARK}`;
 
-const cache = new WeakMap<Template, ParsedTemplate>();
+const cache = new WeakMap<TemplateStringsArray, Blueprint>();
 
-function isInsideElement(hole: Hole): boolean {
+function isInStartTag(hole: Hole): boolean {
   return (
-    hole.kind === 'content' ||
-    (hole.kind === 'property' && hole.server === 'text')
+    hole.kind === 'attribute' ||
+    hole.kind === 'element' ||
+    (hole.kind === 'property' && !hole.text)
   );
 }
 
@@ -24,16 +33,9 @@ function markHoles({ chunks, holes }: Template): string {
   let html = chunks[0]!;
 
   for (const [index, hole] of holes.entries()) {
-    if (hole.kind === 'place') {
-      html += `${COMMENT_MARK}${index}-->`;
-    } else {
-      // The start tag has just ended before a hole for the element's content, so
-      // the mark goes back into it.
-      html = isInsideElement(hole)
-        ? `${html.slice(0, -1)} ${MARK}${index}>`
-        : `${html} ${MARK}${index}`;
-    }
-
+    html += isInStartTag(hole)
+      ? ` ${MARK}${index}`
+      : `${COMMENT_MARK}${index}-->`;
     html += chunks[index + 1]!;
   }
 
@@ -87,11 +89,35 @@ function collectMark(node: Node, nodes: Node[]): Node {
   return node;
 }
 
-/** Parses a template once, and gives the same result each time. */
-export function parseTemplate(template: Template): ParsedTemplate {
-  let parsed = cache.get(template);
+function findPath(root: Node, node: Node): number[] {
+  const path: number[] = [];
 
-  if (!parsed) {
+  for (let current = node; current !== root; current = current.parentNode!) {
+    let index = 0;
+
+    for (
+      let sibling = current.previousSibling;
+      sibling;
+      sibling = sibling.previousSibling
+    ) {
+      index += 1;
+    }
+
+    path.unshift(index);
+  }
+
+  return path;
+}
+
+function findPlace(nodes: readonly Node[], node: Node | null): number {
+  return node instanceof Comment ? nodes.indexOf(node) : -1;
+}
+
+/** Parses a literal once, and gives the same result each time. */
+export function getBlueprint(template: Template): Blueprint {
+  let blueprint = cache.get(template.chunks);
+
+  if (!blueprint) {
     const container = document.createElement('template');
     container.innerHTML = markHoles(template);
     // A getter, and the walk and the root read the same fragment.
@@ -103,14 +129,33 @@ export function parseTemplate(template: Template): ParsedTemplate {
       walker.currentNode = collectMark(walker.currentNode, nodes);
     }
 
+    for (const [index, node] of nodes.entries()) {
+      // A getter, and the comment leaves its parent below.
+      const { parentNode } = node;
+
+      if (
+        node instanceof Comment &&
+        parentNode instanceof Element &&
+        !node.previousSibling &&
+        !node.nextSibling
+      ) {
+        nodes[index] = parentNode;
+        node.remove();
+      }
+    }
+
     // A getter, which reads the child nodes.
     const only = content.firstChild;
-    parsed = {
-      root: only instanceof Element && !only.nextSibling ? only : content,
+    const root = only instanceof Element && !only.nextSibling ? only : content;
+    blueprint = {
+      root,
       nodes,
+      paths: nodes.map((node) => findPath(root, node)),
+      firstPlace: findPlace(nodes, root.firstChild),
+      lastPlace: findPlace(nodes, root.lastChild),
     };
-    cache.set(template, parsed);
+    cache.set(template.chunks, blueprint);
   }
 
-  return parsed;
+  return blueprint;
 }

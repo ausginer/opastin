@@ -1,43 +1,50 @@
-import type {
-  AttributeHole,
-  ContentHole,
-  PlaceHole,
-  PropertyHole,
-  RefHole,
-} from '../../src/index.ts';
+import type { PropertyHole } from '../../src/index.ts';
 
-export const CONTENT: ContentHole = { kind: 'content' };
-export const PLACE: PlaceHole = { kind: 'place' };
-export const REF: RefHole = { kind: 'ref' };
+/** A hole without its value, so that a test can list a literal beside its values. */
+export type HoleKind =
+  | Readonly<{ kind: 'attribute'; name: string }>
+  | (Readonly<{ kind: 'property' }> &
+      Pick<PropertyHole, 'name'> &
+      Partial<Pick<PropertyHole, 'attribute' | 'text' | 'editable'>>)
+  | Readonly<{ kind: 'content' }>
+  // The same hole of the package, among other nodes.
+  | Readonly<{ kind: 'place' }>
+  | Readonly<{ kind: 'element' }>;
+
+export type PropertyKind = Extract<HoleKind, { kind: 'property' }>;
+
+export const CONTENT: HoleKind = { kind: 'content' };
+export const PLACE: HoleKind = { kind: 'place' };
+export const REF: HoleKind = { kind: 'element' };
 
 /** `value` of an `input`, which the user can change. */
-export const INPUT_VALUE: PropertyHole = {
+export const INPUT_VALUE: PropertyKind = {
   kind: 'property',
   name: 'value',
-  server: { attribute: 'value' },
+  attribute: 'value',
   editable: true,
 };
 
-export const CHECKED: PropertyHole = {
+export const CHECKED: PropertyKind = {
   kind: 'property',
   name: 'checked',
-  server: { attribute: 'checked' },
+  attribute: 'checked',
   editable: true,
 };
 
 /** `value` of a `textarea`, which the server writes as its text. */
-export const TEXTAREA_VALUE: PropertyHole = {
+export const TEXTAREA_VALUE: PropertyKind = {
   kind: 'property',
   name: 'value',
-  server: 'text',
+  text: true,
   editable: true,
 };
 
-export function attribute(name: string): AttributeHole {
+export function attribute(name: string): HoleKind {
   return { kind: 'attribute', name };
 }
 
 /** A property that HTML can't express. */
-export function unwritten(name: string): PropertyHole {
-  return { kind: 'property', name, server: 'nothing' };
+export function unwritten(name: string): PropertyKind {
+  return { kind: 'property', name };
 }

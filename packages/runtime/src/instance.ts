@@ -1,6 +1,6 @@
 import type { Template } from '@opastinjs/parts';
-import type { Source } from './bindings.ts';
 import type { Cleanup } from './component.ts';
+import type { Source } from './connect.ts';
 import type { Use } from './context.ts';
 import { captureEffects } from './effect.ts';
 import { createBlock, type Fragment } from './fragment.ts';
@@ -20,14 +20,19 @@ type Model = Readonly<Record<string, Signal>>;
 
 /** A component as the compiler writes it for the browser. */
 export type BrowserComponent = Readonly<{
-  template: Template;
   init?: (props: any, use: Use) => object;
   /**
-   * Connects each hole, in the order of the template.
+   * Returns the literal, with a hole of the block at each place.
    *
-   * @returns The refs as `runtime` gets them.
+   * @param refs - Gets the refs as `runtime` has them, at the latest when the nodes are
+   *   there.
    */
-  connect: (block: Block, props: any, model: any) => unknown;
+  view: (
+    block: Block,
+    props: any,
+    model: any,
+    refs: Record<string, unknown>,
+  ) => Template;
   runtime?: (props: any, model: any, refs: any) => Cleanup;
 }>;
 
@@ -87,32 +92,27 @@ export function instance(
   sources: Readonly<Record<string, Source<unknown>>>,
   onCreate?: (block: Block) => void,
 ): Fragment {
-  const { runtime, template } = component;
+  const { runtime } = component;
 
   return {
-    create(outer, hydration, item) {
+    create(outer, row) {
       const props = createProps(sources);
+      const readModel = () => createModel(component, props, outer.mount.use);
 
       try {
-        const model = createModel(component, props, outer.mount.use);
-        let refs: unknown;
+        const model = readModel();
+        const refs: Record<string, unknown> = {};
+        const block = createBlock(
+          (inner) => component.view(inner, props, model, refs),
+          outer,
+          row,
+        );
 
-        const create = (walk: typeof hydration) =>
-          createBlock(
-            template,
-            (inner) => {
-              refs = component.connect(inner, props, model);
-            },
-            outer,
-            walk,
-            item,
-          );
-
-        const block = hydration
-          ? hydration.repair(template, create)
-          : create(undefined);
-
-        onCreate?.(block);
+        if (onCreate) {
+          block.onMade(() => {
+            onCreate(block);
+          });
+        }
 
         if (runtime) {
           const start = () => {
@@ -138,9 +138,7 @@ export function instance(
         return block;
       } catch (error) {
         // What `init` got and read decided what the view did.
-        outer.mount.noteFailedRead(() =>
-          createModel(component, props, outer.mount.use),
-        );
+        outer.mount.noteFailedRead(readModel);
         throw error;
       }
     },

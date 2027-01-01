@@ -1,13 +1,8 @@
 import type {
-  Hole,
-  PropertyHole,
-  Template,
-  TemplateContent,
-} from '@opastinjs/parts';
-import type {
   Block,
   BrowserComponent,
   ServerComponent,
+  Template,
 } from '../../src/generated.ts';
 import type {
   Cleanup,
@@ -18,6 +13,13 @@ import type {
   PropSignals,
   Use,
 } from '../../src/index.ts';
+import {
+  join,
+  joinValues,
+  type HoleKind,
+  type Literal,
+  type PropertyHole,
+} from './connect.ts';
 
 /** A component as the compiler writes it for each of its two targets. */
 export type Compiled<P> = Readonly<{
@@ -28,9 +30,36 @@ export type Compiled<P> = Readonly<{
 // oxlint-disable-next-line typescript/no-invalid-void-type -- without refs, `connect` returns nothing
 type NoRefs = void;
 
+/** A component in the form that the compiler writes. */
+export function compile<P = {}, M extends object = {}, R = {}>(
+  server: Readonly<{
+    init?: (props: P, use: Use) => M;
+    view: (props: P, model: ModelValues<M>, use: Use) => Template;
+  }>,
+  browser: Readonly<{
+    init?: (props: P, use: Use) => M;
+    view: (
+      block: Block,
+      props: PropSignals<P>,
+      model: ModelSignals<M>,
+      refs: Record<string, unknown>,
+    ) => Template;
+    runtime?: (
+      props: PropSignals<P>,
+      model: ModelSignals<M>,
+      refs: LiveRefs<R>,
+    ) => Cleanup;
+  }>,
+): Compiled<P> {
+  return {
+    server: server as unknown as Component<P>,
+    browser: browser as unknown as Component<P>,
+  };
+}
+
 /** What a test writes by hand in place of the compiler, side by side. */
 export type Definition<P, M extends object, R> = Readonly<{
-  template: Template;
+  template: Literal;
   init?: (props: P, use: Use) => M;
   /** The values of the template's holes on the server. */
   view: (props: P, model: ModelValues<M>, use: Use) => readonly unknown[];
@@ -53,18 +82,19 @@ export function define<P = {}, M extends object = {}, R = {}>({
   connect,
   runtime,
 }: Definition<P, M, R>): Compiled<P> {
-  const server: ServerComponent = {
-    init,
-    view: (props, model, use): TemplateContent => ({
-      template,
-      values: view(props, model, use),
-    }),
-  };
-  const browser: BrowserComponent = { template, init, connect, runtime };
-  return {
-    server: server as unknown as Component<P>,
-    browser: browser as unknown as Component<P>,
-  };
+  return compile<P, M, R>(
+    {
+      ...(init && { init }),
+      view: (props, model, use) =>
+        joinValues(template, view(props, model, use)),
+    },
+    {
+      ...(init && { init }),
+      view: (block, props, model, refs) =>
+        join(template, block, () => connect(block, props, model), refs),
+      ...(runtime && { runtime }),
+    },
+  );
 }
 
 /** The component as another one's generated code uses it. */
@@ -90,17 +120,17 @@ export function withModel<P>(
 /** A template from its static HTML, with a hole at each interpolation. */
 export function html(
   chunks: TemplateStringsArray,
-  ...holes: readonly Hole[]
-): Template {
+  ...holes: readonly HoleKind[]
+): Literal {
   return { chunks, holes };
 }
 
-export const CONTENT: Hole = { kind: 'content' };
-export const PLACE: Hole = { kind: 'place' };
-export const REF: Hole = { kind: 'ref' };
+export const CONTENT: HoleKind = { kind: 'content' };
+export const PLACE: HoleKind = { kind: 'place' };
+export const REF: HoleKind = { kind: 'ref' };
 
 /** A view that is one place: text, a condition, a list or another component. */
-export const ONLY_PLACE: Template = html`${PLACE}`;
+export const ONLY_PLACE: Literal = html`${PLACE}`;
 
 export const VALUE: PropertyHole = {
   kind: 'property',
@@ -123,6 +153,6 @@ export const SELECTED: PropertyHole = {
   editable: true,
 };
 
-export function attributeHole(name: string): Hole {
+export function attributeHole(name: string): HoleKind {
   return { kind: 'attribute', name };
 }

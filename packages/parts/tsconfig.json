@@ -1,12 +1,13 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // The parts share methods that a caller has no use for.
-    "stripInternal": true
+    // The examples import the package by its name, as a user does.
+    "paths": { "@opastinjs/parts": ["./src/index.ts"] }
   },
   "include": [
     "./src/**/*",
     "./tests/**/*",
+    "./examples/**/*",
     "./eslint.config.ts",
     "./tsdown.config.ts",
     "./vitest.config.ts"

@@ -1,35 +1,48 @@
+import { createGroup, type TemplateGroup } from './group.ts';
+import { OrderedWriter } from './ordered-writer.ts';
 import { removeNodes, type NodeRange, type Place } from './place.ts';
-import type { ServerCursor } from './server-cursor.ts';
-import type { Group, TemplateNodes } from './template-nodes.ts';
+import type { ListHole, Row } from './template.ts';
 
-/** One row of a list. Its template has any number of roots. */
-export interface Row<T> extends Group {
-  /** Takes the item that has the row's key now. */
-  update(item: T): void;
-}
-
-/**
- * Makes a row: from the server's nodes when there is a cursor, and fresh
- * otherwise.
- */
-export type RowFactory<T> = (item: T, cursor?: ServerCursor) => Row<T>;
-
-type KeyedRow<T> = Readonly<{
-  key: unknown;
-  row: Row<T>;
-}> & {
+type KeyedRow = Readonly<{ group: TemplateGroup }> & {
   /** The position before the current write, or -1 when the row isn't in place. */
   index: number;
 };
 
-function addRow<T>(
-  rowsByKey: Map<unknown, KeyedRow<T>>,
-  key: unknown,
-  row: Row<T>,
-): KeyedRow<T> {
-  const keyed = { key, row, index: -1 };
-  rowsByKey.set(key, keyed);
-  return keyed;
+function isSameRow(row: KeyedRow, { key, chunks }: Row): boolean {
+  const { template } = row.group;
+  return template.key === key && template.chunks === chunks;
+}
+
+/**
+ * Finds the rows between the ones that stay at the start and at the end, because most
+ * writes change few rows. Only the rows between them are looked up by key.
+ */
+function findChange(
+  before: readonly KeyedRow[],
+  templates: readonly Row[],
+): Readonly<{ start: number; endBefore: number; endAfter: number }> {
+  let start = 0;
+  let endBefore = before.length;
+  let endAfter = templates.length;
+
+  while (
+    start < endBefore &&
+    start < endAfter &&
+    isSameRow(before[start]!, templates[start]!)
+  ) {
+    start += 1;
+  }
+
+  while (
+    endBefore > start &&
+    endAfter > start &&
+    isSameRow(before[endBefore - 1]!, templates[endAfter - 1]!)
+  ) {
+    endBefore -= 1;
+    endAfter -= 1;
+  }
+
+  return { start, endBefore, endAfter };
 }
 
 /**
@@ -37,7 +50,7 @@ function addRow<T>(
  * write, and gives every other row the index of a new one. So the fewest possible
  * rows move, and a row that stays keeps the focus.
  */
-function releaseMovedRows(rows: ReadonlyArray<KeyedRow<unknown>>): void {
+function releaseMovedRows(rows: readonly KeyedRow[]): void {
   // For each length, the position of the row with the lowest index that ends a
   // sequence of that length.
   const ends: number[] = [];
@@ -79,57 +92,27 @@ function releaseMovedRows(rows: ReadonlyArray<KeyedRow<unknown>>): void {
   }
 }
 
-/** Inserts the nodes of a new row, or moves the ones of a row in the document. */
-function insertNodes(
-  parent: Node,
-  nodes: TemplateNodes,
-  before: ChildNode | null,
-): void {
-  // A getter, when the nodes came from the server.
-  const { root } = nodes;
-
-  // The fragment of several roots is empty after they were inserted once.
-  if (root instanceof Element || root?.firstChild) {
-    parent.insertBefore(root, before);
-    return;
-  }
-
-  // Getters, and a move changes the neighbors.
-  const { first, last } = nodes;
-  let node = first;
-
-  while (node !== last) {
-    const next = node.nextSibling!;
-    parent.insertBefore(node, before);
-    node = next;
-  }
-
-  parent.insertBefore(last, before);
-}
-
 /**
- * Inserts each row that isn't in place before the next one that is.
+ * Inserts each row that isn't in place. At least one row is.
  *
- * @param end - The node after the list.
+ * @param isEnded - Whether code of a row that was inserted has ended the list.
  */
-function insertRows(
-  parent: Node,
-  rows: ReadonlyArray<KeyedRow<unknown>>,
-  end: ChildNode | null,
-): void {
-  let next = 0;
+function insertRows(rows: readonly KeyedRow[], isEnded: () => boolean): void {
+  const { first } = rows.find(({ index }) => index >= 0)!.group;
+  const parent = first.parentNode!;
+  // The rows before the first one are not in place yet.
+  const outside = first.previousSibling;
 
   for (let position = 0; position < rows.length; position++) {
-    if (rows[position]!.index < 0) {
-      while (next < rows.length && (next < position || rows[next]!.index < 0)) {
-        next += 1;
-      }
+    if (isEnded()) {
+      return;
+    }
 
-      insertNodes(
-        parent,
-        rows[position]!.row.nodes,
-        rows[next]?.row.nodes.first ?? end,
-      );
+    const { group, index } = rows[position]!;
+
+    if (index < 0) {
+      const previous = position > 0 ? rows[position - 1]!.group.last : outside;
+      group.insert(parent, previous ? previous.nextSibling : parent.firstChild);
     }
   }
 }
@@ -137,150 +120,203 @@ function insertRows(
 /**
  * Writes a list of rows into a place. A row whose key stays keeps its elements, and
  * the fewest possible rows move.
- *
- * Two rows never have the same key.
  */
-export class ListPart<T> {
+export class ListPart extends OrderedWriter<readonly Row[]> {
   readonly #place: Place;
-  readonly #getKey: (item: T) => unknown;
-  readonly #create: RowFactory<T>;
-  #rows: ReadonlyArray<KeyedRow<T>> = [];
-  #rowsByKey: ReadonlyMap<unknown, KeyedRow<T>> = new Map();
-  /** The place reads the rows that the list has at that moment. */
+  /**
+   * While the list writes, the rows that stay where they are, or all new ones. So
+   * {@link #range} has an end at each side that is in place, whatever code runs.
+   */
+  #rows: readonly KeyedRow[] = [];
   readonly #range: NodeRange;
 
   constructor(
     place: Place,
-    getKey: (item: T) => unknown,
-    create: RowFactory<T>,
+    _hole: ListHole,
+    _value?: readonly Row[],
+    groups: readonly TemplateGroup[] = [],
   ) {
+    super();
     this.#place = place;
-    this.#getKey = getKey;
-    this.#create = create;
     const getRows = () => this.#rows;
     this.#range = {
       get first() {
-        return getRows()[0]!.row.nodes.first;
+        return getRows()[0]!.group.first;
       },
       get last() {
-        return getRows().at(-1)!.row.nodes.last;
+        return getRows().at(-1)!.group.last;
       },
     };
+
+    if (groups.length > 0) {
+      this.#keep(groups.map((group) => ({ group, index: -1 })));
+      place.adopt(this.#range);
+    }
+  }
+
+  [Symbol.dispose](): void {
+    this.finish();
   }
 
   /**
-   * Takes the server's nodes. The function for a row gets the cursor.
-   *
-   * When it throws, the caller disposes of every group that it made in this
-   * hydration, also of the rows that were finished before. `dispose()` of this
-   * list doesn't reach them.
+   * Updates the rows that stay, makes the new ones, and removes the others. When a new
+   * row throws, the place keeps its rows, and the other new ones have ended. Rows that
+   * stay may have their new values already.
    */
-  hydrate(items: readonly T[], cursor: ServerCursor): void {
-    const rowsByKey = new Map<unknown, KeyedRow<T>>();
-
-    this.#keep(
-      items.map((item) => {
-        const row = cursor.group((server) => this.#create(item, server));
-        return addRow(rowsByKey, this.#getKey(item), row);
-      }),
-      rowsByKey,
-    );
-    this.#place.adopt(items.length > 0 ? this.#range : cursor.empty());
-  }
-
-  /**
-   * Updates the rows whose keys stay, makes the new ones, and removes the others.
-   * When the function for a row throws, the place keeps its rows, the other new
-   * rows are disposed of, and the next write works as usual. Rows that stay may
-   * have their new items already.
-   */
-  write(items: readonly T[]): void {
+  protected override apply(templates: readonly Row[]): void {
     const before = this.#rows;
-    const rowsByKey = new Map<unknown, KeyedRow<T>>();
-    let removed: ReadonlyArray<KeyedRow<T>> = [];
+    const { start, endBefore, endAfter } = findChange(before, templates);
+    const middle = new Map<unknown, KeyedRow>();
+
+    if (endAfter > start) {
+      for (let index = start; index < endBefore; index++) {
+        const row = before[index]!;
+        middle.set(row.group.template.key, row);
+      }
+    }
+
+    /** Which of the rows in the map stay. */
+    const isKept: boolean[] = [];
+    const rows: KeyedRow[] = [];
     let kept = 0;
     let lastIndex = -1;
     let isOrdered = true;
-    const rows: Array<KeyedRow<T>> = [];
 
     try {
-      for (const item of items) {
-        const key = this.#getKey(item);
-        const current = this.#rowsByKey.get(key);
+      for (let position = 0; position < templates.length; position++) {
+        const template = templates[position]!;
+        const isMiddle = position >= start && position < endAfter;
+        let row = isMiddle
+          ? middle.get(template.key)
+          : before[
+              position < start ? position : position - endAfter + endBefore
+            ];
 
-        if (current) {
-          current.row.update(item);
-          rowsByKey.set(key, current);
-          rows.push(current);
+        if (row?.group.template.chunks === template.chunks) {
+          // A caller can keep the template of a row that hasn't changed.
+          if (row.group.template !== template) {
+            row.group.write(template);
+          }
+
+          if (isMiddle) {
+            isKept[row.index - start] = true;
+          }
+
           kept += 1;
-          isOrdered &&= current.index > lastIndex;
-          lastIndex = current.index;
+          isOrdered &&= row.index > lastIndex;
+          lastIndex = row.index;
         } else {
-          rows.push(addRow(rowsByKey, key, this.#create(item)));
+          row = { group: createGroup(template), index: -1 };
+        }
+
+        rows.push(row);
+
+        if (this.isEnded) {
+          break;
         }
       }
     } catch (error) {
       // Only the list knows the rows that it has made for this write.
-      for (const { index, row } of rows) {
+      for (const { group, index } of rows) {
         if (index < 0) {
-          row.dispose();
+          group.finish();
         }
       }
 
       throw error;
     }
 
-    if (kept > 0) {
-      const { first, last } = this.#range;
-      const parent = first.parentNode!;
-      // Read before the last row may go.
-      const end = last.nextSibling;
+    const removed = before
+      .slice(start, endBefore)
+      .filter((_, index) => !isKept[index]);
 
-      if (kept < before.length) {
-        removed = before.filter(({ key }) => !rowsByKey.has(key));
+    if (!this.isEnded) {
+      if (kept === 0) {
+        this.#replaceAll(rows);
+      } else {
+        this.#replaceSome(rows, removed, isOrdered);
+      }
+    }
 
-        for (const { row } of removed) {
-          removeNodes(row.nodes.first, row.nodes.last);
+    if (this.isEnded) {
+      // What ended the list didn't know every row that was in the document.
+      this.#place.remove();
+
+      for (const { group } of [...before, ...rows]) {
+        removeNodes(group.first, group.last);
+        group.finish();
+      }
+
+      return;
+    }
+
+    this.#keep(rows);
+
+    for (const { group } of removed) {
+      group.finish();
+    }
+  }
+
+  protected override end(): void {
+    for (const { group } of this.#rows) {
+      group.finish();
+    }
+  }
+
+  #replaceAll(rows: readonly KeyedRow[]): void {
+    if (rows.length === 0) {
+      if (this.#rows.length > 0) {
+        this.#place.show('', false);
+      }
+
+      return;
+    }
+
+    const { first, last } = this.#place;
+    const fragment = document.createDocumentFragment();
+
+    for (const { group } of rows) {
+      group.insert(fragment);
+    }
+
+    this.#rows = rows;
+    this.#place.replace(first, last, fragment, this.#range);
+  }
+
+  /** Removes the rows that go, and puts the others in order around the ones that stay. */
+  #replaceSome(
+    rows: readonly KeyedRow[],
+    removed: readonly KeyedRow[],
+    isOrdered: boolean,
+  ): void {
+    if (removed.length > 0) {
+      const gone = new Set(removed);
+      this.#rows = this.#rows.filter((row) => !gone.has(row));
+
+      for (const { group } of removed) {
+        removeNodes(group.first, group.last);
+      }
+    }
+
+    if (!isOrdered) {
+      releaseMovedRows(rows);
+      this.#rows = rows.filter(({ index }) => index >= 0);
+    }
+
+    if (this.#rows.length < rows.length) {
+      try {
+        insertRows(rows, () => this.isEnded);
+      } catch (error) {
+        // A listener for `blur` of a moved row can remove the row after it.
+        if (!this.isEnded) {
+          throw error;
         }
       }
-
-      if (!isOrdered) {
-        releaseMovedRows(rows);
-      }
-
-      insertRows(parent, rows, end);
-    } else {
-      removed = before;
-
-      if (rows.length > 0) {
-        this.#place.replace(this.#range, (parent, before) => {
-          insertRows(parent, rows, before);
-        });
-      } else if (before.length > 0) {
-        this.#place.clear();
-      }
-    }
-
-    this.#keep(rows, rowsByKey);
-
-    for (const { row } of removed) {
-      row.dispose();
     }
   }
 
-  /** Tells every row, when the place itself goes away. */
-  dispose(): void {
-    for (const { row } of this.#rows) {
-      row.dispose();
-    }
-  }
-
-  #keep(
-    rows: ReadonlyArray<KeyedRow<T>>,
-    rowsByKey: ReadonlyMap<unknown, KeyedRow<T>>,
-  ): void {
+  #keep(rows: readonly KeyedRow[]): void {
     this.#rows = rows;
-    this.#rowsByKey = rowsByKey;
 
     for (let index = 0; index < rows.length; index++) {
       rows[index]!.index = index;

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { CONTENT, PLACE } from './support/holes.ts';
-import type { Item, Value } from './support/instance.ts';
+import type { Item, Value } from './support/item.ts';
 import {
   areSameNodes,
   describeNodes,
@@ -79,12 +79,12 @@ describe.each([
     ['rendered fresh', renderFresh],
     ['hydrated', hydrateServer],
   ])('should be %s and updated', (_, render) => {
-    const { host, instance } = render(models[0]!);
+    const { host, update } = render(models[0]!);
 
     for (const model of models) {
       const expected = describeNodes(parseServer(model));
       expect(describeNodes(render(model).host)).toEqual(expected);
-      instance.update(model);
+      update(model);
       expect(describeNodes(host)).toEqual(expected);
       document.body.replaceChildren(host);
     }
@@ -100,9 +100,9 @@ describe.each([
         keys.map((key) => ({ template: THREE, values: [key, key], key })),
       ],
     });
-    const { host, instance } = render(list([1, 2, 3]));
+    const { host, update } = render(list([1, 2, 3]));
     const elements = [...host.querySelectorAll('dt, dd')];
-    instance.update(list([3, 1, 2]));
+    update(list([3, 1, 2]));
     expect(
       areSameNodes(
         [...host.querySelectorAll('dt, dd')],

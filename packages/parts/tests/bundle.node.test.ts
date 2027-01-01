@@ -22,8 +22,8 @@ function runInNode(script: string): Promise<string> {
   });
 }
 
-/** The code that a consumer's bundle has when it uses only these exports. */
-async function bundle(...names: readonly string[]): Promise<string> {
+/** The code that a consumer's bundle has for a module. */
+async function bundle(code: string): Promise<string> {
   const build = await rolldown({
     input: 'consumer',
     plugins: [
@@ -33,9 +33,7 @@ async function bundle(...names: readonly string[]): Promise<string> {
           return id === 'consumer' ? id : null;
         },
         load(id) {
-          return id === 'consumer'
-            ? `export { ${names.join(', ')} } from ${JSON.stringify(ENTRY)};`
-            : null;
+          return id === 'consumer' ? code : null;
         },
       },
     ],
@@ -48,31 +46,53 @@ async function bundle(...names: readonly string[]): Promise<string> {
 describe('the built entry', () => {
   it('should load and render a string in Node without a DOM', async () => {
     const script = `
-      const { renderToString } = await import(${JSON.stringify(BUILD)});
-      const template = { chunks: ['<b>', '</b>'], holes: [{ kind: 'content' }] };
-      console.log(typeof document, renderToString({ template, values: ['<'] }));
+      const { content, html, renderToString } = await import(${JSON.stringify(BUILD)});
+      console.log(typeof document, renderToString(html\`<b>\${content('<')}</b>\`));
     `;
     expect(await runInNode(script)).toBe('undefined <b>&lt;</b>\n');
   });
 });
 
+const from = JSON.stringify(ENTRY);
+
 describe('a bundle', () => {
-  it('should have no browser code when it only renders a string', async () => {
-    const code = await bundle('renderToString');
-    expect(code).toContain('&lt;');
-    expect(code).not.toMatch(/document|WeakMap|Node\b|class /u);
+  it('should have only the classes that its templates name', async () => {
+    const code = await bundle(`
+      import { content, create, html } from ${from};
+      export const show = (text) => create(html\`<p>\${content(text)}</p>\`);
+    `);
+    expect(code).toContain('ContentPart = class');
+    expect(code).not.toMatch(
+      /(?:AttributePart|PropertyPart|ListPart|Mismatch) = class|"&lt;"/u,
+    );
   });
 
-  it('should have no escaping code when it only attaches', async () => {
-    const code = await bundle(
-      'ServerCursor',
-      'ServerNodes',
-      'AttributePart',
-      'PropertyPart',
-      'ContentPart',
-      'ListPart',
+  it('should have the comparison when it hydrates', async () => {
+    const code = await bundle(`
+      import { content, html, hydrate } from ${from};
+      export const show = (host, text) => hydrate(host, html\`<p>\${content(text)}</p>\`);
+    `);
+    expect(code).toContain('Mismatch');
+    expect(code).not.toMatch(
+      /(?:AttributePart|PropertyPart|ListPart) = class|"&lt;"/u,
     );
-    expect(code).toContain('ServerNodes');
-    expect(code).not.toMatch(/&lt;|importNode/u);
+  });
+
+  it('should have nothing of a template that nothing uses', async () => {
+    const code = await bundle(`
+      import { content, html, list, renderToString } from ${from};
+      const unused = (rows) => html\`<ul>\${list(rows)}</ul>\`;
+      export const show = (text) => renderToString(html\`<p>\${content(text)}</p>\`);
+    `);
+    expect(code).toContain('ContentPart = class');
+    expect(code).not.toMatch(/<ul>|(?:ListPart|Mismatch) = class/u);
+  });
+
+  it('should have no browser code when it only takes the string', async () => {
+    const code = await bundle(`export { renderToString } from ${from};`);
+    expect(code).toContain('&lt;');
+    expect(code).not.toMatch(
+      /document\.|WeakMap|instanceof Node|Part = class/u,
+    );
   });
 });

@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { effect, mount } from '../src/index.ts';
+import { batch, signal, type Signal } from '../src/signals.ts';
 import {
   attribute,
   content,
@@ -9,9 +11,7 @@ import {
   property,
   type Block,
   type PropertyHole,
-} from '../src/generated.ts';
-import { effect, mount } from '../src/index.ts';
-import { batch, signal, type Signal } from '../src/signals.ts';
+} from './support/connect.ts';
 import {
   attributeHole,
   CONTENT,

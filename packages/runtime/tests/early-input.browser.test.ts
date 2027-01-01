@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { hydrate, renderToString } from '../src/index.ts';
+import { signal } from '../src/signals.ts';
 import {
   attribute,
   content,
@@ -9,9 +11,7 @@ import {
   property,
   renderComponent,
   type PropertyHole,
-} from '../src/generated.ts';
-import { hydrate, renderToString } from '../src/index.ts';
-import { signal } from '../src/signals.ts';
+} from './support/connect.ts';
 import {
   attributeHole,
   CHECKED,

@@ -1,3 +1,4 @@
+import type { Group } from '@opastinjs/parts';
 import { createUse, type Provided, type Use } from './context.ts';
 import { Scope, type Block, type Mount } from './scope.ts';
 import { batch, untracked } from './signals.ts';
@@ -56,7 +57,7 @@ export class Root implements Mount {
   start(block: Block, run: () => void): void {
     if (this.#waiting) {
       this.#waiting.push(() => {
-        // A repair drops what the first attempt has made.
+        // Another `runtime` may have ended it.
         if (!block.ended) {
           run();
         }
@@ -88,15 +89,13 @@ export class Root implements Mount {
    *
    * It runs inside `untracked`, because each `runtime` and each listener reads signals.
    *
+   * @param group - The nodes of the whole view.
    * @param changed - The elements that the user changed before.
    * @returns A function that ends every instance and empties the host.
    */
-  run(changed: readonly Element[] = []): () => void {
+  run(group: Group, changed: readonly Element[] = []): () => void {
     const waiting = this.#waiting!;
     this.#waiting = null;
-    // A repair leaves what its first attempt read.
-    this.#failedReads = [];
-
     for (const run of waiting) {
       run();
     }
@@ -120,6 +119,7 @@ export class Root implements Mount {
       listening.abort();
       batch(() => {
         untracked(() => {
+          group[Symbol.dispose]();
           this.#host.replaceChildren();
           this.scope.end();
         });

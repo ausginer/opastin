@@ -1,0 +1,16 @@
+                                         before     now          no repair  no row rule
+creates, with a list                       2523    3075   +552 
+creates, without a list                    1912    2200   +288 
+creates and hydrates, with a list          3140    4395  +1255     4159     4316
+creates and hydrates, without a list       2542    3542  +1000     3299     3463
+hydrates, with a list                      2825    4363  +1538     4123     4286
+hydrates, without a list                   2195    3510  +1315     3269     3432
+renders a string                            687    3441  +2754 
+runtime: mount                             2556    3158   +602 
+runtime: mount, a view with text           3001    3687   +686 
+runtime: mount, every kind of hole         4408    5414  +1006 
+runtime: hydrate                           3821    4614   +793     4370     4535
+runtime: hydrate, a view with text         3869    5090  +1221     4837     5018
+runtime: hydrate, every kind of hole       5224    6766  +1542     6521     6685
+runtime: renderToString                    1078     777   -301 
+runtime: renderToString, components        1154    3576  +2422 

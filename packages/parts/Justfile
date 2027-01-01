@@ -44,3 +44,7 @@ lint-fix *FILES:
 # Weigh the build (builds first: Size Limit weighs built output)
 size *ARGS: build
     size-limit {{ ARGS }}
+
+# Serve the example: a page that uses this package alone
+demo: build
+    node examples/shopping/server.ts

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { signal, type Signal } from '../src/signals.ts';
 import {
   content,
   fragment,
@@ -6,8 +7,7 @@ import {
   keyed,
   list,
   renderComponent,
-} from '../src/generated.ts';
-import { signal, type Signal } from '../src/signals.ts';
+} from './support/connect.ts';
 import {
   CONTENT,
   define,

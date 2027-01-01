@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { effect } from '../src/index.ts';
+import { batch, signal, type ReadonlySignal } from '../src/signals.ts';
 import {
   content,
   fragment,
@@ -6,9 +8,7 @@ import {
   list,
   renderComponent,
   type Block,
-} from '../src/generated.ts';
-import { effect } from '../src/index.ts';
-import { batch, signal, type ReadonlySignal } from '../src/signals.ts';
+} from './support/connect.ts';
 import {
   CONTENT,
   define,

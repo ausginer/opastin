@@ -1,7 +1,9 @@
-import { FreshNodes, type ServerNodes, type Template } from '@opastinjs/parts';
-import type { Hydration } from './hydration.ts';
+import type { Template } from '@opastinjs/parts';
 import { Block, type Scope } from './scope.ts';
 import type { Signal } from './signals.ts';
+
+/** What the list gives to a row. */
+export type RowOptions = Readonly<{ key: unknown; item: Signal<unknown> }>;
 
 /**
  * Makes one piece of a view, as often as it is shown. A place keeps what it shows
@@ -9,57 +11,41 @@ import type { Signal } from './signals.ts';
  */
 export type Fragment = Readonly<{
   /**
-   * @param hydration - Gives the server's nodes. Without it, the nodes are new.
-   * @param item - The item of a row.
+   * Reads the sources, and makes no node. The nodes come when a place gets the template
+   * of the block.
    */
-  create: (
-    outer: Scope,
-    hydration?: Hydration,
-    item?: Signal<unknown>,
-  ) => Block;
+  create: (outer: Scope, row?: RowOptions) => Block;
 }>;
 
 /**
- * Makes the nodes of a template and connects its holes. When that throws, everything
- * that was made has ended.
+ * Makes a block. When that throws, everything that was made has ended.
+ *
+ * @param render - Returns the literal, with a hole of the block at each place.
  */
 export function createBlock(
-  template: Template,
-  connect: (block: Block) => void,
+  render: (block: Block) => Template,
   outer: Scope,
-  hydration?: Hydration,
-  item?: Signal<unknown>,
+  row?: RowOptions,
 ): Block {
-  const nodes = hydration?.createNodes(template) ?? new FreshNodes(template);
-  const block = new Block(outer, nodes, hydration, item);
+  const block = new Block(outer, row);
 
   try {
-    connect(block);
-
-    if (hydration) {
-      // Compares what comes after the last hole.
-      (nodes as ServerNodes).end();
-    }
+    block.render(render);
   } catch (error) {
     block.end();
     throw error;
   }
 
-  block.finishHydration();
   return block;
 }
 
 /**
  * A fragment with a template of its own.
  *
- * @param connect - Connects each hole, in the order of the template.
+ * @param render - Returns the literal, with a hole of the block at each place.
  */
-export function fragment(
-  template: Template,
-  connect: (block: Block) => void,
-): Fragment {
+export function fragment(render: (block: Block) => Template): Fragment {
   return {
-    create: (outer, hydration, item) =>
-      createBlock(template, connect, outer, hydration, item),
+    create: (outer, row) => createBlock(render, outer, row),
   };
 }

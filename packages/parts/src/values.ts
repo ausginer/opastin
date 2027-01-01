@@ -18,3 +18,16 @@ export function toAttribute(value: AttributeValue): string | null {
       ? ''
       : String(value);
 }
+
+/** Writes an attribute, or removes it. */
+export function writeAttribute(
+  element: Element,
+  name: string,
+  text: string | null,
+): void {
+  if (text === null) {
+    element.removeAttribute(name);
+  } else {
+    element.setAttribute(name, text);
+  }
+}

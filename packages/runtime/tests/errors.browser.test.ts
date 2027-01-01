@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
+import { effect, hydrate, mount } from '../src/index.ts';
+import { batch, engineEffect, signal, subscribeTo } from '../src/signals.ts';
 import {
   content,
   fragment,
@@ -7,10 +9,8 @@ import {
   property,
   type Block,
   type PropertyHole,
-  type Template,
-} from '../src/generated.ts';
-import { effect, hydrate, mount } from '../src/index.ts';
-import { batch, engineEffect, signal, subscribeTo } from '../src/signals.ts';
+  type Literal,
+} from './support/connect.ts';
 import {
   CONTENT,
   define,
@@ -42,7 +42,7 @@ const fail = (message: string): never => {
 
 /** A component that only the browser renders. */
 const defineView = (
-  template: Template,
+  template: Literal,
   connect: (block: Block) => void,
 ): Compiled<{}> => define({ template, view: () => [], connect });
 

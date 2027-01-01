@@ -1,29 +1,29 @@
-export { AttributePart } from './attribute-part.ts';
+export { create, type Group } from './group.ts';
+export { attribute, content, element, list, property } from './holes.ts';
+export { hydrate } from './hydrate.ts';
+export { Mismatch, type Difference } from './mismatch.ts';
+export { renderToString } from './render-to-string.ts';
 export {
-  ContentPart,
+  html,
+  keyed,
+  setup,
+  type AttributeHole,
   type Content,
-  type GroupFactory,
-} from './content-part.ts';
-export { FreshNodes } from './fresh-nodes.ts';
-export { ListPart, type Row, type RowFactory } from './list-part.ts';
-export { Mismatch } from './mismatch.ts';
-export type { NodeRange, Place } from './place.ts';
-export { PropertyPart } from './property-part.ts';
-export {
-  renderToString,
-  type PlaceContent,
-  type TemplateContent,
-} from './render-to-string.ts';
-export { ServerCursor } from './server-cursor.ts';
-export { ServerNodes } from './server-nodes.ts';
-export type { Group, TemplateNodes } from './template-nodes.ts';
-export type {
-  AttributeHole,
-  ContentHole,
-  Hole,
-  PlaceHole,
-  PropertyHole,
-  RefHole,
-  Template,
+  type ContentHole,
+  type Created,
+  type ElementHole,
+  type Hole,
+  type ListHole,
+  type Part,
+  type PartClass,
+  type PartHole,
+  type PartsOf,
+  type PropertyHole,
+  type ServerForm,
+  type Row,
+  type Setup,
+  type Template,
+  type UnwrittenProperty,
+  type WrittenProperty,
 } from './template.ts';
 export type { AttributeValue, TextValue } from './values.ts';

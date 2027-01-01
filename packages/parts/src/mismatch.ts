@@ -1,9 +1,8 @@
-import { toAttribute, type AttributeValue } from './values.ts';
-
 /**
- * The server's HTML isn't what the template and its values give. Hydration throws
- * it before it has changed an element, and repairs nothing: the caller decides
- * how much to render again.
+ * The server's HTML isn't what the template and its values give.
+ *
+ * `hydrate` throws it when it can't make a part of the page again, and has changed no
+ * element then. In a {@link Difference}, it tells what was there.
  */
 export class Mismatch extends Error {
   constructor(expected: string, found: string) {
@@ -11,19 +10,28 @@ export class Mismatch extends Error {
   }
 }
 
-/** Throws when the server wrote another value into the attribute. */
-export function compareAttribute(
-  element: Element,
-  name: string,
-  value: AttributeValue,
-): void {
-  const expected = toAttribute(value);
-  const found = element.getAttribute(name);
-
-  if (found !== expected) {
-    throw new Mismatch(
-      `${name}=${JSON.stringify(expected)}`,
-      JSON.stringify(found),
-    );
-  }
-}
+/** Where the server's HTML differed, and what `hydrate` did. */
+export type Difference =
+  | Readonly<{
+      /**
+       * - `corrected`: an attribute, a property or the whole text of `element` has the
+       *   value of the template now.
+       * - `remade`: `element` is the new root of a template that was made again.
+       */
+      kind: 'corrected' | 'remade';
+      element: Element;
+      reason: Mismatch;
+    }>
+  | Readonly<{
+      /**
+       * The user can change `property`, and it had another value. That is the user's
+       * value, or an old one of the server.
+       *
+       * - `kept`: the element still has it.
+       * - `replaced`: the element has the value of the template, because something in
+       *   the same row of a list differed. The value may belong to another row.
+       */
+      kind: 'kept' | 'replaced';
+      element: Element;
+      property: string;
+    }>;

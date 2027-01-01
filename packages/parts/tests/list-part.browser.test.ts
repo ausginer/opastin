@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { CONTENT, INPUT_VALUE, PLACE } from './support/holes.ts';
-import type { Item } from './support/instance.ts';
+import type { Item } from './support/item.ts';
 import {
   areSameNodes,
   describeNodes,
@@ -85,8 +85,8 @@ describe.each([
   ])('%s', (_, render) => {
     it.each(CHANGES)('should give the order for %s', (...change) => {
       const [, before, after] = change;
-      const { host, instance } = render(list(before));
-      instance.update(list(after));
+      const { host, update } = render(list(before));
+      update(list(after));
       expect(describeNodes(host)).toEqual(
         describeNodes(parseServer(list(after))),
       );
@@ -94,11 +94,11 @@ describe.each([
 
     it.each(CHANGES)('should move the fewest rows for %s', (...change) => {
       const [, before, after, moved] = change;
-      const { host, instance } = render(list(before));
+      const { host, update } = render(list(before));
       const kept = before.filter((key) => after.includes(key));
       const elements = kept.map((key) => findRow(host, key));
       const changed = findMoved(host, () => {
-        instance.update(list(after));
+        update(list(after));
       });
       expect(
         areSameNodes(
@@ -113,10 +113,10 @@ describe.each([
   });
 
   it('should keep the focus in a row between replaced rows', () => {
-    const { host, instance } = renderFresh(list([1, 2, 3]));
+    const { host, update } = renderFresh(list([1, 2, 3]));
     const field = findRow(host, 2)!.querySelector('input')!;
     field.focus();
-    instance.update(list([4, 2, 5]));
+    update(list([4, 2, 5]));
     expect(document.activeElement).toBe(field);
   });
 
@@ -127,7 +127,7 @@ describe.each([
       seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
       return Math.floor((seed / 2_147_483_648) * limit);
     };
-    const { host, instance } = renderFresh(list(range(20)));
+    const { host, update } = renderFresh(list(range(20)));
     let elements = new Map<number, Element>();
 
     for (let round = 0; round < 50; round++) {
@@ -136,7 +136,7 @@ describe.each([
         .map((key) => [random(4) === 0 ? random(30) : key, key] as const)
         .toSorted(([a], [b]) => a - b)
         .map(([, key]) => key);
-      instance.update(list(keys));
+      update(list(keys));
       expect(describeNodes(host)).toEqual(
         describeNodes(parseServer(list(keys))),
       );
@@ -151,23 +151,23 @@ describe.each([
   });
 
   it('should tell a removed row once', () => {
-    const { instance, log } = renderFresh(list([1, 2, 3]));
-    instance.update(list([1, 3]));
-    instance.update(list([3, 1]));
-    expect(log.disposed.map(({ key }) => key)).toEqual([2]);
+    const { update, log } = renderFresh(list([1, 2, 3]));
+    update(list([1, 3]));
+    update(list([3, 1]));
+    expect(log.ended.map(({ key }) => key)).toEqual([2]);
   });
 
   it('should tell each row of a cleared list once', () => {
-    const { instance, log } = hydrateServer(list([1, 2]));
-    instance.update(list([]));
-    instance.update(list([]));
-    expect(log.disposed.map(({ key }) => key)).toEqual([1, 2]);
+    const { update, log } = hydrateServer(list([1, 2]));
+    update(list([]));
+    update(list([]));
+    expect(log.ended.map(({ key }) => key)).toEqual([1, 2]);
   });
 
   it('should tell each row once when all are replaced', () => {
-    const { instance, log } = renderFresh(list([1, 2]));
-    instance.update(list([3]));
-    expect(log.disposed.map(({ key }) => key)).toEqual([1, 2]);
+    const { update, log } = renderFresh(list([1, 2]));
+    update(list([3]));
+    expect(log.ended.map(({ key }) => key)).toEqual([1, 2]);
   });
 });
 
@@ -175,9 +175,9 @@ describe('a list in a template that is removed', () => {
   it('should tell each row once', () => {
     const template = html`<div>${CONTENT}</div>`;
     const list: Item = { template: AS_CONTENT, values: [[row(1), row(2)]] };
-    const { instance, log } = renderFresh({ template, values: [list] });
-    instance.update({ template, values: [null] });
-    expect(log.disposed.map(({ key }) => key)).toEqual([undefined, 1, 2]);
+    const { update, log } = renderFresh({ template, values: [list] });
+    update({ template, values: [null] });
+    expect(log.ended.map(({ key }) => key)).toEqual([1, 2, undefined]);
   });
 });
 
@@ -201,19 +201,19 @@ describe('a row that throws while it is made', () => {
       ],
       key: 9,
     };
-    const { host, instance, log } = render(list([row(1), row(2)]));
+    const { host, update, log } = render(list([row(1), row(2)]));
     const elements = [...host.querySelectorAll('li')];
 
     expect(() => {
-      instance.update(list([row(2), row(3), broken]));
+      update(list([row(2), row(3), broken]));
     }).toThrow(TypeError);
     expect(areSameNodes([...host.querySelectorAll('li')], elements)).toBe(true);
     // Row 3 was made, and never reached the document.
-    expect(log.disposed.map(({ key }) => key)).toEqual([3]);
+    expect(log.ended.map(({ key }) => key)).toEqual([3]);
 
     const next = list([row(3), row(2)]);
-    instance.update(next);
+    update(next);
     expect(describeNodes(host)).toEqual(describeNodes(parseServer(next)));
-    expect(log.disposed.map(({ key }) => key)).toEqual([3, 1]);
+    expect(log.ended.map(({ key }) => key)).toEqual([3, 1]);
   });
 });

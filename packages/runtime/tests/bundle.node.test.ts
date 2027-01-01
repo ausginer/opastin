@@ -48,10 +48,10 @@ describe('the built package', () => {
   it('should load and render a string in Node without a DOM', async () => {
     const script = `
       const { hydrate, mount, renderToString, stringifyProps } = await import(${JSON.stringify(build('index'))});
-      const { renderComponent } = await import(${JSON.stringify(build('generated'))});
-      const template = { chunks: ['<b>', '</b>'], holes: [{ kind: 'content' }] };
-      const child = { init: ({ name }) => ({ name }), view: (_, { name }) => ({ template, values: [name] }) };
-      const page = { view: (props, _, use) => ({ template, values: [renderComponent(child, props, use)] }) };
+      const { html, renderComponent, serverContent } = await import(${JSON.stringify(build('generated'))});
+      const bold = (value) => html\`<b>\${serverContent(value)}</b>\`;
+      const child = { init: ({ name }) => ({ name }), view: (_, { name }) => bold(name) };
+      const page = { view: (props, _, use) => bold(renderComponent(child, props, use)) };
       console.log(typeof document, typeof hydrate, typeof mount, renderToString(page, { name: '<' }), stringifyProps({ a: '</script>' }));
     `;
     expect(await runInNode(script)).toBe(
@@ -69,8 +69,8 @@ describe('the built package', () => {
 describe('a bundle', () => {
   it('should have no hydration when it only mounts', async () => {
     const code = await bundle(exportFrom('index', 'mount'));
-    expect(code).toContain('FreshNodes');
-    expect(code).not.toMatch(/Mismatch|ServerCursor|ServerNodes|&lt;/u);
+    expect(code).toContain('importNode');
+    expect(code).not.toMatch(/Mismatch = class|Walk = class|&lt;/u);
   });
 
   it('should have no hydration walk when it mounts a view with every kind of hole', async () => {
@@ -85,8 +85,8 @@ describe('a bundle', () => {
           'property',
         ),
     );
-    expect(code).toContain('ListPart');
-    expect(code).not.toMatch(/ServerCursor|ServerNodes|&lt;/u);
+    expect(code).toContain('ListPart = class');
+    expect(code).not.toMatch(/Mismatch = class|Walk = class|&lt;/u);
   });
 
   it('should have no browser code when it only renders a string', async () => {
@@ -95,6 +95,6 @@ describe('a bundle', () => {
         exportFrom('generated', 'renderComponent'),
     );
     expect(code).toContain('&lt;');
-    expect(code).not.toMatch(/document|effect|class /u);
+    expect(code).not.toMatch(/document\.|effect|WeakMap|Part = class/u);
   });
 });

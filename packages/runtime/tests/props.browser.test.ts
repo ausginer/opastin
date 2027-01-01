@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { effect, hydrate, renderToString } from '../src/index.ts';
+import { signal } from '../src/signals.ts';
 import {
   content,
   elementRef,
@@ -6,9 +8,7 @@ import {
   keyed,
   property,
   renderComponent,
-} from '../src/generated.ts';
-import { effect, hydrate, renderToString } from '../src/index.ts';
-import { signal } from '../src/signals.ts';
+} from './support/connect.ts';
 import {
   CONTENT,
   define,

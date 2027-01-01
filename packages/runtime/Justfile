@@ -44,3 +44,8 @@ lint-fix *FILES:
 # Weigh the build (builds first: Size Limit weighs built output)
 size *ARGS: build
     size-limit {{ ARGS }}
+
+# Serve the example: the reader of the tests
+demo:
+    cd ../parts && just build
+    node examples/reader/server.ts

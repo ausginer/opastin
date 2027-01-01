@@ -1,15 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { Mismatch, type PropertyHole } from '../src/index.ts';
 import {
   attribute,
   CHECKED,
   INPUT_VALUE,
   TEXTAREA_VALUE,
   unwritten,
+  type PropertyKind,
 } from './support/holes.ts';
-import type { Item } from './support/instance.ts';
+import type { Item } from './support/item.ts';
 import {
-  countElementChanges,
   html,
   hydrate,
   hydrateServer,
@@ -118,12 +117,12 @@ describe('a property that the server wrote', () => {
 });
 
 describe('a property that the user cannot change', () => {
-  const COUNT: PropertyHole = {
+  const COUNT: PropertyKind = {
     kind: 'property',
     name: 'count',
-    server: { attribute: 'count' },
+    attribute: 'count',
   };
-  const NOTE: PropertyHole = { kind: 'property', name: 'note', server: 'text' };
+  const NOTE: PropertyKind = { kind: 'property', name: 'note', text: true };
   const AS_ATTRIBUTE = html`<i${unwritten('data')}></i><b${COUNT}></b>`;
   const AS_TEXT = html`<i${unwritten('data')}></i><b>${NOTE}</b>`;
 
@@ -135,15 +134,19 @@ describe('a property that the user cannot change', () => {
     ['a longer text', AS_TEXT, 'old', 'ol'],
     ['a missing text', AS_TEXT, '', 'new'],
     ['a text where none should be', AS_TEXT, 'old', null],
-  ])('should be a mismatch with %s', (_, template, server, value) => {
+  ])('should be corrected with %s', (_, template, server, value) => {
     const host = parseServer({ template, values: [1, server] });
-    const changes = countElementChanges(host, () => {
-      expect(() => hydrate(host, { template, values: [1, value] })).toThrow(
-        Mismatch,
-      );
-    });
-    expect(changes).toBe(0);
-    expect(host.querySelector('i')).not.toHaveProperty('data');
+    const elements = [...host.children];
+    const { differences } = hydrate(host, { template, values: [1, value] });
+    const element = host.querySelector('b')!;
+    expect(Reflect.get(element, template === AS_TEXT ? 'note' : 'count')).toBe(
+      value,
+    );
+    expect(host.innerHTML.replaceAll(/data="[^"]*"/gu, '')).toBe(
+      parseServer({ template, values: [1, value] }).innerHTML,
+    );
+    expect([...host.children]).toEqual(elements);
+    expect(differences).toMatchObject([{ kind: 'corrected', element }]);
   });
 
   it.each([
@@ -170,15 +173,15 @@ describe('a value that its element limits', () => {
     ['fresh', renderFresh],
     ['hydrated', hydrateServer],
   ])('should fit the limits that come before it when %s', (_, render) => {
-    const { host, instance, log } = render(HIGH);
+    const { host, update, log } = render(HIGH);
     const field = host.querySelector('input')!;
     expect(field.value).toBe('160');
     expect(log.changed).toEqual([]);
 
     // Neither value fits the other limits.
-    instance.update(LOW);
+    update(LOW);
     expect(field.value).toBe('45');
-    instance.update(HIGH);
+    update(HIGH);
     expect(field.value).toBe('160');
   });
 });
@@ -186,7 +189,7 @@ describe('a value that its element limits', () => {
 describe('a property that the element writes into its attribute', () => {
   it('should keep the change of the user and be reported', () => {
     const item: Item = {
-      template: html`<details${{ ...CHECKED, name: 'open', server: { attribute: 'open' } }}><summary>a</summary></details>`,
+      template: html`<details${{ ...CHECKED, name: 'open', attribute: 'open' }}><summary>a</summary></details>`,
       values: [false],
     };
     const host = parseServer(item);
@@ -209,7 +212,7 @@ describe('a property that the server left out', () => {
   });
 
   it('should be set by hydration when the user can change it', () => {
-    const hole: PropertyHole = { ...unwritten('value'), editable: true };
+    const hole: PropertyKind = { ...unwritten('value'), editable: true };
     const { host } = hydrateServer({
       template: html`<user-value${hole}></user-value>`,
       values: ['a'],
@@ -227,33 +230,30 @@ describe('PropertyPart', () => {
     (name, template) => {
       const item: Item = { template, values: ['a'] };
 
-      for (const { host, instance } of [
-        renderFresh(item),
-        hydrateServer(item),
-      ]) {
+      for (const { host, update } of [renderFresh(item), hydrateServer(item)]) {
         const field = host.querySelector(name)!;
         field.value = 'typed';
-        instance.update(item);
+        update(item);
         expect(field.value).toBe('a');
       }
     },
   );
 
   it('should not write a value that the element has', () => {
-    const { host, instance } = hydrateServer({
+    const { host, update } = hydrateServer({
       template: CUSTOM,
       values: ['a'],
     });
     const element = host.querySelector<UserValue>('user-value')!;
     element.type('b');
-    instance.update({ template: CUSTOM, values: ['b'] });
+    update({ template: CUSTOM, values: ['b'] });
     expect(element.writes).toBe(0);
   });
 
   it('should not write the last value of another property again', () => {
     const template = html`<user-value${{ ...INPUT_VALUE, editable: false }}></user-value>`;
-    const { host, instance } = renderFresh({ template, values: ['a'] });
-    instance.update({ template, values: ['a'] });
+    const { host, update } = renderFresh({ template, values: ['a'] });
+    update({ template, values: ['a'] });
     expect(host.querySelector<UserValue>('user-value')!.writes).toBe(1);
   });
 });

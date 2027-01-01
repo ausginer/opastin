@@ -2,7 +2,7 @@
   "name": "@opastinjs/parts",
   "version": "0.1.0",
   "private": true,
-  "description": "An HTML template format for the server and the browser, with hydration",
+  "description": "HTML templates for the server and the browser, with hydration",
   "homepage": "https://github.com/ausginer/opastin/tree/main/packages/parts#readme",
   "bugs": {
     "url": "https://github.com/ausginer/opastin/issues"
@@ -45,14 +45,14 @@
       "path": "index.js"
     },
     {
-      "name": "only attach",
+      "name": "only hydrate",
       "path": "index.js",
-      "import": "{ ServerCursor, ServerNodes, AttributePart, PropertyPart, ContentPart, ListPart }"
+      "import": "{ html, attribute, property, content, list, keyed, hydrate }"
     },
     {
-      "name": "only render fresh",
+      "name": "only create",
       "path": "index.js",
-      "import": "{ FreshNodes, AttributePart, PropertyPart, ContentPart, ListPart }"
+      "import": "{ html, attribute, property, content, list, keyed, create }"
     },
     {
       "name": "only the string",

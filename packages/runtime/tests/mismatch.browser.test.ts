@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { hydrate, renderToString } from '../src/index.ts';
+import { signal, type Signal, subscribeTo } from '../src/signals.ts';
 import {
   content,
   fragment,
@@ -8,10 +10,8 @@ import {
   renderComponent,
   type Block,
   type PropertyHole,
-  type Template,
-} from '../src/generated.ts';
-import { hydrate, renderToString } from '../src/index.ts';
-import { signal, type Signal, subscribeTo } from '../src/signals.ts';
+  type Literal,
+} from './support/connect.ts';
 import {
   CONTENT,
   define,
@@ -68,7 +68,7 @@ const createParts = () => {
   });
   const createOuter = (
     name: string,
-    template: Template,
+    template: Literal,
     view: () => readonly unknown[],
     connect: (block: Block) => void,
   ): Compiled<{}> =>

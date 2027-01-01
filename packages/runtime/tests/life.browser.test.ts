@@ -1,6 +1,14 @@
 import { asyncComputed, effect as engineEffect } from '@preact/signals-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  effect,
+  hydrate,
+  mount,
+  renderToString,
+  type Cleanup,
+} from '../src/index.ts';
+import { batch, signal, subscribeTo } from '../src/signals.ts';
+import {
   content,
   elementRef,
   fragment,
@@ -11,15 +19,7 @@ import {
   renderComponent,
   type Block,
   type Fragment,
-} from '../src/generated.ts';
-import {
-  effect,
-  hydrate,
-  mount,
-  renderToString,
-  type Cleanup,
-} from '../src/index.ts';
-import { batch, signal, subscribeTo } from '../src/signals.ts';
+} from './support/connect.ts';
 import {
   CONTENT,
   define,

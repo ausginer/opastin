@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Template } from '../src/index.ts';
 import { attribute, CONTENT, PLACE, TEXTAREA_VALUE } from './support/holes.ts';
 import {
   describeNodes,
@@ -7,6 +6,7 @@ import {
   hydrateServer,
   parseServer,
   renderFresh,
+  toLiteral,
 } from './support/page.ts';
 
 afterEach(() => {
@@ -48,10 +48,7 @@ describe('a line feed that opens an element', () => {
   const values = ['<pre>', '\n\na'];
 
   it.each(['pre', 'listing'])('should be read back from %s', (name) => {
-    const template: Template = {
-      chunks: [`<${name}>`, `</${name}>`],
-      holes: [CONTENT],
-    };
+    const template = toLiteral([`<${name}>`, `</${name}>`], CONTENT);
     const host = parseServer({ template, values: ['\na'] });
     expect(host.firstElementChild!.textContent).toBe('\na');
   });
@@ -73,10 +70,7 @@ describe('a line feed that opens an element', () => {
     'should be read back after a text like a start tag in %s',
     (name) => {
       const host = parseServer({
-        template: {
-          chunks: [`<${name}>&lt;pre&gt;`, `</${name}>`],
-          holes: [PLACE],
-        },
+        template: toLiteral([`<${name}>&lt;pre&gt;`, `</${name}>`], PLACE),
         values: ['\na'],
       });
       expect(host.firstElementChild!.textContent).toBe('<pre>\na');

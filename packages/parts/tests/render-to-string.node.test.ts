@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderToString, type Template } from '../src/index.ts';
+import { renderToString as renderTemplate } from '../src/index.ts';
 import {
   attribute,
   CHECKED,
@@ -10,13 +10,18 @@ import {
   TEXTAREA_VALUE,
   unwritten,
 } from './support/holes.ts';
+import { toTemplate, type Item, type Literal } from './support/item.ts';
 
-const BOLD: Template = { chunks: ['<b>', '</b>'], holes: [CONTENT] };
-const PAIR: Template = {
+const BOLD: Literal = { chunks: ['<b>', '</b>'], holes: [CONTENT] };
+const PAIR: Literal = {
   chunks: ['<dt>', '</dt><dd>', '</dd>'],
   holes: [CONTENT, CONTENT],
 };
-const PARAGRAPH: Template = { chunks: ['<p>a', 'b</p>'], holes: [PLACE] };
+const PARAGRAPH: Literal = { chunks: ['<p>a', 'b</p>'], holes: [PLACE] };
+
+function renderToString(item: Item): string {
+  return renderTemplate(toTemplate(item));
+}
 
 function renderAttribute(value: unknown): string {
   return renderToString({
@@ -158,7 +163,7 @@ describe('renderToString', () => {
   );
 
   it('should find the start tag before empty places and templates', () => {
-    const empty: Template = { chunks: ['', '', ''], holes: [PLACE, PLACE] };
+    const empty: Literal = { chunks: ['', '', ''], holes: [PLACE, PLACE] };
     expect(
       renderToString({
         template: {
@@ -183,7 +188,7 @@ describe('renderToString', () => {
     ['at the start of each value', '</li>', '\ntext'],
   ])('should take linear time with a line feed %s', (_, end, text) => {
     const measure = (chunk: string, value: string): number => {
-      const template: Template = { chunks: ['<li>', chunk], holes: [PLACE] };
+      const template: Literal = { chunks: ['<li>', chunk], holes: [PLACE] };
       const content = {
         template: { chunks: ['<ul>', '</ul>'], holes: [CONTENT] },
         values: [

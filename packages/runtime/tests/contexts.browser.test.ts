@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { content, instance, renderComponent } from '../src/generated.ts';
 import { createContext, provide } from '../src/index.ts';
 import { signal, type Signal } from '../src/signals.ts';
+import { content, instance, renderComponent } from './support/connect.ts';
 import {
   CONTENT,
   define,

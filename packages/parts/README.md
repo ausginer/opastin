@@ -1,134 +1,104 @@
 # @opastinjs/parts
 
-An HTML template format for the server and the browser. A template becomes a string in Node, and the browser then attaches to that HTML without changing an element. It can also render the template fresh, and it updates single places of it.
+HTML templates for the server and the browser. A template becomes a string in Node, and the browser then attaches to that HTML and keeps its elements. It can also make the elements itself, and it updates single places of them.
 
-The package knows no component and no signal: its caller decides when to write a value. It has no dependency, and it isn't released.
+The package knows no component and no signal: you decide when to write a value. It has no dependency, and it isn't released.
+
+There is a whole page in [`examples/shopping`](examples/shopping/page.ts). `aube exec just demo` serves it.
 
 ## A template
 
-A template is static HTML with holes. The same value describes it on both sides.
+Write a function that gets your values and returns a literal with a hole for each of them:
 
 ```ts
-import type { Template } from '@opastinjs/parts';
+import { attribute, content, html } from '@opastinjs/parts';
 
-const ITEM: Template = {
-  chunks: ['<li', '>', ' <b>', '</b></li>'],
-  holes: [
-    { kind: 'attribute', name: 'class' },
-    { kind: 'place' },
-    { kind: 'content' },
-  ],
-};
+type Item = Readonly<{ id: number; state: string; name: string; count: number }>;
+
+const item = ({ state, name, count }: Item) =>
+  html`<li${attribute('class', state)}>${content(name)} <b>${content(count)}</b></li>`;
 ```
 
-| Hole | What it is | The server writes | The part that writes it |
-| --- | --- | --- | --- |
-| `attribute` | An attribute's whole value | The attribute. `false` and nothing leave it out, `true` writes it empty | `AttributePart` |
-| `property` | A property of an element | What `server` says: an attribute, the element's text, or nothing | `PropertyPart` |
-| `content` | The whole content of an element | Nothing, text, a template or a list | `ContentPart` or `ListPart` |
-| `place` | A place among other nodes | The same | The same |
-| `ref` | The element itself | Nothing | None |
+| Hole | What it is | Its part |
+| --- | --- | --- |
+| `attribute(name, value)` | An attribute's whole value. `false` and nothing leave it out, `true` writes it empty | Has `write(value)` |
+| `property(name, value, options)` | A property of an element. `{ attribute: 'value' }` or `{ text: true }` says what the server writes for it. Without one of them, it writes nothing, and `hydrate` sets the property | The same |
+| `content(value)` | Nothing, text or another template, as the whole content of an element or among other nodes | The same |
+| `list(rows)` | Rows, each from `keyed(key, template)` | The same |
+| `element()` | The element itself. Give its type as `element<HTMLButtonElement>()` | The element |
 
 ## On the server
 
 ```ts
-import { renderToString } from '@opastinjs/parts';
-
-renderToString({ template: ITEM, values: ['new', 'Tea & milk', 3] });
+renderToString(item({ id: 1, state: 'new', name: 'Tea & milk', count: 3 }));
 // <li class="new">Tea &amp; milk <b>3</b></li>
 ```
 
-There is one value for each hole. For a place, a value can be a template with its values, `{ template, values }`, or an array of them, which are the rows of a list. A template has any number of roots, also as a row.
-
 ## In the browser
 
-`FreshNodes` makes the nodes of a template, and `ServerNodes` finds them in the server's HTML. Both give the holes one after another, in the order of the template. One function can serve both:
+`create` makes the elements, and `hydrate` takes the ones of the server. Both return a group:
 
 ```ts
-import {
-  AttributePart,
-  ContentPart,
-  FreshNodes,
-  ServerCursor,
-  ServerNodes,
-  type Row,
-} from '@opastinjs/parts';
+const group = create(item(tea));
+group.insert(list);
 
-type Item = Readonly<{ id: number; state: string; name: string; count: number }>;
-
-function createItem(item: Item, cursor?: ServerCursor): Row<Item> {
-  const server = cursor && new ServerNodes(ITEM, cursor);
-  const nodes = server ?? new FreshNodes(ITEM);
-
-  const state = new AttributePart(nodes.element(), 'class');
-  if (cursor) {
-    state.hydrate(item.state);
-  } else {
-    state.write(item.state);
-  }
-
-  const name = new ContentPart(nodes.place());
-  if (cursor) {
-    name.hydrate(item.name, cursor);
-  } else {
-    name.write(item.name);
-  }
-
-  const count = new ContentPart(nodes.place());
-  if (cursor) {
-    count.hydrate(item.count, cursor);
-  } else {
-    count.write(item.count);
-  }
-
-  server?.end();
-
-  return {
-    nodes,
-    update(next) {
-      state.write(next.state);
-      name.write(next.name);
-      count.write(next.count);
-    },
-    dispose() {},
-  };
-}
+const page = hydrate(host, item(tea));
 ```
 
-To render fresh, insert the root. To hydrate, go through the whole content of an element with one cursor:
+- **`group.write(item(other))` writes every value** in the order of the holes. Only a value that changed reaches the document.
+- **`group.parts` has the part of each hole,** in the same order. `group.parts[2].write(4)` writes the count alone.
+- **`group[Symbol.dispose]()` removes the elements** and ends everything inside. A later write does nothing.
+- **When a write starts during another one** of the same group or part, such as from a custom element, it waits for it. So the last one wins.
+
+### Rows and places
+
+A row, and a template in a place, keeps its elements while it gets the same literal with the same key. With another literal or another key, it gets new elements. In a list, the fewest possible rows move.
+
+To reach the parts of a row, give its template a function. It runs once for each time that the elements are made or hydrated. What it returns runs when they are gone:
 
 ```ts
-list.append(createItem(item).nodes.root!);
-
-const cursor = new ServerCursor(list);
-const row = createItem(item, cursor);
-cursor.finish();
+const row = (item: Item) =>
+  keyed(
+    item.id,
+    setup(
+      html`<li>${content(item.name)}<button${element()}>Remove</button></li>`,
+      ({ parts: [name, button] }) => {
+        button.addEventListener('click', () => remove(item.id));
+      },
+    ),
+  );
 ```
 
-- **During hydration, hydrate the part of a hole before you ask for the next hole.** The position after a place is known only when its part has taken its nodes.
-- **`finish()` sets the properties that the server couldn't write.** Until then, hydration changes no element.
-- **`ContentPart` holds nothing, text or a template.** For a template, write a function that makes its nodes, such as `(cursor) => createItem(item, cursor)`. The part calls it once, and keeps the template while it gets the same function.
-- **`ListPart` holds rows by key:** `new ListPart(nodes.place(), (item) => item.id, createItem)`. A row whose key stays keeps its elements, and the fewest possible rows move. A row can have several roots, and a root can be a place, so a row can also be a text or nothing for a while.
-- **`dispose()` of a group runs once, after its nodes were removed.** Call `dispose()` of the `ContentPart`s and `ListPart`s inside it there, so that the groups inside are told too.
-- **When a function that makes a template or a row throws,** the place keeps its nodes, and `write()` throws the error. The next write works as usual. A list calls `dispose()` of the other new rows of that write, because they never reach the document. Rows that stay may have their new items already.
-- **An empty place holds an empty comment.** It is made in the browser only. No slot is assigned it, and `:empty` still matches.
+### A part of your own
+
+An attribute and a property can take a class of yours, such as for an attribute that is a list of names:
+
+```ts
+html`<p${attribute('class', ['a', 'b'], ClassNames)}></p>`;
+```
+
+The class has `write(value)`, and a static `toAttribute(value)` for the server. [`class-names.ts`](examples/shopping/class-names.ts) is one.
+
+### A field that the user changes
+
+Mark its property with `editable: true`, as `value` and `checked` of an `input`. Then `hydrate` keeps what the user typed before the script loaded, and a write compares with the element and not with the last value.
 
 ### When the HTML doesn't match
 
-Hydration throws `Mismatch` when the HTML isn't what the template and the values give, and it has changed no element then. A missing or extra node, another element, another text and another value of an attribute hole don't match. Neither does a property hole that the user can't change, when the attribute or the text that the server wrote for it has another value. Static attributes aren't compared, and neither are attributes that the template doesn't name, such as one that a custom element gives itself.
+`hydrate` repairs the page, and tells you each difference when the page is right:
 
-The package repairs nothing. A group with one root element can do it: it catches the error, replaces the element that was `cursor.next` when it started, and returns fresh nodes. Hydration then goes on after them, and `finish()` sets no property on the element that was replaced.
+```ts
+hydrate(host, page, (difference) => { … });
+```
 
-**When hydration throws, dispose of every group that you made in it.** Nothing does it for you. This includes the rows that a list had finished before: `dispose()` of that list doesn't reach them.
+| `kind` | What happened |
+| --- | --- |
+| `corrected` | An attribute, a property or the whole text of an element had another value. `reason` says which |
+| `remade` | The smallest template around the difference that has one root element was made again. `element` is the new one |
+| `kept` | The user's value of a field stayed. `element` and `property` say where it is |
+| `replaced` | The field got the template's value, because something in its row differed. The text may have belonged to another row |
 
-### A property that the user can change
-
-Mark it with `editable: true`, as `value` and `checked` of an `input`. Then:
-
-- `hydrate()` keeps what the user typed before the script loaded, and returns `true`. An old value from the server looks the same, so it stays too;
-- `write()` compares with the element and not with the last written value, and doesn't write an equal value.
-
-A property with `server: 'nothing'` is set at hydration even when it is editable, because the HTML can't tell the user's value from a missing one.
+When no template around a difference has one root element, `hydrate` throws `Mismatch`, and the page has its elements. Attributes that the template writes as static HTML, or doesn't name, aren't compared.
 
 ## What you guarantee
 
@@ -158,4 +128,4 @@ Nothing checks these conditions.
 - An editable property gets a value that the property reads back unchanged, such as a string for `value` of an `input`.
 - A property that depends on other attributes or properties of its element is written after them, as `value` of a range is after `min`, `max` and `step`. So its hole comes after theirs, and an update that changes both writes it last.
 - Two rows of a list don't have the same key.
-- A custom element is defined before its template is used: before `FreshNodes`, and before `ServerCursor`.
+- A custom element is defined before its template is used: before `create` and before `hydrate`.

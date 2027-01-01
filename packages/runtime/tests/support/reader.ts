@@ -1,36 +1,34 @@
-import type { Template } from '@opastinjs/parts';
 import {
   attribute,
   content,
-  elementRef,
   fragment,
+  html,
   instance,
   list,
   OptionalRef,
   property,
+  ref,
   renderComponent,
+  rootElement,
   RowRefs,
+  serverAttribute,
+  serverContent,
+  serverList,
+  serverProperty,
+  serverRef,
+  serverRow,
+  type Fragment,
+  type Template,
 } from '../../src/generated.ts';
 import {
   createContext,
   type Context,
   type LiveRefs,
   type ModelSignals,
+  type Use,
 } from '../../src/index.ts';
 import { signal, type Signal } from '../../src/signals.ts';
-import {
-  attributeHole,
-  CONTENT,
-  define,
-  html,
-  ONLY_PLACE,
-  PLACE,
-  REF,
-  toBrowser,
-  toServer,
-  VALUE,
-  type Compiled,
-} from './define.ts';
+import { compile, toBrowser, toServer, type Compiled } from './define.ts';
 
 // A small reader, with the code that the compiler will write for it.
 
@@ -50,26 +48,23 @@ export const PlayerContext: Context<Player> = createContext<Player>({
 });
 
 // view: ({ text }) => text ? <i>{text}</i> : <s>None</s>
-const TRANSLATED = html`<i>${CONTENT}</i>`;
-const NOT_TRANSLATED = html`<s>None</s>`;
-
-export const Translation: Compiled<{ text: string | null }> = define<{
+export const Translation: Compiled<{ text: string | null }> = compile<{
   text: string | null;
-}>({
-  template: ONLY_PLACE,
-  view: ({ text }) => [
-    text
-      ? { template: TRANSLATED, values: [text] }
-      : { template: NOT_TRANSLATED, values: [] },
-  ],
-  connect(block, { text }) {
-    const translated = fragment(TRANSLATED, (inner) => {
-      content(inner, () => text.value);
-    });
-    const notTranslated = fragment(NOT_TRANSLATED, () => {});
-    content(block, () => (text.value ? translated : notTranslated));
+}>(
+  {
+    view: ({ text }) =>
+      html`${serverContent(text ? html`<i>${serverContent(text)}</i>` : html`<s>None</s>`)}`,
   },
-});
+  {
+    view(block, { text }) {
+      const translated = fragment(
+        (inner) => html`<i>${content(inner, () => text.value)}</i>`,
+      );
+      const notTranslated = fragment(() => html`<s>None</s>`);
+      return html`${content(block, () => (text.value ? translated : notTranslated))}`;
+    },
+  },
+);
 
 // view: ({ sentence, note, current }) => (
 //   <li title={note} aria-current={current ? 'true' : undefined}>
@@ -78,41 +73,35 @@ export const Translation: Compiled<{ text: string | null }> = define<{
 // )
 type RowProps = { sentence: Sentence; note: string; current: boolean };
 
-export const Row: Compiled<RowProps> = define<RowProps>({
-  template: html`<li${attributeHole('title')}${attributeHole('aria-current')}>${PLACE} ${PLACE}</li>`,
-  view: ({ sentence, note, current }, _, use) => [
-    note,
-    current ? 'true' : undefined,
-    sentence.finnish,
-    renderComponent(toServer(Translation), { text: sentence.translation }, use),
-  ],
-  connect(block, { sentence, note, current }) {
-    attribute(block, 'title', () => note.value);
-    attribute(block, 'aria-current', () =>
-      current.value ? 'true' : undefined,
-    );
-    content(block, () => sentence.value.finnish);
-    content(
-      block,
-      instance(toBrowser(Translation), {
-        text: () => sentence.value.translation,
-      }),
-    );
+export const Row: Compiled<RowProps> = compile<RowProps>(
+  {
+    view: ({ sentence, note, current }, _, use) =>
+      html`<li${serverAttribute('title', note)}${serverAttribute('aria-current', current ? 'true' : undefined)}>${serverContent(sentence.finnish)} ${serverContent(renderComponent(toServer(Translation), { text: sentence.translation }, use))}</li>`,
   },
-});
+  {
+    view: (block, { sentence, note, current }) =>
+      html`<li${attribute(block, 'title', () => note.value)}${attribute(block, 'aria-current', () => (current.value ? 'true' : undefined))}>${content(block, () => sentence.value.finnish)} ${content(
+        block,
+        instance(toBrowser(Translation), {
+          text: () => sentence.value.translation,
+        }),
+      )}</li>`,
+  },
+);
 
 // view: ({ heading, children }) => <section><h2>{heading}</h2>{children}</section>
-export const Panel: Compiled<{ heading: string; children?: any }> = define<{
-  heading: string;
-  children?: any;
-}>({
-  template: html`<section><h2>${CONTENT}</h2>${PLACE}</section>`,
-  view: ({ heading, children }) => [heading, children],
-  connect(block, { heading, children }) {
-    content(block, () => heading.value);
-    content(block, () => children.value);
+type PanelProps = { heading: string; children?: any };
+
+export const Panel: Compiled<PanelProps> = compile<PanelProps>(
+  {
+    view: ({ heading, children }) =>
+      html`<section><h2>${serverContent(heading)}</h2>${serverContent(children)}</section>`,
   },
-});
+  {
+    view: (block, { heading, children }) =>
+      html`<section><h2>${content(block, () => heading.value)}</h2>${content(block, () => children.value as Fragment)}</section>`,
+  },
+);
 
 /** The note of a sentence is an object, so a row without one fails. */
 export type Notes = Readonly<Record<number, { text: string } | undefined>>;
@@ -166,12 +155,6 @@ export type ReaderRefs = {
 //     {subtitles && <p lang="fi">{text?.sentences[position]?.finnish}</p>}
 //   </main>
 // )
-const READER = html`<main><h1>${CONTENT}</h1><input${REF}${VALUE}>${PLACE}${PLACE}${PLACE}</main>`;
-const FAILURE = html`<p${REF}>The text can't be read</p>`;
-const IN_PANEL = html`<small>${CONTENT}</small>${PLACE}`;
-const LOADING = html`<p>Loading</p>`;
-const SUBTITLE = html`<p lang="fi">${CONTENT}</p>`;
-
 export type Started = Readonly<{
   model: ModelSignals<ReaderModel>;
   refs: LiveRefs<ReaderRefs>;
@@ -181,108 +164,121 @@ export type Started = Readonly<{
 export function createReader(
   onStart: (started: Started) => void = () => {},
 ): Compiled<ReaderProps> {
-  return define<ReaderProps, ReaderModel, ReaderRefs>({
-    template: READER,
-    init: ({ text, query = '' }, use) => ({
-      text,
-      notes: SAME_NOTES,
-      query,
-      failed: false,
-      subtitles: true,
-      position: use(PlayerContext).position,
-    }),
-    view: (_, { text, notes, query, failed, subtitles, position }, use) => [
-      text?.title,
-      undefined,
-      query,
-      failed && { template: FAILURE, values: [undefined] },
-      renderComponent(
-        toServer(Panel),
-        {
-          heading: query,
-          children: {
-            template: IN_PANEL,
-            values: [
-              text?.sentences.length,
-              text
-                ? text.sentences.map((sentence) =>
-                    renderComponent(
-                      toServer(Row),
-                      {
-                        sentence,
-                        note: notes[sentence.id]!.text,
-                        current: sentence.id === position,
-                      },
-                      use,
-                    ),
-                  )
-                : { template: LOADING satisfies Template, values: [] },
-            ],
-          },
-        },
-        use,
-      ),
-      subtitles && {
-        template: SUBTITLE,
-        values: [text?.sentences[position]?.finnish],
-      },
-    ],
-    connect(block, _, { text, notes, query, failed, subtitles, position }) {
-      const failure = new OptionalRef<HTMLParagraphElement>();
-      const rows = new RowRefs<number, Element>();
-
-      content(block, () => text.value?.title);
-      const field = elementRef(block) as HTMLInputElement;
-      property(block, VALUE, () => query.value);
-
-      const failed0 = fragment(FAILURE, (inner) => {
-        failure.add(inner, elementRef(inner) as HTMLParagraphElement);
-      });
-      content(block, () => failed.value && failed0);
-
-      const sentences = fragment(ONLY_PLACE, (inner) => {
-        list(
-          inner,
-          () => text.value!.sentences,
-          ({ id }) => id,
-          (sentence) =>
-            instance(
-              toBrowser(Row),
-              {
-                sentence: () => sentence.value,
-                note: () => notes.value[sentence.value.id]!.text,
-                current: () => sentence.value.id === position.value,
-              },
-              (row) => {
-                rows.add(row, sentence.peek().id, row.nodes.first as Element);
-              },
-            ),
-          [rows],
-        );
-      });
-      const loading = fragment(LOADING, () => {});
-      content(
-        block,
-        instance(toBrowser(Panel), {
-          heading: () => query.value,
-          children: fragment(IN_PANEL, (inner) => {
-            content(inner, () => text.value?.sentences.length);
-            content(inner, () => (text.value ? sentences : loading));
-          }),
-        }),
-      );
-
-      const subtitle = fragment(SUBTITLE, (inner) => {
-        content(inner, () => text.value?.sentences[position.value]?.finnish);
-      });
-      content(block, () => subtitles.value && subtitle);
-
-      return { field, failure: failure.signal, rows: rows.signal };
-    },
-    runtime(_, model, refs) {
-      onStart({ model, refs });
-    },
+  const init = ({ text, query = '' }: ReaderProps, use: Use): ReaderModel => ({
+    text,
+    notes: SAME_NOTES,
+    query,
+    failed: false,
+    subtitles: true,
+    position: use(PlayerContext).position,
   });
+
+  return compile<ReaderProps, ReaderModel, ReaderRefs>(
+    {
+      init,
+      view: (_, { text, notes, query, failed, subtitles, position }, use) =>
+        html`<main><h1>${serverContent(text?.title)}</h1><input${serverRef()}${serverProperty('value', query, { attribute: 'value', editable: true })}>${serverContent(
+          failed && html`<p${serverRef()}>The text can't be read</p>`,
+        )}${serverContent(
+          renderComponent(
+            toServer(Panel),
+            {
+              heading: query,
+              children: html`<small>${serverContent(text?.sentences.length)}</small>${serverContent(
+                text
+                  ? html`${serverList(
+                      text.sentences.map((sentence) =>
+                        serverRow(
+                          sentence.id,
+                          renderComponent(
+                            toServer(Row),
+                            {
+                              sentence,
+                              note: notes[sentence.id]!.text,
+                              current: sentence.id === position,
+                            },
+                            use,
+                          ),
+                        ),
+                      ),
+                    )}`
+                  : html`<p>Loading</p>`,
+              )}`,
+            },
+            use,
+          ),
+        )}${serverContent(
+          subtitles &&
+            html`<p lang="fi">${serverContent(text?.sentences[position]?.finnish)}</p>`,
+        )}</main>`,
+    },
+    {
+      init,
+      view(
+        block,
+        _,
+        { text, notes, query, failed, subtitles, position },
+        refs,
+      ): Template {
+        const failure = new OptionalRef<HTMLParagraphElement>();
+        const rows = new RowRefs<number, Element>();
+        refs['failure'] = failure.signal;
+        refs['rows'] = rows.signal;
+
+        const failed0 = fragment(
+          (inner) =>
+            html`<p${ref(inner, (element: HTMLParagraphElement) => {
+              failure.add(inner, element);
+            })}>The text can't be read</p>`,
+        );
+        const sentences = fragment(
+          (inner) =>
+            html`${list(
+              inner,
+              () => text.value!.sentences,
+              ({ id }) => id,
+              (sentence) =>
+                instance(
+                  toBrowser(Row),
+                  {
+                    sentence: () => sentence.value,
+                    note: () => notes.value[sentence.value.id]!.text,
+                    current: () => sentence.value.id === position.value,
+                  },
+                  (row) => {
+                    rows.add(row, sentence.peek().id, rootElement(row));
+                  },
+                ),
+              [rows],
+            )}`,
+        );
+        const loading = fragment(() => html`<p>Loading</p>`);
+        const subtitle = fragment(
+          (inner) =>
+            html`<p lang="fi">${content(inner, () => text.value?.sentences[position.value]?.finnish)}</p>`,
+        );
+
+        return html`<main><h1>${content(block, () => text.value?.title)}</h1><input${ref(
+          block,
+          (element: HTMLInputElement) => {
+            refs['field'] = element;
+          },
+        )}${property(block, 'value', () => query.value, { attribute: 'value', editable: true })}>${content(block, () => failed.value && failed0)}${content(
+          block,
+          instance(toBrowser(Panel), {
+            heading: () => query.value,
+            children: fragment(
+              (inner) =>
+                html`<small>${content(inner, () => text.value?.sentences.length)}</small>${content(inner, () => (text.value ? sentences : loading))}`,
+            ),
+          }),
+        )}${content(block, () => subtitles.value && subtitle)}</main>`;
+      },
+      runtime(_, model, refs) {
+        onStart({ model, refs });
+      },
+    },
+  );
 }
 
 export const TEXT: Text = {

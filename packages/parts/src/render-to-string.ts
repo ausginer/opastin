@@ -1,33 +1,16 @@
-import type { Hole, Template } from './template.ts';
+import { getServerValue } from './server-value.ts';
+import {
+  TemplateValue,
+  type Content,
+  type Hole,
+  type Template,
+} from './template.ts';
 import {
   toAttribute,
   toText,
   type AttributeValue,
   type TextValue,
 } from './values.ts';
-
-/** A template with its values. */
-export type TemplateContent = Readonly<{
-  template: Template;
-  /**
-   * One value for each hole, in the order of the holes:
-   *
-   * - for an attribute, an {@link AttributeValue};
-   * - for a property, the value that the server writes as its attribute or text;
-   * - for an element's content and for a place, a {@link PlaceContent};
-   * - for a reference, anything. It is ignored.
-   */
-  values: readonly unknown[];
-}>;
-
-/**
- * What an element's content or a place holds on the server: text or nothing, a
- * template with its values, or the rows of a list.
- */
-export type PlaceContent =
-  | TextValue
-  | TemplateContent
-  | readonly TemplateContent[];
 
 const ESCAPES: Readonly<Record<string, string>> = {
   '&': '&amp;',
@@ -90,49 +73,52 @@ function appendAttribute(
   }
 }
 
-function appendContent(output: Output, content: PlaceContent): void {
-  if (content === null || typeof content !== 'object') {
-    appendText(output, content);
-  } else if ('template' in content) {
+function appendContent(output: Output, content: Content): void {
+  if (content instanceof TemplateValue) {
     appendTemplate(output, content);
   } else {
-    for (const row of content) {
-      appendTemplate(output, row);
-    }
+    appendText(output, content);
   }
 }
 
 /** @returns Whether the hole is in a start tag. */
-function appendHole(output: Output, hole: Hole, value: unknown): boolean {
-  if (hole.kind === 'content' || hole.kind === 'place') {
-    appendContent(output, value as PlaceContent);
+function appendHole(output: Output, hole: Hole): boolean {
+  if (hole.kind === 'content') {
+    appendContent(output, hole.value);
+    return false;
+  }
+
+  if (hole.kind === 'list') {
+    for (const row of hole.value) {
+      appendTemplate(output, row);
+    }
+
     return false;
   }
 
   if (hole.kind === 'attribute') {
-    appendAttribute(output, hole.name, value as AttributeValue);
-  } else if (hole.kind === 'property' && hole.server !== 'nothing') {
-    if (hole.server === 'text') {
-      appendText(output, value as TextValue);
+    appendAttribute(output, hole.name, getServerValue(hole));
+  } else if (hole.kind === 'property') {
+    if (hole.text) {
+      appendText(output, getServerValue(hole));
       return false;
     }
 
-    appendAttribute(output, hole.server.attribute, value as AttributeValue);
+    if (hole.attribute !== undefined) {
+      appendAttribute(output, hole.attribute, getServerValue(hole));
+    }
   }
 
   return true;
 }
 
-function appendTemplate(
-  output: Output,
-  { template: { chunks, holes }, values }: TemplateContent,
-): void {
+function appendTemplate(output: Output, { chunks, holes }: Template): void {
   append(output, chunks[0]!, chunks[0]!);
 
   for (const [index, hole] of holes.entries()) {
     const chunk = chunks[index + 1]!;
 
-    if (appendHole(output, hole, values[index])) {
+    if (appendHole(output, hole)) {
       output.html += chunk;
       output.end += chunk;
     } else {
@@ -142,15 +128,15 @@ function appendTemplate(
 }
 
 /**
- * Renders a template with its values to HTML. It needs no DOM. The string has no
- * comment and no attribute for the framework, and the parser gives back the
- * exact value of each text and each attribute.
+ * Renders a template to HTML. It needs no DOM. The string has no comment and no
+ * attribute for the framework, and the parser gives back the exact value of each text
+ * and each attribute.
  *
  * The caller guarantees that no value contains a NUL character or a lone
  * surrogate, and that a URL in an attribute is safe: `javascript:` isn't filtered.
  */
-export function renderToString(content: TemplateContent): string {
+export function renderToString(template: Template): string {
   const output = { html: '', end: '' };
-  appendTemplate(output, content);
+  appendTemplate(output, template);
   return output.html;
 }

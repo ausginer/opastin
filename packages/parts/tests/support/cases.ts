@@ -1,4 +1,3 @@
-import type { Template } from '../../src/index.ts';
 import {
   attribute,
   CHECKED,
@@ -7,7 +6,7 @@ import {
   PLACE,
   TEXTAREA_VALUE,
 } from './holes.ts';
-import type { Item, Value } from './instance.ts';
+import type { Item, Literal, Value } from './item.ts';
 import { html } from './page.ts';
 
 const BOLD = html`<b>${CONTENT}</b>`;
@@ -17,7 +16,7 @@ const row = (key: number): Item => ({ ...bold(key), key });
 
 /** A template with values for each kind of hole and of content. */
 export const CASES: ReadonlyArray<
-  readonly [string, Template, readonly unknown[]]
+  readonly [string, Literal, readonly unknown[]]
 > = [
   [
     'attributes of neighbors',

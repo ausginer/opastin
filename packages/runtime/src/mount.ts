@@ -1,3 +1,4 @@
+import { create } from '@opastinjs/parts';
 import type { Component } from './component.ts';
 import { instance, type BrowserComponent } from './instance.ts';
 import { Root, type RenderOptions } from './root.ts';
@@ -29,11 +30,20 @@ export function mount<P extends object>(
 ): () => void {
   return untracked(() => {
     const root = new Root(host, options);
-    const block = instance(
-      component as unknown as BrowserComponent,
-      props as Record<string, unknown>,
-    ).create(root.scope);
-    host.replaceChildren(block.nodes.root!);
-    return root.run();
+
+    try {
+      const group = create(
+        instance(
+          component as unknown as BrowserComponent,
+          props as Record<string, unknown>,
+        ).create(root.scope).template,
+      );
+      host.replaceChildren();
+      group.insert(host);
+      return root.run(group);
+    } catch (error) {
+      root.scope.end();
+      throw error;
+    }
   });
 }
