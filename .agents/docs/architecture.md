@@ -6,7 +6,7 @@ There is one package. Nothing is released, so [`CONTRIBUTING.md`](../../CONTRIBU
 
 ## `@opastinjs/parts`
 
-The template format, a template's HTML on the server, and the parts that write it in the browser. It knows no signal and no component: its callers write values into it. Its [README](../../packages/parts/README.md) shows how it is used, and `repo:RD-17` is its contract.
+The template format, a template's HTML on the server, and the parts that write it in the browser. It knows no signal and no component: its callers write values into it. Its [README](../../packages/parts/README.md) shows how it is used, and `repo:RD-18` is its contract.
 
 | Module in `src/` | What it owns |
 | --- | --- |
@@ -33,7 +33,7 @@ These decisions say what the packages will be. `.scripts/entry.sh <address>` pri
 | `repo:RD-3` | A prop that `init` copies is a starting value |
 | `repo:RD-4` | The three packages, `parts`, `runtime` and `compiler`, and what each owns |
 | `repo:RD-5` | Why the packages `html` and `dom-parts` were removed |
-| `repo:RD-17` | The server's HTML has no markers, and hydration reads it with the template and the values. `parts` implements it |
+| `repo:RD-18` | The server's HTML has no markers, and hydration reads it with the template and the values. `parts` implements it |
 
 ## Tooling
 
