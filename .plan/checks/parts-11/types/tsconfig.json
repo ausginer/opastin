@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "esnext", "module": "esnext", "moduleResolution": "bundler", "lib": ["esnext", "dom"], "strict": true, "noEmit": true, "noUncheckedIndexedAccess": true, "types": [] }, "include": ["*.ts"] }

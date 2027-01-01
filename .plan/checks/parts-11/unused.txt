@@ -1,0 +1,10 @@
+no annotation                          an object                      unused HTML kept: false  its class kept: false
+no annotation                          a literal                      unused HTML kept: true  its class kept: true
+no annotation                          a literal with PURE before it  unused HTML kept: true  its class kept: true
+no annotation                          a function with a literal      unused HTML kept: false  its class kept: false
+no annotation                          a call                         unused HTML kept: false  its class kept: false
+@__NO_SIDE_EFFECTS__ on the functions  an object                      unused HTML kept: false  its class kept: false
+@__NO_SIDE_EFFECTS__ on the functions  a literal                      unused HTML kept: true  its class kept: true
+@__NO_SIDE_EFFECTS__ on the functions  a literal with PURE before it  unused HTML kept: true  its class kept: true
+@__NO_SIDE_EFFECTS__ on the functions  a function with a literal      unused HTML kept: false  its class kept: false
+@__NO_SIDE_EFFECTS__ on the functions  a call                         unused HTML kept: false  its class kept: false

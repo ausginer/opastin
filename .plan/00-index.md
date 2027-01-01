@@ -12,7 +12,7 @@ grep -h '^#### ' .plan/decisions/*.md | sort -V
 
 - [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-16`. Its readings are in [`checks/parts-1/`](checks/parts-1/README.md).
 - [`runtime-plan.md`](runtime-plan.md): the `runtime` package, for #6. Its contract is `repo:RD-21`. Its readings are in [`checks/runtime-4/`](checks/runtime-4/README.md), [`checks/runtime-7/`](checks/runtime-7/README.md) and [`checks/runtime-8/`](checks/runtime-8/README.md).
-- [`parts-interface-plan.md`](parts-interface-plan.md): an interface of its own for `parts`, which starts with a prototype. Its decision is `repo:RD-24`. Its readings are in [`checks/parts-10/`](checks/parts-10/README.md).
+- [`parts-interface-plan.md`](parts-interface-plan.md): an interface of its own for `parts`, which starts with a prototype. Its decision is `repo:RD-26`, which supersedes `repo:RD-24` after a [review](reviews/parts-interface-1/design-review-architect.md). Its readings are in [`checks/parts-10/`](checks/parts-10/README.md) and [`checks/parts-11/`](checks/parts-11/README.md).
 - [`template-conditions-plan.md`](template-conditions-plan.md): what the static HTML of a template has to be, for #13. Its contract is `repo:RD-18`, which supersedes `repo:RD-17` and `repo:RD-16`. Its readings are in [`checks/parts-6/`](checks/parts-6/README.md) and [`checks/parts-8/`](checks/parts-8/README.md).
 
 ## Open questions

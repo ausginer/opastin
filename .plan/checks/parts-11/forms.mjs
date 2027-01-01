@@ -1,0 +1,19 @@
+// What does a literal whose holes have their values cost, against a constant template with an array of values? node .plan/checks/parts-11/forms.mjs
+import * as playwright from 'playwright'; import { rolldown } from 'rolldown'; import { brotliCompressSync } from 'node:zlib'; import { createServer } from 'node:http';
+const ENTRY = new URL('forms/entry.ts', import.meta.url).pathname;
+const bundle = async (code, output) => (await (await rolldown({ input: ENTRY, treeshake: { moduleSideEffects: false }, plugins: [{ name: 'entry', resolveId: (id) => (id === ENTRY ? id : null), load: (id) => (id === ENTRY ? code : null) }] })).generate(output)).output[0].code;
+const views = { separate: 0, together: 0 };
+const app = (form, hydrates) => `import { root, k, read } from './app-${form}.ts';
+${hydrates ? "import { hydrator } from './hydrate.ts';" : ''}
+export const mount = (host: any, m: any) => { const g = k.make(root(m)); host.replaceChildren(g.nodes.root); return (x: any) => g.update(root(x)); };
+${hydrates ? 'const attach = hydrator(read, k); export const hydrate = (host: any, m: any) => { const g = attach(host, root(m)); return (x: any) => g.update(root(x)); };' : ''}`;
+for (const hydrates of [false, true]) for (const form of Object.keys(views)) { const code = await bundle(app(form, hydrates), { format: 'esm', minify: true }); console.log((hydrates ? 'creates and hydrates' : 'creates').padEnd(21), form.padEnd(9), code.length, brotliCompressSync(code).length); }
+let script = ''; for (const form of Object.keys(views)) script += await bundle(app(form, true), { format: 'iife', name: form, minify: true }) + ';\n';
+const server = createServer((_, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<!doctype html><body>'); }); await new Promise((f) => server.listen(0, f));
+for (const name of ['chromium', 'firefox', 'webkit']) { const browser = await playwright[name].launch(); const page = await browser.newPage(); await page.goto('http://localhost:' + server.address().port); await page.addScriptTag({ content: script });
+  console.log(name, JSON.stringify(await page.evaluate(() => { const forms = { separate, together }; const model = (n, o = 0) => ({ title: 't' + o, rows: Array.from({ length: n }, (_, i) => ({ id: i, cls: 'c' + (i + o), label: 'l' + (i + o), val: 'v' + (i + o) })) });
+    const same = {}; const times = {}; const big = model(1000), other = model(1000, 1);
+    for (const [n, f] of Object.entries(forms)) { const a = document.createElement('div'); document.body.append(a); f.mount(a, model(5)); const source = a.innerHTML.replace(/<tr class="c(\d+)"><td>l\d+<\/td><td><input/g, (x, i) => x + ' value="v' + i + '"'); const b = document.createElement('div'); b.innerHTML = source; const before = [...b.querySelectorAll('*')]; const u = f.hydrate(b, model(5)); const kept = before.every((e, i) => e === b.querySelectorAll('*')[i]); const m = model(7, 2); m.rows.reverse(); u(m); const c = document.createElement('div'); f.mount(c, m); same[n] = { kept, text: b.textContent === c.textContent, rows: b.querySelectorAll('tr').length }; }
+    const ROUNDS = 60; for (let i = 0; i < ROUNDS; i++) for (const n of i % 2 ? ['separate', 'together'] : ['together', 'separate']) { const d = document.createElement('div'); const t0 = performance.now(); const u = forms[n].mount(d, big); const t1 = performance.now(); u(other); const t2 = performance.now(); for (let j = 0; j < 20; j++) u(other); const t3 = performance.now(); const x = (times[n] ??= { create: [], update: [], nothingChanged: [] }); x.create.push(t1 - t0); x.update.push(t2 - t1); x.nothingChanged.push((t3 - t2) / 20); }
+    const median = (a) => +a.sort((x, y) => x - y)[a.length >> 1].toFixed(3); return { same, msFor1000Rows: Object.fromEntries(Object.entries(times).map(([n, x]) => [n, Object.fromEntries(Object.entries(x).map(([k, a]) => [k, median(a)]))])) }; }))); await browser.close(); }
+server.close();

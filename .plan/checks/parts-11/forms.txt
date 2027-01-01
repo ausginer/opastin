@@ -1,0 +1,7 @@
+creates               separate  7051 2584
+creates               together  7173 2608
+creates and hydrates  separate  10032 3440
+creates and hydrates  together  10154 3464
+chromium {"same":{"separate":{"kept":true,"text":true,"rows":7},"together":{"kept":true,"text":true,"rows":7}},"msFor1000Rows":{"together":{"create":11.7,"update":4,"nothingChanged":0.595},"separate":{"create":12.4,"update":3.7,"nothingChanged":0.495}}}
+firefox {"same":{"separate":{"kept":true,"text":true,"rows":7},"together":{"kept":true,"text":true,"rows":7}},"msFor1000Rows":{"together":{"create":19,"update":7,"nothingChanged":1.15},"separate":{"create":20,"update":6,"nothingChanged":0.85}}}
+webkit {"same":{"separate":{"kept":true,"text":true,"rows":7},"together":{"kept":true,"text":true,"rows":7}},"msFor1000Rows":{"together":{"create":20,"update":7,"nothingChanged":0.55},"separate":{"create":20,"update":7,"nothingChanged":0.45}}}
