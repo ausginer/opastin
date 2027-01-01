@@ -1,0 +1,110 @@
+--- src-before/list-part.ts	2027-01-01 00:58:06.528268301 +0000
++++ src/list-part.ts	2027-01-01 00:58:00.388088772 +0000
+@@ -1,8 +1,8 @@
+ import type { NodeRange, Place } from './place.ts';
+ import type { ServerCursor } from './server-cursor.ts';
+-import type { Group } from './template-nodes.ts';
++import type { Group, TemplateNodes } from './template-nodes.ts';
+ 
+-/** One row of a list. Its template has one root element. */
++/** One row of a list. Its template has any number of roots. */
+ export interface Row<T> extends Group {
+   /** Takes the item that has the row's key now. */
+   update(item: T): void;
+@@ -17,7 +17,6 @@
+ type KeyedRow<T> = Readonly<{
+   key: unknown;
+   row: Row<T>;
+-  root: Element;
+ }> & {
+   /** The position before the current write, or -1 when the root isn't in place. */
+   index: number;
+@@ -28,7 +27,7 @@
+   key: unknown,
+   row: Row<T>,
+ ): KeyedRow<T> {
+-  const keyed = { key, row, root: row.nodes.root as Element, index: -1 };
++  const keyed = { key, row, index: -1 };
+   rowsByKey.set(key, keyed);
+   return keyed;
+ }
+@@ -76,6 +75,32 @@
+ }
+ 
+ /**
++ * Gives one node to insert, or takes the row out of the document: the root element,
++ * or a fragment that holds all nodes that the row has now.
++ */
++function gather(nodes: TemplateNodes): ChildNode | DocumentFragment {
++  const { root } = nodes;
++
++  if (root instanceof Element) {
++    return root;
++  }
++
++  const fragment = root ?? document.createDocumentFragment();
++  const { first, last } = nodes;
++
++  if (first.parentNode !== fragment) {
++    while (first.nextSibling && first !== last && first.nextSibling !== last) {
++      fragment.append(first.nextSibling);
++    }
++
++    fragment.prepend(first);
++    fragment.append(last);
++  }
++
++  return fragment;
++}
++
++/**
+  * Inserts each row that isn't in place before the next one that is.
+  *
+  * @param end - The node after the list.
+@@ -87,13 +112,16 @@
+ ): void {
+   let next = 0;
+ 
+-  for (const [position, { index, root }] of rows.entries()) {
++  for (const [position, { index, row }] of rows.entries()) {
+     if (index < 0) {
+       while (next < rows.length && (next < position || rows[next]!.index < 0)) {
+         next += 1;
+       }
+ 
+-      parent.insertBefore(root, rows[next]?.root ?? end);
++      parent.insertBefore(
++        gather(row.nodes),
++        rows[next]?.row.nodes.first ?? end,
++      );
+     }
+   }
+ }
+@@ -124,10 +152,10 @@
+     const getRows = () => this.#rows;
+     this.#range = {
+       get first() {
+-        return getRows()[0]!.root;
++        return getRows()[0]!.row.nodes.first;
+       },
+       get last() {
+-        return getRows().at(-1)!.root;
++        return getRows().at(-1)!.row.nodes.last;
+       },
+     };
+   }
+@@ -178,8 +206,12 @@
+       if (kept < before.length) {
+         removed = before.filter(({ key }) => !rowsByKey.has(key));
+ 
+-        for (const { root } of removed) {
+-          root.remove();
++        for (const { row } of removed) {
++          const nodes = gather(row.nodes);
++
++          if (nodes instanceof Element) {
++            nodes.remove();
++          }
+         }
+       }
+ 

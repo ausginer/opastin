@@ -1,0 +1,6 @@
+chromium without {"slots":["b","i",""],"rowsInTheBody":2,"wrapperLeftTheTable":false,"options":2,"terms":1}
+chromium with an element around   {"slots":["","","div"],"rowsInTheBody":2,"wrapperLeftTheTable":true,"options":2,"terms":0}
+firefox without {"slots":["b","i",""],"rowsInTheBody":2,"wrapperLeftTheTable":false,"options":2,"terms":1}
+firefox with an element around   {"slots":["","","div"],"rowsInTheBody":2,"wrapperLeftTheTable":true,"options":2,"terms":0}
+webkit without {"slots":["b","i",""],"rowsInTheBody":2,"wrapperLeftTheTable":false,"options":2,"terms":1}
+webkit with an element around   {"slots":["","","div"],"rowsInTheBody":2,"wrapperLeftTheTable":true,"options":2,"terms":0}

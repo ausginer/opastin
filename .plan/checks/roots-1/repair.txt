@@ -1,0 +1,4 @@
+the same                                         {"right":true,"repaired":[],"kept":"main,input,section,p,dt,dd"}
+a condition is the view, another branch          {"right":true,"repaired":["box"],"kept":"main,input,p"}
+a condition is the view, nothing on the server   {"right":true,"repaired":["box"],"kept":"main,input,p"}
+two roots, another text in the second            {"right":true,"repaired":["page"],"kept":""}
