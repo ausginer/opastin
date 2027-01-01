@@ -10,7 +10,7 @@ grep -h '^#### ' .plan/decisions/*.md | sort -V
 
 ## Plans
 
-- [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-15`. Its readings are in [`checks/parts-1/`](checks/parts-1/README.md).
+- [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-16`. Its readings are in [`checks/parts-1/`](checks/parts-1/README.md).
 
 ## Open questions
 

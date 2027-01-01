@@ -1,6 +1,6 @@
 # Plan: the `parts` package
 
-The plan for #4. Its contract is `repo:RD-15`, whose properties the numbers below name, and `repo:RD-4` §Properties 1 to 3. It starts after #3, which leaves `packages/parts` as an empty package (`repo:RD-5`).
+The plan for #4. Its contract is `repo:RD-16`, whose properties the numbers below name, and `repo:RD-4` §Properties 1 to 3. It starts after #3, which leaves `packages/parts` as an empty package (`repo:RD-5`).
 
 **What it delivers.** A template can be rendered to HTML in Node, attached to that HTML in a browser without changing an element, rendered fresh, and updated. All of it works with written-out templates and plain values: no signal, no component, no compiler. Custom elements are normal content of a template, because the first application is made of them.
 
@@ -37,6 +37,9 @@ The custom elements in the rows are small ones that the tests define, each with 
 | 8 | An empty place inside an element whose default slot has fallback content: the slot has no assigned node and shows the fallback. Three rows: hydrated, fresh, and after an update to nothing and to an empty string | Mark the place with an empty text node |
 | 8 | An element whose attribute is the default of a property, as `value` of `input` is, still follows the attribute after hydration | Write the property during hydration |
 | 8 | A property that has no form in HTML is set by hydration | Skip the write |
+| 8 | A group differs, catches its `Mismatch` and returns fresh nodes. The setter of a property without a form in HTML runs once, on the new element, and never on the old one. The groups beside it get theirs | Write to every element |
+| 5, 6, 7 | A range whose value has its hole after `min`, `max` and `step`: fresh, hydrated, and updated to limits that the old value or the new one didn't fit | Put the value's hole first |
+| 5, 6 | A static `xlink:href` in an `svg`: the fresh attribute has the namespace of the server's | None: the row guards the condition |
 | 9 | One row per kind of difference in the property. Each throws `Mismatch`, and no element has changed | Remove that comparison |
 | 9 | A property hole that the user can't change, written by the server with an old value: as an attribute, and as text. Each throws `Mismatch`. One that the user can change doesn't, also when the element has written the change into its attribute, as `details` does | Leave out the comparison, and separately make it for every property hole |
 | 6, 9 | An element that gives itself an attribute when it connects hydrates, and its fresh render counts as equal | Compare the attributes that the template doesn't name |
@@ -49,10 +52,11 @@ The custom elements in the rows are small ones that the tests define, each with 
 | 14 | A removed row, a replaced template and a cleared list each tell their creator once | Leave out the call, and separately make it twice |
 | 14 | A new row, then one that throws, in one write: the first one's creator is told once, and no creator of a row that stays is told | Leave out the call |
 | 15 | A row and a template that throw while they are made: the place has the nodes that it had, the caller gets the error, and the next write shows, also with the same function | Remove the old nodes first, and separately keep the failed value |
+| 16 | In Node: 16,000 rows with a line feed after each hole, and the same with values that start with one, take at most ten times as long as without, by the fastest of several runs. The rows of property 4 for the first line feed also cover a start tag with an attribute hole, and one with `>` in an attribute | Search the whole string at each line feed |
 | `repo:RD-4` 3 | In Node, the built entry loads and renders a string with no DOM | Touch `document` when the module loads |
 | `repo:RD-4` 3 | A bundle that only renders a string has no browser code, and one that only attaches has no escaping code | Join the two halves in one object |
 
-Property 5 has no row: it is documentation.
+Property 5 has no row of its own: it is documentation. The rows that name it guard cases in which its conditions are met.
 
 **The unit owes a feature proof.** Properties 4, 6, 8, 10, 11 and 13 rest on the parser, on forms and on custom elements, which engines implement differently. So their witnesses run in the three engines there ([rule](../.agents/docs/test-architecture.md#engines-in-development-and-in-review)).
 
@@ -73,6 +77,6 @@ Each step ends with its rows green, so a problem in the format shows before the 
 
 ## Documentation
 
-The package's `README.md`, the published JSDoc with the conditions of property 5 and the ones that properties 12 and 13 put on the caller, and the package's section in `.agents/docs/architecture.md`. That document's table names `repo:RD-6`, and `repo:RD-15` comes in its place. The implementer updates the status of `repo:RD-15` and, for its part, `repo:RD-4`.
+The package's `README.md`, the published JSDoc with the conditions of property 5 and the ones that properties 12, 13 and 14 put on the caller, and the package's section in `.agents/docs/architecture.md`. That document's table names `repo:RD-6`, and `repo:RD-16` comes in its place. The implementer updates the status of `repo:RD-16` and, for its part, `repo:RD-4`.
 
 The package gets a record of its own, with a row in `SCOPES`, when its first decision is made. Until then this plan and the decisions stay here.
