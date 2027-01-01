@@ -1,0 +1,4 @@
+create, attribute only                                       1820
+the same, and a function with a list that nothing calls      1820
+hydrate, attribute only                                      3155
+create, attribute with an own class only                     1834

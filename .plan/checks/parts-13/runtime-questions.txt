@@ -1,0 +1,39 @@
+== now, chromium 158.0.8127.18
+title: ["true/0/w/w","true/0/w/w","true/0/w/w"]
+titleAround: ["true/0/awb/awb","true/0/awb/awb","true/0/awb/awb"]
+textarea: ["true/0/w/w","true/0/w/w","true/0/w/w"]
+two: ["true/0/ww/ww","true/0/ww/ww","true/0/ww/ww"]
+svgTitle: ["true/0/w/w","true/0/w/w","true/0/w/w"]
+hydrate, the same: {"init 1":1,"text 1":1,"init 2":1,"text 2":1,"runtime":2}
+two rows change places: {}
+a third row: {"init 3":1,"text 3":1,"runtime":1}
+html: "<ul><li>b<i></i></li><li>a<i></i></li><li>c<i></i></li></ul>"
+hydrate, a row is made again: {"init 1":1,"text 1":1,"init 2":1,"text 2":1,"runtime":2}
+hydrate, the host is made again: {"init 1":1,"text 1":1,"init 2":1,"text 2":1,"runtime":2}
+html2: "<ul><li>a<i></i></li><li>b<i></i></li></ul>"
+== now, firefox 159.0
+title: ["true/0/w/w","true/0/w/w","true/0/w/w"]
+titleAround: ["true/0/awb/awb","true/0/awb/awb","true/0/awb/awb"]
+textarea: ["true/0/w/w","true/0/w/w","true/0/w/w"]
+two: ["true/0/ww/ww","true/0/ww/ww","true/0/ww/ww"]
+svgTitle: ["true/0/w/w","true/0/w/w","true/0/w/w"]
+hydrate, the same: {"init 1":1,"text 1":1,"init 2":1,"text 2":1,"runtime":2}
+two rows change places: {}
+a third row: {"init 3":1,"text 3":1,"runtime":1}
+html: "<ul><li>b<i></i></li><li>a<i></i></li><li>c<i></i></li></ul>"
+hydrate, a row is made again: {"init 1":1,"text 1":1,"init 2":1,"text 2":1,"runtime":2}
+hydrate, the host is made again: {"init 1":1,"text 1":1,"init 2":1,"text 2":1,"runtime":2}
+html2: "<ul><li>a<i></i></li><li>b<i></i></li></ul>"
+== now, webkit 27.2
+title: ["true/0/w/w","true/0/w/w","true/0/w/w"]
+titleAround: ["true/0/awb/awb","true/0/awb/awb","true/0/awb/awb"]
+textarea: ["true/0/w/w","true/0/w/w","true/0/w/w"]
+two: ["true/0/ww/ww","true/0/ww/ww","true/0/ww/ww"]
+svgTitle: ["true/0/w/w","true/0/w/w","true/0/w/w"]
+hydrate, the same: {"init 1":1,"text 1":1,"init 2":1,"text 2":1,"runtime":2}
+two rows change places: {}
+a third row: {"init 3":1,"text 3":1,"runtime":1}
+html: "<ul><li>b<i></i></li><li>a<i></i></li><li>c<i></i></li></ul>"
+hydrate, a row is made again: {"init 1":1,"text 1":1,"init 2":1,"text 2":1,"runtime":2}
+hydrate, the host is made again: {"init 1":1,"text 1":1,"init 2":1,"text 2":1,"runtime":2}
+html2: "<ul><li>a<i></i></li><li>b<i></i></li></ul>"

@@ -1,0 +1,144 @@
+== chromium
+ -- parts /
+  told: [ "kept the user's value of <input>" ]
+  new elements: [] field Tea
+  add: <span>Tea</span> <b>1</b> <button type="button">One more</button> <button type="button">Bought</button> <button type="button">Remove</button> | field "" | status Added Tea
+  one more: item many 2
+  reverse: [ 'Tea same', 'Coffee same', 'Bread & butter same', 'Milk same' ] status ""
+  bought: bought <s>Milk</s> <button type="button">Not yet</button>
+  not yet: item one Coffee 1 One more Bought Remove
+  remove: 3 Removed <i>Bread &amp; butter</i>. <button>Put it back</button>
+  put back: [
+  'Tea 1 One more Bought Remove',
+  'Coffee 1 One more Bought Remove',
+  'Milk Not yet',
+  'Bread & butter 2 One more Bought Remove'
+] ""
+  milk: Milk 3 One more Bought Remove
+ -- parts /?different
+  told: [
+  "kept the user's value of <input>",
+  'corrected <li>: Expected class="item many", found "item old"',
+  'remade <li>: Expected <b>, found I'
+]
+  new elements: [ 'li', 'span', 'b', 'button', 'button', 'button' ] field Tea
+  add: <span>Tea</span> <b>1</b> <button type="button">One more</button> <button type="button">Bought</button> <button type="button">Remove</button> | field "" | status Added Tea
+  one more: item many 2
+  reverse: [ 'Tea same', 'Coffee same', 'Bread & butter same', 'Milk same' ] status ""
+  bought: bought <s>Milk</s> <button type="button">Not yet</button>
+  not yet: item one Coffee 1 One more Bought Remove
+  remove: 3 Removed <i>Bread &amp; butter</i>. <button>Put it back</button>
+  put back: [
+  'Tea 1 One more Bought Remove',
+  'Coffee 1 One more Bought Remove',
+  'Milk Not yet',
+  'Bread & butter 2 One more Bought Remove'
+] ""
+  milk: Milk 3 One more Bought Remove
+ -- runtime
+  new elements [] heading moi
+  <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note" aria-current="true">Hyvää huomenta <i>Good morning</i></li><li title="note">Kiitos <s>None</s></li></section><p lang="fi">Hyvää huomenta</p></main>
+  next: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note">Hyvää huomenta <i>Good morning</i></li><li title="note" aria-current="true">Kiitos <s>None</s></li></section><p lang="fi">Kiitos</p></main>
+  reverse: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note" aria-current="true">Kiitos <s>None</s></li><li title="note">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  translate: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note" aria-current="true">Kiitos <i>Thank you</i></li><li title="note">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  notes: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="Kiitos in Aamu" aria-current="true">Kiitos <i>Thank you</i></li><li title="Hyvää huomenta in Aamu">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  failed: <main><h1>Aamu</h1><input value="huomenta"><p>The text can't be read</p><section><h2>moi</h2><small>2</small><li title="Kiitos in Aamu" aria-current="true">Kiitos <i>Thank you</i></li><li title="Hyvää huomenta in Aamu">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  subtitles: <main><h1>Aamu</h1><input value="huomenta"><p>The text can't be read</p><section><h2>moi</h2><small>2</small><li title="Kiitos in Aamu" aria-current="true">Kiitos <i>Thank you</i></li><li title="Hyvää huomenta in Aamu">Hyvää huomenta <i>Good morning</i></li></section>·</main>
+  end: 
+  errors []
+== firefox
+ -- parts /
+  told: [ "kept the user's value of <input>" ]
+  new elements: [] field Tea
+  add: <span>Tea</span> <b>1</b> <button type="button">One more</button> <button type="button">Bought</button> <button type="button">Remove</button> | field "" | status Added Tea
+  one more: item many 2
+  reverse: [ 'Tea same', 'Coffee same', 'Bread & butter same', 'Milk same' ] status ""
+  bought: bought <s>Milk</s> <button type="button">Not yet</button>
+  not yet: item one Coffee 1 One more Bought Remove
+  remove: 3 Removed <i>Bread &amp; butter</i>. <button>Put it back</button>
+  put back: [
+  'Tea 1 One more Bought Remove',
+  'Coffee 1 One more Bought Remove',
+  'Milk Not yet',
+  'Bread & butter 2 One more Bought Remove'
+] ""
+  milk: Milk 3 One more Bought Remove
+ -- parts /?different
+  told: [
+  "kept the user's value of <input>",
+  'corrected <li>: Expected class="item many", found "item old"',
+  'remade <li>: Expected <b>, found I'
+]
+  new elements: [ 'li', 'span', 'b', 'button', 'button', 'button' ] field Tea
+  add: <span>Tea</span> <b>1</b> <button type="button">One more</button> <button type="button">Bought</button> <button type="button">Remove</button> | field "" | status Added Tea
+  one more: item many 2
+  reverse: [ 'Tea same', 'Coffee same', 'Bread & butter same', 'Milk same' ] status ""
+  bought: bought <s>Milk</s> <button type="button">Not yet</button>
+  not yet: item one Coffee 1 One more Bought Remove
+  remove: 3 Removed <i>Bread &amp; butter</i>. <button>Put it back</button>
+  put back: [
+  'Tea 1 One more Bought Remove',
+  'Coffee 1 One more Bought Remove',
+  'Milk Not yet',
+  'Bread & butter 2 One more Bought Remove'
+] ""
+  milk: Milk 3 One more Bought Remove
+ -- runtime
+  new elements [] heading moi
+  <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note" aria-current="true">Hyvää huomenta <i>Good morning</i></li><li title="note">Kiitos <s>None</s></li></section><p lang="fi">Hyvää huomenta</p></main>
+  next: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note">Hyvää huomenta <i>Good morning</i></li><li title="note" aria-current="true">Kiitos <s>None</s></li></section><p lang="fi">Kiitos</p></main>
+  reverse: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note" aria-current="true">Kiitos <s>None</s></li><li title="note">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  translate: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note" aria-current="true">Kiitos <i>Thank you</i></li><li title="note">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  notes: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="Kiitos in Aamu" aria-current="true">Kiitos <i>Thank you</i></li><li title="Hyvää huomenta in Aamu">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  failed: <main><h1>Aamu</h1><input value="huomenta"><p>The text can't be read</p><section><h2>moi</h2><small>2</small><li title="Kiitos in Aamu" aria-current="true">Kiitos <i>Thank you</i></li><li title="Hyvää huomenta in Aamu">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  subtitles: <main><h1>Aamu</h1><input value="huomenta"><p>The text can't be read</p><section><h2>moi</h2><small>2</small><li title="Kiitos in Aamu" aria-current="true">Kiitos <i>Thank you</i></li><li title="Hyvää huomenta in Aamu">Hyvää huomenta <i>Good morning</i></li></section>·</main>
+  end: 
+  errors []
+== webkit
+ -- parts /
+  told: [ "kept the user's value of <input>" ]
+  new elements: [] field Tea
+  add: <span>Tea</span> <b>1</b> <button type="button">One more</button> <button type="button">Bought</button> <button type="button">Remove</button> | field "" | status Added Tea
+  one more: item many 2
+  reverse: [ 'Tea same', 'Coffee same', 'Bread & butter same', 'Milk same' ] status ""
+  bought: bought <s>Milk</s> <button type="button">Not yet</button>
+  not yet: item one Coffee 1 One more Bought Remove
+  remove: 3 Removed <i>Bread &amp; butter</i>. <button>Put it back</button>
+  put back: [
+  'Tea 1 One more Bought Remove',
+  'Coffee 1 One more Bought Remove',
+  'Milk Not yet',
+  'Bread & butter 2 One more Bought Remove'
+] ""
+  milk: Milk 3 One more Bought Remove
+ -- parts /?different
+  told: [
+  "kept the user's value of <input>",
+  'corrected <li>: Expected class="item many", found "item old"',
+  'remade <li>: Expected <b>, found I'
+]
+  new elements: [ 'li', 'span', 'b', 'button', 'button', 'button' ] field Tea
+  add: <span>Tea</span> <b>1</b> <button type="button">One more</button> <button type="button">Bought</button> <button type="button">Remove</button> | field "" | status Added Tea
+  one more: item many 2
+  reverse: [ 'Tea same', 'Coffee same', 'Bread & butter same', 'Milk same' ] status ""
+  bought: bought <s>Milk</s> <button type="button">Not yet</button>
+  not yet: item one Coffee 1 One more Bought Remove
+  remove: 3 Removed <i>Bread &amp; butter</i>. <button>Put it back</button>
+  put back: [
+  'Tea 1 One more Bought Remove',
+  'Coffee 1 One more Bought Remove',
+  'Milk Not yet',
+  'Bread & butter 2 One more Bought Remove'
+] ""
+  milk: Milk 3 One more Bought Remove
+ -- runtime
+  new elements [] heading moi
+  <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note" aria-current="true">Hyvää huomenta <i>Good morning</i></li><li title="note">Kiitos <s>None</s></li></section><p lang="fi">Hyvää huomenta</p></main>
+  next: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note">Hyvää huomenta <i>Good morning</i></li><li title="note" aria-current="true">Kiitos <s>None</s></li></section><p lang="fi">Kiitos</p></main>
+  reverse: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note" aria-current="true">Kiitos <s>None</s></li><li title="note">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  translate: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="note" aria-current="true">Kiitos <i>Thank you</i></li><li title="note">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  notes: <main><h1>Aamu</h1><input value="huomenta">·<section><h2>moi</h2><small>2</small><li title="Kiitos in Aamu" aria-current="true">Kiitos <i>Thank you</i></li><li title="Hyvää huomenta in Aamu">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  failed: <main><h1>Aamu</h1><input value="huomenta"><p>The text can't be read</p><section><h2>moi</h2><small>2</small><li title="Kiitos in Aamu" aria-current="true">Kiitos <i>Thank you</i></li><li title="Hyvää huomenta in Aamu">Hyvää huomenta <i>Good morning</i></li></section><p lang="fi">Hyvää huomenta</p></main>
+  subtitles: <main><h1>Aamu</h1><input value="huomenta"><p>The text can't be read</p><section><h2>moi</h2><small>2</small><li title="Kiitos in Aamu" aria-current="true">Kiitos <i>Thank you</i></li><li title="Hyvää huomenta in Aamu">Hyvää huomenta <i>Good morning</i></li></section>·</main>
+  end: 
+  errors []

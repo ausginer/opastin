@@ -1,0 +1,57 @@
+== now, chromium 158.0.8127.18
+16a group: page writes LATER part during group.write: "<w-el state=\"2\">two</w-el>"
+16b list: row 1 writes a part of row 2 during list.write: "<div><w-el state=\"b\">b</w-el><w-el state=\"b\">b</w-el></div>"
+16c write to the list part during the group.write around it: "<w-el state=\"2\"><i>a</i><i>b</i></w-el>"
+17a place with another key, typed text: ["<main><form><b>Bob</b><textarea></textarea></form></main>","for Ann",["corrected","kept"]]
+17b the same as rows of a list: ["<main><form><b>Bob</b><textarea></textarea></form></main>","",["corrected","replaced"]]
+17c conditional fields that shift outside a list: [["Phone=SAVE10","Note=+358"],["corrected","kept","corrected","kept"]]
+same row object after a direct write, list: ["<div><i>9</i></div>","group.write of the same object: <i>3</i>"]
+same template object after a direct write, place: "<div><i>9</i></div>"
+members of a group at run time beside the types: [["parts","constructor","template","root","first","last","adopt","create","setUp","insert","inserted","apply","end","Symbol(Symbol.dispose)","isEnded","write","finish"],["constructor","apply","end","Symbol(Symbol.dispose)","isEnded","write","finish"]]
+own class for an editable property, model is a number, nothing typed: ["<input value=\"3\">",["kept"]]
+own class writes after its group has ended: "<i class=\"late\"></i>"
+a setter that throws once, then the same template object again: ["Error: setter","<div><t-el>one</t-el></div>","ok"]
+a cleanup that throws at the end of a list: ["Error: cleanup",[1]]
+dispose, then insert: "<i></i>"
+onDifference wants the group: "THROWS ReferenceError: Cannot access 'g' before initialization"
+a setup that throws: what was corrected and written: ["Error: setup","<p title=\"new\">new</p>"]
+an empty literal: "THROWS TypeError: Cannot use 'in' operator to search for 'nodeType' in null"
+a footer after the list, one row missing: ["<main><h1>t</h1><ul><li>0</li><li>1</li><li>2</li><li class=\"foot\"><input></li></ul></main>",["remade main"],false,""]
+== now, firefox 159.0
+16a group: page writes LATER part during group.write: "<w-el state=\"2\">two</w-el>"
+16b list: row 1 writes a part of row 2 during list.write: "<div><w-el state=\"b\">b</w-el><w-el state=\"b\">b</w-el></div>"
+16c write to the list part during the group.write around it: "<w-el state=\"2\"><i>a</i><i>b</i></w-el>"
+17a place with another key, typed text: ["<main><form><b>Bob</b><textarea></textarea></form></main>","for Ann",["corrected","kept"]]
+17b the same as rows of a list: ["<main><form><b>Bob</b><textarea></textarea></form></main>","",["corrected","replaced"]]
+17c conditional fields that shift outside a list: [["Phone=SAVE10","Note=+358"],["corrected","kept","corrected","kept"]]
+same row object after a direct write, list: ["<div><i>9</i></div>","group.write of the same object: <i>3</i>"]
+same template object after a direct write, place: "<div><i>9</i></div>"
+members of a group at run time beside the types: [["parts","constructor","template","root","first","last","adopt","create","setUp","insert","inserted","apply","end","Symbol(Symbol.dispose)","isEnded","write","finish"],["constructor","apply","end","Symbol(Symbol.dispose)","isEnded","write","finish"]]
+own class for an editable property, model is a number, nothing typed: ["<input value=\"3\">",["kept"]]
+own class writes after its group has ended: "<i class=\"late\"></i>"
+a setter that throws once, then the same template object again: ["Error: setter","<div><t-el>one</t-el></div>","ok"]
+a cleanup that throws at the end of a list: ["Error: cleanup",[1]]
+dispose, then insert: "<i></i>"
+onDifference wants the group: "THROWS ReferenceError: can't access lexical declaration 'g' before initialization"
+a setup that throws: what was corrected and written: ["Error: setup","<p title=\"new\">new</p>"]
+an empty literal: "THROWS TypeError: right-hand side of 'in' should be an object, got null"
+a footer after the list, one row missing: ["<main><h1>t</h1><ul><li>0</li><li>1</li><li>2</li><li class=\"foot\"><input></li></ul></main>",["remade main"],false,""]
+== now, webkit 27.2
+16a group: page writes LATER part during group.write: "<w-el state=\"2\">two</w-el>"
+16b list: row 1 writes a part of row 2 during list.write: "<div><w-el state=\"b\">b</w-el><w-el state=\"b\">b</w-el></div>"
+16c write to the list part during the group.write around it: "<w-el state=\"2\"><i>a</i><i>b</i></w-el>"
+17a place with another key, typed text: ["<main><form><b>Bob</b><textarea></textarea></form></main>","for Ann",["corrected","kept"]]
+17b the same as rows of a list: ["<main><form><b>Bob</b><textarea></textarea></form></main>","",["corrected","replaced"]]
+17c conditional fields that shift outside a list: [["Phone=SAVE10","Note=+358"],["corrected","kept","corrected","kept"]]
+same row object after a direct write, list: ["<div><i>9</i></div>","group.write of the same object: <i>3</i>"]
+same template object after a direct write, place: "<div><i>9</i></div>"
+members of a group at run time beside the types: [["parts","constructor","template","root","first","last","adopt","create","setUp","insert","inserted","apply","end","Symbol(Symbol.dispose)","isEnded","write","finish"],["constructor","apply","end","Symbol(Symbol.dispose)","isEnded","write","finish"]]
+own class for an editable property, model is a number, nothing typed: ["<input value=\"3\">",["kept"]]
+own class writes after its group has ended: "<i class=\"late\"></i>"
+a setter that throws once, then the same template object again: ["Error: setter","<div><t-el>one</t-el></div>","ok"]
+a cleanup that throws at the end of a list: ["Error: cleanup",[1]]
+dispose, then insert: "<i></i>"
+onDifference wants the group: "THROWS ReferenceError: Cannot access 'g' before initialization."
+a setup that throws: what was corrected and written: ["Error: setup","<p title=\"new\">new</p>"]
+an empty literal: "THROWS TypeError: nodes is not an Object. (evaluating '\"nodeType\" in nodes')"
+a footer after the list, one row missing: ["<main><h1>t</h1><ul><li>0</li><li>1</li><li>2</li><li class=\"foot\"><input></li></ul></main>",["remade main"],false,""]

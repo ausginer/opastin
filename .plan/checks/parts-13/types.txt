@@ -1,0 +1,12 @@
+tests/types/probe.ts(8,64): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type 'typeof ForInput' is not assignable to parameter of type 'PartClass<string, ForInput>'.
+      Types of parameters 'target' and 'element' are incompatible.
+        Type 'Element' is missing the following properties from type 'HTMLInputElement': accept, align, alt, autocomplete, and 191 more.
+tests/types/probe.ts(12,1): error TS2554: Expected 1 arguments, but got 0.
+tests/types/probe.ts(13,10): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Hole'.
+tests/types/probe.ts(14,11): error TS2345: Argument of type 'Template<readonly [Readonly<{ kind: "attribute"; name: string; value: AttributeValue; Part: PartClass<AttributeValue, Part<AttributeValue>>; }>, Readonly<...>]>[]' is not assignable to parameter of type 'Hole'.
+tests/types/probe.ts(15,9): error TS2345: Argument of type 'Document' is not assignable to parameter of type 'Element | ShadowRoot'.
+  Type 'Document' is missing the following properties from type 'ShadowRoot': clonable, delegatesFocus, host, innerHTML, and 5 more.
+tests/types/probe.ts(16,73): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+tests/types/probe.ts(17,45): error TS2493: Tuple type 'readonly [Part<AttributeValue>, Part<Content>]' of length '2' has no element at index '2'.

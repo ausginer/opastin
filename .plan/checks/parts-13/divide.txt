@@ -1,0 +1,36 @@
+creates, with a list: before 2523, now 3075, +552; minified 7126 -> 8763
+   without setup                    -45
+   without order of writes          -59
+   without ending during a write    -139
+   without ends of a list, search only -76
+   without ends of a list, all of it -179
+   without all of them        2661, still 138 over before
+   the caller's own code: before 964 min, 442 br; now 486 min, 272 br
+creates, without a list: before 1912, now 2200, +288; minified 5301 -> 6248
+   without setup                    -43
+   without order of writes          -46
+   without ending during a write    -76
+   without all of them        2021, still 109 over before
+   the caller's own code: before 958 min, 453 br; now 450 min, 247 br
+   as size.mjs has it, without FreshNodes: 2825; free name in its output: true
+hydrates, with a list: before 3116, now 4363, +1247; minified 9292 -> 12991
+   without setup                    -55
+   without order of writes          -57
+   without ending during a write    -135
+   without ends of a list, search only -74
+   without ends of a list, all of it -177
+   without repair                   -240
+   without all of them        3708, still 592 over before
+   the caller's own code: before 1025 min, 481 br; now 459 min, 261 br
+   as size.mjs has it, without FreshNodes: 2195; free name in its output: true
+hydrates, without a list: before 2504, now 3510, +1006; minified 7466 -> 10476
+   without setup                    -49
+   without order of writes          -52
+   without ending during a write    -77
+   without repair                   -241
+   without all of them        3092, still 588 over before
+   the caller's own code: before 1018 min, 485 br; now 423 min, 236 br
+hydrates, with a list, before, minified by module: values.ts 140, mismatch.ts 236, attribute-part.ts 265, content-part.ts 522, parsed-template.ts 1286, place.ts 862, fresh-nodes.ts 1196, list-part.ts 1894, property-part.ts 443, server-cursor.ts 1211, server-nodes.ts 1055, the entry 986
+hydrates, with a list, now, minified by module: blueprint.ts 1717, ordered-writer.ts 267, place.ts 1009, group.ts 1657, values.ts 221, attribute-part.ts 213, template.ts 284, content-part.ts 629, list-part.ts 2510, property-part.ts 265, holes.ts 389, mismatch.ts 87, server-value.ts 85, hydrate.ts 4364, the entry 354
+creates, with a list, before, minified by module: values.ts 140, mismatch.ts 236, attribute-part.ts 265, content-part.ts 522, parsed-template.ts 1286, place.ts 862, fresh-nodes.ts 1196, list-part.ts 1894, property-part.ts 443, the entry 939
+creates, with a list, now, minified by module: blueprint.ts 1717, ordered-writer.ts 267, place.ts 1009, group.ts 1698, values.ts 221, attribute-part.ts 213, template.ts 284, content-part.ts 629, list-part.ts 2510, property-part.ts 265, holes.ts 389, the entry 379

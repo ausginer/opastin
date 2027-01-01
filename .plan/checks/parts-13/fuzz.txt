@@ -1,0 +1,12 @@
+== now, chromium 158.0.8127.18
+count: {"updates":12000,"hydrations":3000,"mismatches":152,"kept":1730,"replaced":189,"corrected":151,"remade":1263,"otherRow":0,"otherPlace":0,"keptSame":1730}
+bad: []
+== now, firefox 159.0
+count: {"updates":12000,"hydrations":3000,"mismatches":152,"kept":1730,"replaced":189,"corrected":151,"remade":1263,"otherRow":0,"otherPlace":0,"keptSame":1730}
+bad: []
+== now, webkit 27.2
+count: {"updates":12000,"hydrations":3000,"mismatches":152,"kept":1730,"replaced":189,"corrected":151,"remade":1263,"otherRow":0,"otherPlace":0,"keptSame":1730}
+bad: []
+== now, chromium 158.0.8127.18
+count: {"updates":6000,"hydrations":1500,"mismatches":82,"kept":1027,"replaced":0,"corrected":76,"remade":658,"otherRow":14,"otherPlace":0,"keptSame":1013}
+bad: ["typed text in another row 79 \"cc[7]\"\n   \"cc[11]\"\n   \"<main><span title=\\\"a\\\"><div><section><b>row 4</b><span><input value=\\\"\\\"></span>text 0</section><section>row <u>7</u>text 1<span><input value=\\\"\\\"></span></section></div></span></main>\"\n   \"<main><span title=\\\"a\\\"><div><section>row <u>7</u>text 1<span><input></span></section><section>row <u>11</u>text 1<span><input></span></section></div></span></main>|,|typed1\"","typed text in another row 157 \"[5][5]\"\n   \"[5][12]\"\n   \"<main><div><section>row <u>4</u><div><span><input value=\\\"\\\"></span><section>row <u>6</u><span><input value=\\\"\\\"></span></section><section>row <u>1</u><span><input value=\\\"

@@ -1,0 +1,105 @@
+# parts-12/speed.mjs 30
+Chromium 158.0.8127.18, the lower quartile of 30 samples, in ms. Load 57 58 61
+parts, script, not displayed
+  create 1,000             before    11.530  now    13.360    15.9 %
+  create 10,000            before   120.560  now   128.085     6.2 %
+  replace 1,000            before    11.940  now    14.135    18.4 %
+  append 1,000             before     7.995  now     8.845    10.6 %
+  change every tenth       before     0.291  now     0.361    24.1 %
+  swap two                 before     0.208  now     0.402    93.5 %
+  remove one               before     0.185  now     0.266    43.1 %
+  clear 1,000              before     0.950  now     1.000     5.3 %
+parts, script and layout, displayed
+  create 1,000             before    99.190  now    81.790   -17.5 %
+  create 10,000            before   853.745  now   819.095    -4.1 %
+  replace 1,000            before    81.840  now    85.215     4.1 %
+  append 1,000             before    99.175  now    89.520    -9.7 %
+  change every tenth       before    23.449  now    22.563    -3.8 %
+  swap two                 before     8.028  now     6.978   -13.1 %
+  remove one               before     6.904  now     6.545    -5.2 %
+  clear 1,000              before     6.650  now     7.720    16.1 %
+runtime, script, not displayed
+  create 1,000             before    13.140  now    16.750    27.5 %
+  create 10,000            before   149.130  now   172.915    15.9 %
+  replace 1,000            before    12.495  now    15.140    21.2 %
+  append 1,000             before    12.115  now    12.285     1.4 %
+  change every tenth       before     0.334  now     0.458    37.1 %
+  swap two                 before     0.148  now     0.382   157.8 %
+  remove one               before     0.147  now     0.301   105.8 %
+  clear 1,000              before     1.300  now     1.750    34.6 %
+  text of 500              before     3.035  now     3.545    16.8 %
+  next sentence, 500       before     0.091  now     0.094     3.3 %
+  a translation, 500       before     0.059  now     0.108    83.1 %
+  every translation, 500   before     0.870  now     0.815    -6.3 %
+  the end, 500             before     0.390  now     0.590    51.3 %
+  text of 5000             before    35.960  now    52.750    46.7 %
+  next sentence, 5000      before     2.050  now     3.012    47.0 %
+  a translation, 5000      before     1.030  now     1.545    50.1 %
+  every translation, 5000  before    13.180  now    11.375   -13.7 %
+  the end, 5000            before     5.030  now     5.770    14.7 %
+runtime, script and layout, displayed
+  create 1,000             before    79.380  now    74.310    -6.4 %
+  create 10,000            before   901.760  now   985.820     9.3 %
+  replace 1,000            before    89.430  now    89.735     0.3 %
+  append 1,000             before    85.160  now    88.195     3.6 %
+  change every tenth       before    20.031  now    20.350     1.6 %
+  swap two                 before     5.631  now     6.545    16.3 %
+  remove one               before     5.604  now     6.101     8.9 %
+  clear 1,000              before     7.220  now     6.795    -5.9 %
+  text of 500              before    22.595  now    21.905    -3.1 %
+  next sentence, 500       before     0.100  now     0.101     1.0 %
+  a translation, 500       before     0.550  now     0.595     8.1 %
+  every translation, 500   before     8.610  now     9.095     5.6 %
+  the end, 500             before     2.050  now     2.535    23.7 %
+  text of 5000             before   221.535  now   253.370    14.4 %
+  next sentence, 5000      before     3.024  now     3.791    25.4 %
+  a translation, 5000      before     8.497  now    10.370    22.0 %
+  every translation, 5000  before    94.225  now    89.530    -5.0 %
+  the end, 5000            before    16.500  now    21.895    32.7 %
+parts, hydration of 1,000 rows: before, now, now without the rule for typed text in a row
+  the same HTML                              2.91    3.63    3.65  field 500 then: ["","",""]
+  the same, with a typed text                3.28    3.85    4.08  field 500 then: ["typed","typed","typed"]
+  the first row missing, one too many           -   23.36   21.37  field 500 then: [null,"",""]
+  the same, with a typed text in it             -   25.58   24.37  field 500 then: [null,"","typed"]
+  made new, for comparison                      -   12.98       -  field 500 then: [null,""]
+Load at the end 25 42 54
+# parts-12/speed.mjs 40 runtime
+Chromium 158.0.8127.18, the lower quartile of 40 samples, in ms. Load 28 42 54
+runtime, script, not displayed
+  create 1,000             before    11.515  now    12.840    11.5 %
+  create 10,000            before   179.420  now   179.875     0.3 %
+  replace 1,000            before    11.615  now    13.305    14.6 %
+  append 1,000             before    10.810  now    10.890     0.7 %
+  change every tenth       before     0.412  now     0.556    35.0 %
+  swap two                 before     0.200  now     0.473   136.5 %
+  remove one               before     0.180  now     0.320    77.5 %
+  clear 1,000              before     1.335  now     1.380     3.4 %
+  text of 500              before     3.490  now     4.505    29.1 %
+  next sentence, 500       before     0.100  now     0.111    10.0 %
+  a translation, 500       before     0.058  now     0.106    83.6 %
+  every translation, 500   before     0.830  now     0.770    -7.2 %
+  the end, 500             before     0.185  now     0.275    48.6 %
+  text of 5000             before    29.970  now    41.935    39.9 %
+  next sentence, 5000      before     1.799  now     1.724    -4.1 %
+  a translation, 5000      before     0.839  now     1.815   116.3 %
+  every translation, 5000  before    13.625  now    10.425   -23.5 %
+  the end, 5000            before     3.175  now     5.625    77.2 %
+runtime, script and layout, displayed
+  create 1,000             before    81.550  now    83.400     2.3 %
+  create 10,000            before   775.015  now   915.625    18.1 %
+  replace 1,000            before    79.260  now    74.405    -6.1 %
+  append 1,000             before    92.550  now    87.880    -5.0 %
+  change every tenth       before    21.212  now    22.595     6.5 %
+  swap two                 before     7.680  now     8.285     7.9 %
+  remove one               before     6.378  now     7.063    10.7 %
+  clear 1,000              before     6.705  now     7.545    12.5 %
+  text of 500              before    27.280  now    24.820    -9.0 %
+  next sentence, 500       before     0.111  now     0.141    27.0 %
+  a translation, 500       before     0.888  now     0.917     3.2 %
+  every translation, 500   before     8.150  now     8.530     4.7 %
+  the end, 500             before     2.225  now     2.685    20.7 %
+  text of 5000             before   276.430  now   307.635    11.3 %
+  next sentence, 5000      before     1.773  now     2.253    27.0 %
+  a translation, 5000      before     9.672  now    10.527     8.9 %
+  every translation, 5000  before   109.960  now   116.450     5.9 %
+  the end, 5000            before    24.935  now    21.850   -12.4 %

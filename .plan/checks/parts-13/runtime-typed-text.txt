@@ -1,0 +1,36 @@
+== before, chromium 158.0.8127.18
+html: "<main><form><b>Ann</b><input value=\"\"></form></main>"
+after: "<main><form><b>Bob</b><input></form></main>"
+field: ""
+told: []
+errors: ["Uncaught Error: Expected \"Bob\", found #text"]
+== before, firefox 159.0
+html: "<main><form><b>Ann</b><input value=\"\"></form></main>"
+after: "<main><form><b>Bob</b><input></form></main>"
+field: ""
+told: []
+errors: ["Error: Expected \"Bob\", found #text"]
+== before, webkit 27.2
+html: "<main><form><b>Ann</b><input value=\"\"></form></main>"
+after: "<main><form><b>Bob</b><input></form></main>"
+field: ""
+told: []
+errors: ["Script error."]
+== now, chromium 158.0.8127.18
+html: "<main><form><b>Ann</b><input value=\"\"></form></main>"
+after: "<main><form><b>Bob</b><input value=\"\"></form></main>"
+field: "call Ann"
+told: ["note for Bob: call Ann"]
+errors: ["Uncaught Error: Expected \"Bob\", found \"Ann\""]
+== now, firefox 159.0
+html: "<main><form><b>Ann</b><input value=\"\"></form></main>"
+after: "<main><form><b>Bob</b><input value=\"\"></form></main>"
+field: "call Ann"
+told: ["note for Bob: call Ann"]
+errors: ["Error: Expected \"Bob\", found \"Ann\""]
+== now, webkit 27.2
+html: "<main><form><b>Ann</b><input value=\"\"></form></main>"
+after: "<main><form><b>Bob</b><input value=\"\"></form></main>"
+field: "call Ann"
+told: ["note for Bob: call Ann"]
+errors: ["Script error."]
