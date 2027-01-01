@@ -41,7 +41,23 @@
   },
   "size-limit": [
     {
+      "name": "everything",
       "path": "index.js"
+    },
+    {
+      "name": "only attach",
+      "path": "index.js",
+      "import": "{ ServerCursor, ServerNodes, AttributePart, PropertyPart, ContentPart, ListPart }"
+    },
+    {
+      "name": "only render fresh",
+      "path": "index.js",
+      "import": "{ FreshNodes, AttributePart, PropertyPart, ContentPart, ListPart }"
+    },
+    {
+      "name": "only the string",
+      "path": "index.js",
+      "import": "{ renderToString }"
     }
   ]
 }

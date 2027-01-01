@@ -10,7 +10,7 @@ grep -h '^#### ' .plan/decisions/*.md | sort -V
 
 ## Plans
 
-- [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-7`.
+- [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-13`. Its readings are in [`checks/parts-1/`](checks/parts-1/README.md).
 
 ## Open questions
 
@@ -43,7 +43,7 @@ What the prototype and its handoff left open, and when each has to be settled. T
 
 **Waits until something needs it:**
 
-- Hydration as a module that loads by itself. The prototype's cost was about 0.9 KB with Brotli, and the readings of #4 give the real number.
+- Hydration as a module that loads by itself. It costs 575 bytes with Brotli beside fresh rendering ([readings](checks/parts-1/README.md#size)).
 - A child that inspects its children. They stay opaque.
 - Exit animation. A part removes its nodes at once, so this needs a removal that waits.
 - Streaming. HTML in document order needs nothing new. Parts that arrive out of order would need a placeholder.
