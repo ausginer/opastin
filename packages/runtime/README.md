@@ -95,9 +95,17 @@ What the user typed or checked before `hydrate` stays. When every `runtime` has 
 ### The life of an instance
 
 - **`runtime` runs when the nodes of its instance are in the document.** A child's runs before its parent's. An instance that ends before its turn never runs it.
-- **It is one batch and subscribes to nothing.** What it writes shows when it returns.
+- **It is one batch and subscribes to nothing.** What it writes is in the document when the `runtime` of a component around it runs. It is also there for the next line of the code that set off the update, or that called `mount` or `hydrate`. When that code is inside a batch or an effect, this holds only after the batch or the effect has ended.
+- **Two components that aren't inside each other can't rely on each other's writes,** such as two rows of a list. The `runtime` of one may run before the other's writes are in the document.
 - **Every effect that it makes ends with the instance,** also one of `@preact/signals-core`, such as the one inside `asyncComputed`. An effect that a listener makes, or code after an `await`, runs until you call the function that `effect` returned.
 - **It can return a function,** which runs once after the nodes have left the document.
+
+### The limits of one update
+
+An update is everything that one write or one batch sets off. `@preact/signals-core` sets two limits for it:
+
+- **New components can't be inside each other to any depth.** The engine allows 100 rounds of effects in an update, and then each write of a signal throws. The limit is reached from about 26 to 34 levels of new components on, when the `runtime` of each writes. The writes that are refused are missing in the document, and the errors go to `reportError`. Lists inside each other use up rounds too. The number of rows doesn't count.
+- **Use the package's `effect` to pass a change on from one signal to another.** The package can't see a plain `effect` of the engine run. When more than two of them pass a change on, one after the other, a parent's `runtime` can run before the change arrives, and an error of a branch that the change removes can be reported.
 
 ### Refs
 

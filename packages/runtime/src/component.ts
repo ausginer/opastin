@@ -66,8 +66,10 @@ export type ComponentDefinition<P, M, R> = Readonly<{
   view: (props: P, model: ModelValues<M>, refs: R) => JSX.Element;
   /**
    * Attaches listeners and changes the model, in the browser only. It runs once per
-   * instance, when the nodes are in the document, as one batch: what it writes
-   * shows when it returns. It subscribes to nothing.
+   * instance, when the nodes are in the document, as one batch. It
+   * subscribes to nothing. What it writes is in the document when the `runtime` of a
+   * component around it runs. Components that aren't inside each other, such as two
+   * rows, can't rely on each other's writes.
    *
    * The effects that it makes end with the instance. It can return a function,
    * which runs once after the nodes have left the document.

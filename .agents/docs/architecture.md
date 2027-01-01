@@ -25,7 +25,7 @@ The template format, a template's HTML on the server, and the parts that write i
 
 ## `@opastinjs/runtime`
 
-Components on top of the parts: their server's HTML, their life in the browser, and the updates that a signal sets off. Its [README](../../packages/runtime/README.md) shows how it is used, and `repo:RD-14` is its contract. `repo:RD-3`, `repo:RD-8`, `repo:RD-9`, `repo:RD-10` and `repo:RD-11` settle single questions of it. There is no compiler yet, so its tests write by hand what the compiler will generate (`tests/support/define.ts`).
+Components on top of the parts: their server's HTML, their life in the browser, and the updates that a signal sets off. Its [README](../../packages/runtime/README.md) shows how it is used, and `repo:RD-19` is its contract. `repo:RD-3`, `repo:RD-8`, `repo:RD-9`, `repo:RD-10` and `repo:RD-11` settle single questions of it. There is no compiler yet, so its tests write by hand what the compiler will generate (`tests/support/define.ts`).
 
 | Module in `src/` | What it owns |
 | --- | --- |
@@ -56,7 +56,7 @@ These decisions say what the packages will be. `.scripts/entry.sh <address>` pri
 | `repo:RD-4` | The three packages, `parts`, `runtime` and `compiler`, and what each owns. There is no `compiler` yet |
 | `repo:RD-5` | Why the packages `html` and `dom-parts` were removed |
 | `repo:RD-16` | The server's HTML has no markers, and hydration reads it with the template and the values. `parts` implements it |
-| `repo:RD-14` | The contract of `runtime`, which implements it |
+| `repo:RD-19` | The contract of `runtime`, which implements it |
 
 ## Tooling
 
