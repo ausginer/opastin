@@ -1,0 +1,27 @@
+chromium
+   a property of the server                                       {"hydrated":{"attribute":"a","before":"a","afterReset":"a"},"fresh":{"attribute":null,"before":"a","afterReset":""}}
+   muted                                                          {"attributeAfterCreation":false,"fromTheParser":true}
+   an old value                                                   {"hydrated":3,"afterWritingTheSame":3}
+   details that the user opened                                   {"attribute":"","changed":true,"open":true}
+   a row that throws                                              {"error":"Error: row","html":"<ul><li>new</li></ul>","told":[]}
+   a hole in a template                                           "TypeError: Cannot read properties of undefined (reading 'previousSibling')"
+   static <div><noscript><p>no script</p></noscript></div>        "Mismatch: Expected <p>, found #text"
+   static <div><template><p>inert</p></template></div>            "no error"
+firefox
+   a property of the server                                       {"hydrated":{"attribute":"a","before":"a","afterReset":"a"},"fresh":{"attribute":null,"before":"a","afterReset":""}}
+   muted                                                          {"attributeAfterCreation":false,"fromTheParser":true}
+   an old value                                                   {"hydrated":3,"afterWritingTheSame":3}
+   details that the user opened                                   {"attribute":"","changed":true,"open":true}
+   a row that throws                                              {"error":"Error: row","html":"<ul><li>new</li></ul>","told":[]}
+   a hole in a template                                           "TypeError: can't access property \"previousSibling\", current is undefined"
+   static <div><noscript><p>no script</p></noscript></div>        "no error"
+   static <div><template><p>inert</p></template></div>            "no error"
+webkit
+   a property of the server                                       {"hydrated":{"attribute":"a","before":"a","afterReset":"a"},"fresh":{"attribute":null,"before":"a","afterReset":""}}
+   muted                                                          {"attributeAfterCreation":true,"fromTheParser":true}
+   an old value                                                   {"hydrated":3,"afterWritingTheSame":3}
+   details that the user opened                                   {"attribute":"","changed":true,"open":true}
+   a row that throws                                              {"error":"Error: row","html":"<ul><li>new</li></ul>","told":[]}
+   a hole in a template                                           "TypeError: undefined is not an object (evaluating 'current.previousSibling')"
+   static <div><noscript><p>no script</p></noscript></div>        "Mismatch: Expected <p>, found #text"
+   static <div><template><p>inert</p></template></div>            "no error"
