@@ -1,0 +1,43 @@
+load without the shells: 57
+repaired 1: exit 0, 42.2 s, load 100 to 112, 49 shells
+    Tests  2 passed | 151 skipped (153)
+main 1: exit 1, 20.0 s, load 112 to 115, 42 shells
+    Tests  2 failed | 151 skipped (153)
+repaired 2: exit 0, 32.6 s, load 115 to 111, 33 shells
+    Tests  2 passed | 151 skipped (153)
+main 2: exit 1, 17.3 s, load 111 to 108, 29 shells
+    Tests  2 failed | 151 skipped (153)
+repaired 3: exit 0, 25.9 s, load 108 to 108, 25 shells
+    Tests  2 passed | 151 skipped (153)
+main 3: exit 1, 14.9 s, load 108 to 103, 22 shells
+    Tests  2 failed | 151 skipped (153)
+repaired 4: exit 0, 21.0 s, load 103 to 101, 20 shells
+    Tests  2 passed | 151 skipped (153)
+main 4: exit 1, 16.1 s, load 101 to 100, 20 shells
+    Tests  2 failed | 151 skipped (153)
+repaired 5: exit 0, 22.8 s, load 100 to 95, 21 shells
+    Tests  2 passed | 151 skipped (153)
+main 5: exit 1, 14.2 s, load 95 to 93, 23 shells
+    Tests  2 failed | 151 skipped (153)
+repaired 6: exit 0, 21.3 s, load 93 to 95, 27 shells
+    Tests  2 passed | 151 skipped (153)
+main 6: exit 1, 15.8 s, load 95 to 99, 28 shells
+    Tests  2 failed | 151 skipped (153)
+repaired 7: exit 0, 25.1 s, load 99 to 101, 28 shells
+    Tests  2 passed | 151 skipped (153)
+main 7: exit 1, 16.5 s, load 101 to 100, 28 shells
+    Tests  2 failed | 151 skipped (153)
+repaired 8: exit 0, 29.8 s, load 100 to 102, 28 shells
+    Tests  2 passed | 151 skipped (153)
+main 8: exit 1, 16.8 s, load 102 to 100, 28 shells
+    Tests  2 failed | 151 skipped (153)
+repaired 9: exit 0, 25.3 s, load 100 to 97, 29 shells
+    Tests  2 passed | 151 skipped (153)
+main 9: exit 1, 16.1 s, load 97 to 98, 31 shells
+    Tests  2 failed | 151 skipped (153)
+repaired 10: exit 0, 29.6 s, load 98 to 100, 33 shells
+    Tests  2 passed | 151 skipped (153)
+main 10: exit 1, 19.7 s, load 100 to 102, 33 shells
+    Tests  2 failed | 151 skipped (153)
+repaired, every script test: exit 0, 365.8 s, load 102 to 99, 18 shells
+    Tests  538 passed (538)
