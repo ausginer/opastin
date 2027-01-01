@@ -1,8 +1,8 @@
 # Plan: the `parts` package
 
-The plan for #4. Its contract is `repo:RD-6`, whose properties the numbers below name, and `repo:RD-4` §Properties 1 to 3. It starts after #3, which leaves `packages/parts` as an empty package (`repo:RD-5`).
+The plan for #4. Its contract is `repo:RD-7`, whose properties the numbers below name, and `repo:RD-4` §Properties 1 to 3. It starts after #3, which leaves `packages/parts` as an empty package (`repo:RD-5`).
 
-**What it delivers.** A template can be rendered to HTML in Node, attached to that HTML in a browser without changing an element, rendered fresh, and updated. All of it works with written-out templates and plain values: no signal, no component, no compiler.
+**What it delivers.** A template can be rendered to HTML in Node, attached to that HTML in a browser without changing an element, rendered fresh, and updated. All of it works with written-out templates and plain values: no signal, no component, no compiler. Custom elements are normal content of a template, because the first application is made of them.
 
 **What isn't in it:** what `repo:RD-4` gives to `runtime` and `compiler`. In particular, `parts` reports a mismatch and a property that the user changed, and doesn't render again or send an event. Also out: `select`'s value (an `option`'s `selected` can be a property hole), roots inside `svg`, `moveBefore`, and removal that waits for an animation.
 
@@ -12,6 +12,7 @@ The prototype's `parts/dom.js`, and `template` and `toHTML` in its `rt.js`, show
 
 - **Hydration walks the template and the server's nodes together, and finds holes in document order, when they are asked for.** The place after a group is known only once the group has taken its nodes, so the places can't be computed first. This is the one part that has no simpler form.
 - **A fresh instance clones the template and finds its holes by paths,** which are computed once per template. The browser's own parser reads the template, so the paths agree with it. Comments may mark the holes in the inert template, because they never reach the page.
+- **An empty place is marked by an empty comment,** made in the browser. It isn't assigned to a slot, `:empty` ignores it, and `normalize()` keeps it. An empty text node, which the prototype uses, hides a slot's fallback content.
 - **The clone is made with `document.importNode`,** for property 13. It costs no measurable time.
 - **One part per kind of hole,** each with a write for an update and a separate first step for hydration. The caller that compiled the template knows the kind, so no part looks at its value to find out what it is, except where property 3 lets a place change.
 - **Keyed rows are reconciled in place.** Solid's `reconcileArrays` (MIT), which the prototype uses, is good enough. When the code is derived from it, its notice goes into the source and into the published package.
@@ -20,7 +21,9 @@ The exports are what `runtime` and generated code need, and no more: the templat
 
 ## Rows and witnesses
 
-A witness is the change that makes the row fail. A row's expected value is written by hand, or is the server's string after the browser's parser has read it. It is never a second result of the code that is tested. Two DOM trees are compared after adjacent text is joined and empty text is dropped, with the live properties read from the elements.
+A witness is the change that makes the row fail. A row's expected value is written by hand, or is the server's string after the browser's parser has read it. It is never a second result of the code that is tested. Two DOM trees are compared after the comments of empty places are dropped and adjacent text is joined, with the live properties read from the elements.
+
+The custom elements in the rows are small ones that the tests define, each with the one behavior that its row needs. `@ydinjs/material-x` isn't on npm and doesn't become a dependency. Its real elements were read for `repo:RD-7`.
 
 | Property | Rows | Witness |
 | --- | --- | --- |
@@ -28,12 +31,16 @@ A witness is the change that makes the row fail. A row's expected value is writt
 | 3 | A place goes through nothing, text, one root, several roots and back, in every order of two. Hydration of each | Keep the old nodes when the kind changes |
 | 4 | Each character of the property, in text and in an attribute, parsed by the browser: the value read back is the value given | Remove each escape, one at a time. The first line feed has its own row for `pre`, `listing` and `textarea` |
 | 6 | Fresh nodes for each hole and group | Write one hole into its neighbor's place |
-| 7 | At least 80 random models with a fixed seed, over a template with nested lists, conditions and text, written one after another into one instance | Skip the removal of a row, and separately a move |
-| 8 | The same models hydrated. A `MutationObserver` sees no element and no attribute change, every element is the same object, and there is no comment | Replace an element by its clone during the walk |
+| 7 | At least 80 random models with a fixed seed, over a template with nested lists, conditions, text and a custom element with children, written one after another into one instance | Skip the removal of a row, and separately a move |
+| 8 | The same models hydrated. A `MutationObserver` sees no element and no attribute change, every element is the same object, and there is no comment outside an empty place | Replace an element by its clone during the walk |
+| 8 | An empty place inside an element whose default slot has fallback content: the slot has no assigned node and shows the fallback. Three rows: hydrated, fresh, and after an update to nothing and to an empty string | Mark the place with an empty text node |
+| 8 | An element whose attribute is the default of a property, as `value` of `input` is, still follows the attribute after hydration | Write the property during hydration |
 | 8 | A property that has no form in HTML is set by hydration | Skip the write |
 | 9 | One row per kind of difference in the property. Each throws `Mismatch`, and no element has changed | Remove that comparison |
+| 6, 9 | An element that gives itself an attribute when it connects hydrates, and its fresh render counts as equal | Compare the attributes that the template doesn't name |
+| 5, 8 | A page whose parser has made a shadow root from a declarative one hydrates | None: the row guards the condition |
 | 10 | A text of 200,000 characters between two others hydrates, and a later write replaces all of it. **Only WebKit shows this** | Compare with the first node alone |
-| 11 | Text typed and a box checked before hydration stay, and the caller learns of each. A write of the old value after the user's edit reaches the element | Compare with the last written value |
+| 11 | Text typed and a box checked before hydration stay, and the caller learns of each, also for a property hole of a custom element. A write of the old value after the user's edit reaches the element | Compare with the last written value |
 | 12 | Add, remove, swap, reverse and shuffle by key: a kept key has the same element. Appending and removing move no other row | Make the rows new each time |
 | 13 | A defined element's accessor gets the value, in a fresh render and in a list's new row | Use `cloneNode` |
 | 14 | A removed row, a replaced template and a cleared list each tell their creator once | Leave out the call, and separately make it twice |
@@ -61,6 +68,6 @@ Each step ends with its rows green, so a problem in the format shows before the 
 
 ## Documentation
 
-The package's `README.md`, the published JSDoc with the conditions of property 5 and the ones that properties 12 and 13 put on the caller, and the package's section in `.agents/docs/architecture.md`. The implementer updates the status of `repo:RD-6` and, for its part, `repo:RD-4`.
+The package's `README.md`, the published JSDoc with the conditions of property 5 and the ones that properties 12 and 13 put on the caller, and the package's section in `.agents/docs/architecture.md`. That document's table names `repo:RD-6`, and `repo:RD-7` comes in its place. The implementer updates the status of `repo:RD-7` and, for its part, `repo:RD-4`.
 
 The package gets a record of its own, with a row in `SCOPES`, when its first decision is made. Until then this plan and the decisions stay here.

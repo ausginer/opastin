@@ -13,7 +13,7 @@
 ##### RD-4 §Properties
 
 1. **`parts` knows no signal and no component.** Its callers write values into it.
-2. **The server half and the browser half of `parts` are in one package.** Hydration has no markers, so it works only while both read one format (`repo:RD-6`).
+2. **The server half and the browser half of `parts` are in one package.** Hydration has no markers, so it works only while both read one format (`repo:RD-7`).
 3. **`parts` and `runtime` load in Node without a DOM,** and a bundle has only the half that it uses.
 4. **Generated code imports from `@opastinjs/runtime` alone,** through an entry that is only for generated code. An application doesn't install `parts` itself, so an import of it may not resolve there. The separate entry keeps what the compiler needs out of the public API.
 5. **`runtime` has one signal engine, `@preact/signals-core`,** behind one internal module. There is no public adapter. It is a peer because an application makes signals of its own, and a signal of another copy isn't recognized.

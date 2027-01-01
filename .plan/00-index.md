@@ -10,7 +10,7 @@ grep -h '^#### ' .plan/decisions/*.md | sort -V
 
 ## Plans
 
-- [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-6`.
+- [`parts-plan.md`](parts-plan.md): the `parts` package, for #4. Its contract is `repo:RD-7`.
 
 ## Open questions
 
@@ -21,11 +21,12 @@ What the prototype and its handoff left open, and when each has to be settled. T
 | Question | Answer |
 | --- | --- |
 | A parent changes a prop that `init` copied | `repo:RD-3` |
-| A condition whose result is text | `repo:RD-6` property 3 |
-| Firefox and WebKit | The prototype holds in both, and `repo:RD-6` names what the parsers add |
-| Escaping of text and attributes, and URLs | `repo:RD-6` properties 4 and 5 |
+| A condition whose result is text | `repo:RD-7` property 3 |
+| Firefox and WebKit | The prototype holds in both, and `repo:RD-7` names what the parsers add |
+| Escaping of text and attributes, and URLs | `repo:RD-7` properties 4 and 5 |
 | Escaping of the props that the page carries | `repo:RD-4` property 6, which `runtime` implements |
-| A property written before a custom element is upgraded | `repo:RD-6` property 13 |
+| A property written before a custom element is upgraded | `repo:RD-7` property 13 |
+| Real custom elements in a template | `repo:RD-7`. The first application uses the `mx-*` elements |
 
 **Settled by the plan of `runtime`:**
 
@@ -33,10 +34,12 @@ What the prototype and its handoff left open, and when each has to be settled. T
 - Errors in a view, in an effect and in `runtime`.
 - The type of a ref on a component. It is the component's root element, and TypeScript knows only that it is an element.
 - What a page does with a form that the browser fills in again after a reload. It isn't known in which engines this comes after the scripts.
+- A click before the script has loaded. An `input` of type `checkbox` keeps it, and hydration reports it. `mx-checkbox` changes nothing by itself and only fires events, so nothing in the page shows that the user clicked.
+- What the page shows and does until its elements are defined. Hydration waits for them (`repo:RD-7` property 13), so their code is part of the time until the page reacts.
 
-**Settled by the plan of `compiler`:** the paths to the holes at build time; how a view writes a property or an attribute of a custom element; hot reload.
+**Settled by the plan of `compiler`:** the paths to the holes at build time; how a view writes a property or an attribute of a custom element; hot reload. For the second, the public attributes of the `mx-*` elements are their input, so an attribute is right for nearly everything, `checked` of `mx-checkbox` included. The exception that was read is `value` of a text field, whose attribute is only the default.
 
-**Settled before the first application:** routing. Whether the application uses the `mx-*` elements isn't known. If it does, they are the first test of `repo:RD-6` property 13 with real elements.
+**Settled before the first application:** routing, and how the application gets the `mx-*` elements, because their package isn't on npm.
 
 **Waits until something needs it:**
 
