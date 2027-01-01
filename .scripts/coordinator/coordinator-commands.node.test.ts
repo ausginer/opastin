@@ -62,6 +62,17 @@ async function onClear(
   await writeFile(join(gh, `clear/${session}.sh`), script);
 }
 
+/** Runs the script before each reading of the sessions. */
+async function onReading({ gh }: Fixture, script: string): Promise<void> {
+  await writeFile(
+    join(gh, 'tmux'),
+    `#!/usr/bin/env sh
+${script}
+exec cat "\${0%/*}/panes"
+`,
+  );
+}
+
 async function readCleared({ gh }: Fixture): Promise<string> {
   return await readFile(join(gh, 'clear/calls'), 'utf8').catch(() => '');
 }
@@ -176,15 +187,24 @@ describe('coordinator.sh prepare', () => {
     await onClear(
       fixture,
       'Op A',
-      `${become(fixture, { ...cleared, status: 'busy' })}
-(sleep 0.4; ${become(fixture, cleared)}) > /dev/null 2>&1 &
-`,
+      become(fixture, { ...cleared, status: 'busy' }),
+    );
+    // The time for which a session must stay idle is four pauses between
+    // readings. So a script that ignored the status would return by its sixth
+    // reading, however fast the machine is, and find the session busy.
+    await onReading(
+      fixture,
+      `printf . >> "\${0%/*}/readings"
+read -r readings < "\${0%/*}/readings"
+if [ "\${#readings}" -eq 7 ]; then
+  ${become(fixture, cleared)}
+fi`,
     );
 
     const { code, out, err } = await run(
       fixture,
       ['prepare', JSON.stringify([{ session: 'Op A', clear: true }])],
-      // On a loaded machine, the session becomes idle long after 0.4 s.
+      // Six readings have to fit in this time, also on a loaded machine.
       { COORDINATOR_TEST_IDLE_MS: '20000' },
     );
 
@@ -200,19 +220,16 @@ describe('coordinator.sh prepare', () => {
     const idle = { name: 'Op A', id: 's2' };
     await savePanes(fixture, [11]);
     await onClear(fixture, 'Op A', '');
-    // Each reading runs `tmux` first. So every second reading finds the session
-    // idle, however long a reading takes, and the one after it finds it busy.
-    await writeFile(
-      join(fixture.gh, 'tmux'),
-      `#!/usr/bin/env sh
-if rmdir "\${0%/*}/was-idle" 2>/dev/null; then
+    // Every second reading finds the session idle, however long a reading takes,
+    // and the one after it finds it busy.
+    await onReading(
+      fixture,
+      `if rmdir "\${0%/*}/was-idle" 2>/dev/null; then
   ${become(fixture, { ...idle, status: 'busy' })}
 else
   mkdir "\${0%/*}/was-idle"
   ${become(fixture, idle)}
-fi
-exec cat "\${0%/*}/panes"
-`,
+fi`,
     );
 
     const { code, json } = await prepare(fixture, ['Op A', true]);
