@@ -1,0 +1,38 @@
+first mount: each sibling finds ["----","x---","xx--","xxx-"] and the next line xxxx
+later update: each sibling finds ["----","----","----","----"] and the next line xxxx
+first mount: child, inside the opened one, the opened one, parent
+later update: child, inside the opened one, the opened one, parent
+first mount, text alone, 120 levels: 120 started, 120 written, 0 miss a write inside, 0 times no error
+later update, text alone, 25 levels: 25 started, 25 written, 0 miss a write inside, 0 times no error
+later update, text alone, 26 levels: 26 started, 26 written, 0 miss a write inside, 0 times no error
+later update, text alone, 33 levels: 33 started, 33 written, 0 miss a write inside, 0 times no error
+later update, text alone, 34 levels: 34 started, 33 written, 0 miss a write inside, 1 times Cycle detected
+later update, text alone, 60 levels: 60 started, 33 written, 26 miss a write inside, 27 times Cycle detected
+first mount, with a field, 120 levels: 120 started, 120 written, 0 miss a write inside, 0 times no error
+later update, with a field, 25 levels: 25 started, 25 written, 0 miss a write inside, 0 times no error
+later update, with a field, 26 levels: 26 started, 25 written, 0 miss a write inside, 1 times Cycle detected
+later update, with a field, 33 levels: 33 started, 25 written, 7 miss a write inside, 8 times Cycle detected
+later update, with a field, 34 levels: 34 started, 25 written, 8 miss a write inside, 9 times Cycle detected
+later update, with a field, 60 levels: 60 started, 25 written, 34 miss a write inside, 35 times Cycle detected
+0 effects of the package: 0 false errors of a removed branch; the parent finds new and the next line new
+1 effects of the package: 0 false errors of a removed branch; the parent finds new and the next line new
+2 effects of the package: 0 false errors of a removed branch; the parent finds new and the next line new
+3 effects of the package: 0 false errors of a removed branch; the parent finds new and the next line new
+4 effects of the package: 0 false errors of a removed branch; the parent finds new and the next line new
+5 effects of the package: 0 false errors of a removed branch; the parent finds new and the next line new
+0 effects of the engine: 0 false errors of a removed branch; the parent finds new and the next line new
+1 effects of the engine: 0 false errors of a removed branch; the parent finds new and the next line new
+2 effects of the engine: 0 false errors of a removed branch; the parent finds new and the next line new
+3 effects of the engine: 1 false errors of a removed branch; the parent finds old and the next line new
+4 effects of the engine: 1 false errors of a removed branch; the parent finds old and the next line new
+5 effects of the engine: 1 false errors of a removed branch; the parent finds old and the next line new
+1 lists inside each other: 0 errors [] the DOM has ""
+3 lists inside each other: 0 errors [] the DOM has ""
+5 lists inside each other: 0 errors [] the DOM has ""
+10 lists inside each other: 0 errors [] the DOM has ""
+20 lists inside each other: 0 errors [] the DOM has ""
+40 lists inside each other: 0 errors [] the DOM has ""
+80 lists inside each other: 0 errors [] the DOM has ""
+120 lists inside each other: 2 errors ["Cannot read properties of null (reading 'toUpperCase')","Cycle detected"] the DOM has "ONE"
+1000 rows: 1000 fields written and 1000 errors reported in one update
+a mount inside a batch: the parent finds old and after the batch new

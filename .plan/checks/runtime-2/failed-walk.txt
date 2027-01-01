@@ -1,0 +1,51 @@
+chromium 158.0.8127.18
+  the caller ends groups through the parts
+    nothing differs: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row differs: {"leaves":"Mismatch","liveEffects":8,"wanted":6,"ended":"c page box","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":2}
+    a text after the list differs: {"leaves":"Mismatch","liveEffects":5,"wanted":5,"ended":"page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li></ul>after</main>","liveAfterTheEnd":0}
+    a row of a list in the second row differs: {"leaves":"Mismatch","liveEffects":10,"wanted":8,"ended":"b2 b page box","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b<ul><li>b1</li><li>b2</li></ul></li></ul>after</main>","liveAfterTheEnd":2}
+    the third row repairs itself: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"c","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row throws another error: {"leaves":"TypeError","liveEffects":2,"wanted":0,"ended":"c page box","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":2}
+    a later write fails: {"before":5,"liveEffects":5,"ended":"d c","twice":"","liveAfterTheEnd":0}
+  the caller ends groups through its own record
+    nothing differs: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row differs: {"leaves":"Mismatch","liveEffects":6,"wanted":6,"ended":"c page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":0}
+    a text after the list differs: {"leaves":"Mismatch","liveEffects":5,"wanted":5,"ended":"page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li></ul>after</main>","liveAfterTheEnd":0}
+    a row of a list in the second row differs: {"leaves":"Mismatch","liveEffects":8,"wanted":8,"ended":"b2 b b1 page box a","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b<ul><li>b1</li><li>b2</li></ul></li></ul>after</main>","liveAfterTheEnd":0}
+    the third row repairs itself: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"c","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row throws another error: {"leaves":"TypeError","liveEffects":0,"wanted":0,"ended":"c page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":0}
+    a later write fails: {"before":5,"liveEffects":5,"ended":"d c","twice":"","liveAfterTheEnd":0}
+firefox 159.0
+  the caller ends groups through the parts
+    nothing differs: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row differs: {"leaves":"Mismatch","liveEffects":8,"wanted":6,"ended":"c page box","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":2}
+    a text after the list differs: {"leaves":"Mismatch","liveEffects":5,"wanted":5,"ended":"page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li></ul>after</main>","liveAfterTheEnd":0}
+    a row of a list in the second row differs: {"leaves":"Mismatch","liveEffects":10,"wanted":8,"ended":"b2 b page box","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b<ul><li>b1</li><li>b2</li></ul></li></ul>after</main>","liveAfterTheEnd":2}
+    the third row repairs itself: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"c","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row throws another error: {"leaves":"TypeError","liveEffects":2,"wanted":0,"ended":"c page box","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":2}
+    a later write fails: {"before":5,"liveEffects":5,"ended":"d c","twice":"","liveAfterTheEnd":0}
+  the caller ends groups through its own record
+    nothing differs: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row differs: {"leaves":"Mismatch","liveEffects":6,"wanted":6,"ended":"c page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":0}
+    a text after the list differs: {"leaves":"Mismatch","liveEffects":5,"wanted":5,"ended":"page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li></ul>after</main>","liveAfterTheEnd":0}
+    a row of a list in the second row differs: {"leaves":"Mismatch","liveEffects":8,"wanted":8,"ended":"b2 b b1 page box a","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b<ul><li>b1</li><li>b2</li></ul></li></ul>after</main>","liveAfterTheEnd":0}
+    the third row repairs itself: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"c","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row throws another error: {"leaves":"TypeError","liveEffects":0,"wanted":0,"ended":"c page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":0}
+    a later write fails: {"before":5,"liveEffects":5,"ended":"d c","twice":"","liveAfterTheEnd":0}
+webkit 27.2
+  the caller ends groups through the parts
+    nothing differs: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row differs: {"leaves":"Mismatch","liveEffects":8,"wanted":6,"ended":"c page box","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":2}
+    a text after the list differs: {"leaves":"Mismatch","liveEffects":5,"wanted":5,"ended":"page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li></ul>after</main>","liveAfterTheEnd":0}
+    a row of a list in the second row differs: {"leaves":"Mismatch","liveEffects":10,"wanted":8,"ended":"b2 b page box","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b<ul><li>b1</li><li>b2</li></ul></li></ul>after</main>","liveAfterTheEnd":2}
+    the third row repairs itself: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"c","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row throws another error: {"leaves":"TypeError","liveEffects":2,"wanted":0,"ended":"c page box","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":2}
+    a later write fails: {"before":5,"liveEffects":5,"ended":"d c","twice":"","liveAfterTheEnd":0}
+  the caller ends groups through its own record
+    nothing differs: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row differs: {"leaves":"Mismatch","liveEffects":6,"wanted":6,"ended":"c page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":0}
+    a text after the list differs: {"leaves":"Mismatch","liveEffects":5,"wanted":5,"ended":"page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li></ul>after</main>","liveAfterTheEnd":0}
+    a row of a list in the second row differs: {"leaves":"Mismatch","liveEffects":8,"wanted":8,"ended":"b2 b b1 page box a","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b<ul><li>b1</li><li>b2</li></ul></li></ul>after</main>","liveAfterTheEnd":0}
+    the third row repairs itself: {"leaves":"none","liveEffects":6,"wanted":6,"ended":"c","twice":"","html":true,"liveAfterTheEnd":0}
+    the third row throws another error: {"leaves":"TypeError","liveEffects":0,"wanted":0,"ended":"c page box a b","twice":"","html":"<main><section>box</section><ul><li>a</li><li>b</li><li>c</li></ul>after</main>","liveAfterTheEnd":0}
+    a later write fails: {"before":5,"liveEffects":5,"ended":"d c","twice":"","liveAfterTheEnd":0}

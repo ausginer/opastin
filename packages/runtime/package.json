@@ -1,0 +1,87 @@
+{
+  "name": "@opastinjs/runtime",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Components that render on the server and hydrate in the browser, updated by signals",
+  "homepage": "https://github.com/ausginer/opastin/tree/main/packages/runtime#readme",
+  "bugs": {
+    "url": "https://github.com/ausginer/opastin/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Vlad Rindevich <vladrin@vaadin.com> (https://github.com/Lodin)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ausginer/opastin.git",
+    "directory": "packages/runtime"
+  },
+  "files": [
+    "**/*.js",
+    "**/*.js.map",
+    "**/*.d.ts"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./generated": {
+      "types": "./generated.d.ts",
+      "default": "./generated.js"
+    },
+    "./jsx-runtime": {
+      "types": "./jsx-runtime.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "just build",
+    "clean:build": "just clean-build",
+    "fmt": "just fmt",
+    "fmt:check": "just fmt-check",
+    "lint": "just lint",
+    "lint:fix": "just lint-fix",
+    "size": "just size",
+    "test": "just test",
+    "typecheck": "just typecheck"
+  },
+  "dependencies": {
+    "@opastinjs/parts": "0.1.0",
+    "type-fest": "5.10.0"
+  },
+  "devDependencies": {
+    "@preact/signals-core": "1.15.0"
+  },
+  "peerDependencies": {
+    "@preact/signals-core": "^1.15.0"
+  },
+  "size-limit": [
+    {
+      "name": "mount",
+      "path": "index.js",
+      "import": "{ mount }"
+    },
+    {
+      "name": "hydrate",
+      "path": "index.js",
+      "import": "{ hydrate }"
+    },
+    {
+      "name": "hydrate, every kind of hole",
+      "path": [
+        "index.js",
+        "generated.js"
+      ],
+      "import": {
+        "index.js": "{ hydrate, effect }",
+        "generated.js": "{ attribute, content, property, list, keyed, fragment, instance, elementRef, OptionalRef, RowRefs }"
+      }
+    },
+    {
+      "name": "renderToString",
+      "path": "index.js",
+      "import": "{ renderToString }"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+500 sentences, median ms {
+  'mount, comparison': { script: 15.6, withLayout: 46.3, effects: 1500 },
+  'next sentence, comparison': { script: 0.2, withLayout: 0.2, effects: 500 },
+  'mount, selector': { script: 15.5, withLayout: 50.6, effects: 1500 },
+  'next sentence, selector': { script: 0, withLayout: 0, effects: 2 },
+  'one translation': { script: 0.1, withLayout: 0.7, effects: 2 },
+  'all translations at once': { script: 7, withLayout: 18.3, effects: 1000 }
+}
+5000 sentences, median ms {
+  'mount, comparison': { script: 102.4, withLayout: 458.4, effects: 15000 },
+  'next sentence, comparison': { script: 0.7, withLayout: 0.7, effects: 5000 },
+  'mount, selector': { script: 46.1, withLayout: 225.9, effects: 15000 },
+  'next sentence, selector': { script: 0, withLayout: 0, effects: 2 },
+  'one translation': { script: 1, withLayout: 5.1, effects: 2 },
+  'all translations at once': { script: 9.3, withLayout: 70.2, effects: 10000 }
+}

@@ -5,6 +5,7 @@ A signal-based component framework that renders on the server and hydrates in th
 | Package | What it is |
 | --- | --- |
 | [`@opastinjs/parts`](packages/parts) | The template format, a template's HTML on the server, and the parts that attach to it and write into the DOM |
+| [`@opastinjs/runtime`](packages/runtime) | Components on signals: the server's HTML, hydration and updates. It needs a compiler that doesn't exist yet |
 
 Nothing here is released.
 

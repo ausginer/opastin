@@ -1,0 +1,11 @@
+plain: text && text.title          "no error"
+plain: late condition              {"error":"Cannot read properties of null (reading 'title')","ran":["title","impossible"]}
+plain: a row and its data          "Cannot read properties of undefined (reading 'name')"
+plain: a real error                {"thrown":"Cannot read properties of null (reading 'title')","lineAfterTheWrite":false,"others":2}
+waits: text && text.title          "no error"
+waits: late condition              {"error":"no error","ran":["title","impossible"]}
+waits: a row and its data          "no error"
+waits: a real error                {"thrown":"no error","lineAfterTheWrite":true,"others":2}
+waits: reported in total           ["Cannot read properties of null (reading 'title')"]
+createModel ends its effects       {"before":{"runs":2,"loads":2},"after":{"runs":2,"loads":2}}
+the last load wins                 {"withoutCheck":"slow","withAbort":"fast","asyncComputed":"fast"}

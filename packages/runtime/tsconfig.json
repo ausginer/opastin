@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@opastinjs/runtime",
+    "paths": {
+      "@opastinjs/runtime": ["./src/index.ts"],
+      "@opastinjs/runtime/jsx-runtime": ["./src/jsx-runtime.ts"]
+    }
+  },
+  "include": [
+    "./src/**/*",
+    "./tests/**/*",
+    "./eslint.config.ts",
+    "./tsdown.config.ts",
+    "./vitest.config.ts"
+  ]
+}

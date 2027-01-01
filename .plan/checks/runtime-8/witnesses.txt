@@ -1,0 +1,259 @@
+fails | RD-21 1 | a removed row does not end | no end
+fails | RD-21 2 | the parent starts first | 10 rows
+    life.browser.test.ts > the runtimes of one later update > should let a parent wait for an instance that the runtime of its child makes
+    life.browser.test.ts > the runtimes of one later update > should show a parent what an effect of the engine makes of its child's write
+    life.browser.test.ts > the life of an instance, fresh > should run the runtime of a child before the one of its parent when shown at once is false
+fails | RD-21 2 | an ended instance starts | 9 rows
+    errors.browser.test.ts > a later error > should leave the rows when a new row fails after another new one
+    life.browser.test.ts > the life of an instance, fresh > should never run a runtime that ends before its turn when shown at once is true
+    life.browser.test.ts > the life of an instance, fresh > should never run a runtime that ends before its turn when shown at once is false
+fails | RD-21 4 | the effects of runtime are not captured | 10 rows
+    errors.browser.test.ts > an error of runtime > should be reported from runtime, and the other instance should work
+    errors.browser.test.ts > an error of runtime > should be reported from the returned function, and the other instance should work
+    errors.browser.test.ts > an error of runtime > should be reported from an effect, and the other instance should work
+fails | RD-21 5, 6 | the returned function runs twice | 19 rows
+    errors.browser.test.ts > an error of runtime > should be reported from the returned function, and the other instance should work
+    life.browser.test.ts > the end of a mount > should not subscribe the effect that calls it
+    life.browser.test.ts > the life of an instance, fresh > should call the returned function once, after the nodes have gone, at the end of its branch
+fails | RD-21 7 | one quiet round is enough | 5 rows
+    errors.browser.test.ts > an error of an effect > should wait for the end of its update when a field was written in the last one
+    life.browser.test.ts > the runtimes of one later update > should show a parent what an effect of the engine makes of its child's write
+    updates.browser.test.ts > code that the same update removes > should have no effect in a condition that depends on a row inside 3 lists
+fails | RD-21 8, 10 | a value is written at once | 4 rows
+    updates.browser.test.ts > a property that the user can change, when it is written first is false > should get its value after the limits
+    updates.browser.test.ts > a property that the user can change, when it is written first is false > should get its value after the limits of its row
+    updates.browser.test.ts > a property that the user can change, when it is written first is true > should get its value after the limits of its row
+fails | RD-21 9 | only the first node of a group is inserted | 30 rows
+    errors.browser.test.ts > a later error > should be reported, and the place should show the next value
+    later-data.browser.test.ts > data that arrives later, fresh > should replace a branch with a list
+    later-data.browser.test.ts > data that arrives later, hydrated > should replace a branch with a list
+fails | RD-21 12 | the first attempt of a repair starts | 8 rows
+    life.browser.test.ts > the life of an instance, fresh > should never run a runtime that ends before its turn when shown at once is true
+    life.browser.test.ts > the life of an instance, hydrated > should never run a runtime that ends before its turn when shown at once is true
+    mismatch.browser.test.ts > hydration of HTML that differs > should leave nothing of the rows that matched before in a list
+fails | RD-21 12 | a text is taken for the element of a component | 3 rows
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the root again when the server has a text in the place of a component
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the root again when the server has nothing
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the host again when the root has no element of its own
+fails | RD-21 12 | a mismatch renders everything again | 3 rows
+    mismatch.browser.test.ts > hydration of HTML that differs > should render only the component again that differs
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the component outside again when one without a root element has another text
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the component outside again when one without a root element has no text
+fails | RD-21 13 | the ref of a condition stays | 2 rows
+    refs.browser.test.ts > refs, fresh > should give a signal of the element in a condition
+    refs.browser.test.ts > refs, hydrated > should give a signal of the element in a condition
+fails | RD-21 15, RD-4 3 | document is read at load | 3 rows
+    render-to-string.node.test.ts [ tests/render-to-string.node.test.ts ]
+    bundle.node.test.ts > the built package > should load and render a string in Node without a DOM
+    bundle.node.test.ts > a bundle > should have no browser code when it only renders a string
+fails | RD-21 21 | the string needs an effect | 1 rows
+    bundle.node.test.ts > a bundle > should have no browser code when it only renders a string
+fails | RD-21 14 | an omitted prop is nothing | 1 rows
+    props.browser.test.ts > a prop that the parent leaves out > should be a signal without a value
+fails | RD-22 4 | an error in runtime is not reported | 4 rows
+    errors.browser.test.ts > a later error > should be reported from the setter of a property that waits
+    errors.browser.test.ts > an error of runtime > should be reported from runtime, and the other instance should work
+    errors.browser.test.ts > an error of runtime > should be reported from the returned function, and the other instance should work
+fails | RD-22 7 | a repair of the host is not reported | 3 rows
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the root again when the server has a node after the last one
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the root again when the server has nothing
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the host again when the root has no element of its own
+fails | RD-23 1 | the events do not bubble | 8 rows
+    early-input.browser.test.ts > input before hydration > should stay, and be told after every runtime
+    early-input.browser.test.ts > input before hydration > should be told only for the field that differs
+    early-input.browser.test.ts > a choice among radio buttons > should be told once where it is now, when it is before the model's
+fails | RD-23 2 | each pageshow counts | 2 rows
+    early-input.browser.test.ts > values that the browser puts back, fresh > should be told at the first pageshow alone
+    early-input.browser.test.ts > values that the browser puts back, hydrated > should be told at the first pageshow alone
+fails | RD-11 3 | undefined counts as not provided | 2 rows
+    contexts.browser.test.ts > a context, fresh > should give the provided value itself, and a field its signal
+    contexts.browser.test.ts > a context, hydrated > should give the provided value itself, and a field its signal
+fails | RD-21 3 | the end of a host subscribes | 1 rows
+    life.browser.test.ts > the end of a mount > should not subscribe the effect that calls it
+fails | RD-21 2 | waiting does not start the count again | 1 rows
+    errors.browser.test.ts > an error of an effect > should wait for the end of its update when a field was written in the last one
+fails | RD-22 3 | a step notes no read | 22 rows
+    failed-places.browser.test.ts > a place that failed, fresh > with a new row > should show it when an effect gives its data in the same update
+    failed-places.browser.test.ts > a place that failed, fresh > with a new branch > should show it when an effect gives its data in the same update
+    failed-places.browser.test.ts > a place that failed, fresh > with a new component > should show it when an effect gives its data in the same update
+SURVIVED | RD-22 3 | the reads of a repair stay | 0 rows
+fails | RD-22 2 | a repair is undone only after the first attempt | 1 rows
+    errors.browser.test.ts > an error in the first render > after a repair > should leave hydrate, and leave the elements of the server after the repair of one component, and a second attempt of the host
+fails | RD-23 1 | an option gets the events | 4 rows
+    early-input.browser.test.ts > a choice among options > should be told once where it is now, when it is before the model's
+    early-input.browser.test.ts > a choice among options > should be told once where it is now, when it is after the model's
+    early-input.browser.test.ts > a choice among options > should be told at the first pageshow, fresh
+fails | RD-23 1 | an element is chosen after the events of the one before | 1 rows
+    early-input.browser.test.ts > a choice among radio buttons > should be told only for the choice of the user, when a listener refuses it
+fails | RD-21 1 | a scope does not end the ones inside | 35 rows
+    errors.browser.test.ts > an error in the first render > should leave hydrate from the third row, and end what was made
+    failed-places.browser.test.ts > a place that failed, fresh > should not be tried again after its end
+    failed-places.browser.test.ts > a place that failed, hydrated > should not be tried again after its end
+fails | RD-21 2 | the order is the one by height | 1 rows
+    life.browser.test.ts > the runtimes of one later update > should let a parent wait for an instance that the runtime of its child makes
+fails | RD-21 3 | no batch around runtime | 2 rows
+    life.browser.test.ts > the life of an instance, fresh > should show what a runtime writes after it returns when shown at once is true
+    life.browser.test.ts > the life of an instance, hydrated > should show what a runtime writes after it returns when shown at once is true
+fails | RD-21 4 | a run has no scope | 3 rows
+    life.browser.test.ts > the life of an instance, fresh > should end what a runtime makes with its instance
+    life.browser.test.ts > the life of an instance, hydrated > should end what a runtime makes with its instance
+    life.browser.test.ts > effect > should end an effect that it made before it runs again
+fails | RD-21 7 | an error is reported at once | 23 rows
+    errors.browser.test.ts > an error of an effect > should not be reported when it runs again in the same update
+    errors.browser.test.ts > an error of an effect > should not be reported when it ends in the same update
+    errors.browser.test.ts > an error of an effect > should wait for the end of its update when a field was written in the last one
+fails | RD-21 7 | the error of an ended owner is reported | 9 rows
+    updates.browser.test.ts > code that the same update removes > should have no effect in a condition that subscribes late
+    updates.browser.test.ts > code that the same update removes > should have no effect in a row whose data goes in the same batch
+    updates.browser.test.ts > code that the same update removes > should have no effect in a condition that depends on a row when the rows are written first is false
+fails | RD-21 8, 10 | an element has one effect | 1 rows
+    updates.browser.test.ts > a property that the user can change > should keep what the user chose when another attribute changes
+fails | RD-21 9 | the same fragment is made again | 5 rows
+    refs.browser.test.ts > refs, fresh > should give a signal of the elements in a list by key, in the order of the rows
+    refs.browser.test.ts > refs, hydrated > should give a signal of the elements in a list by key, in the order of the rows
+    refs.browser.test.ts > refs, fresh > should keep the elements of the rows when a new row throws
+fails | RD-21 12 | the first attempt of the host does not end | 1 rows
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the root again when the server has a node after the last one
+fails | RD-21 12 | the nodes after the last hole are not compared | 6 rows
+    mismatch.browser.test.ts > hydration of HTML that differs > should tell nothing of a part that is rendered again with the one outside
+    mismatch.browser.test.ts > hydration of HTML that differs > should leave nothing of the rows that matched before in a list
+    mismatch.browser.test.ts > hydration of HTML that differs > should leave nothing of the rows that matched before in a list inside a row
+fails | RD-21 13 | the first map of elements stays | 2 rows
+    refs.browser.test.ts > refs, fresh > should give a signal of the elements in a list by key, in the order of the rows
+    refs.browser.test.ts > refs, hydrated > should give a signal of the elements in a list by key, in the order of the rows
+fails | RD-21 13 | the order goes before the rows | 2 rows
+    refs.browser.test.ts > refs, fresh > should keep the elements of the rows when a new row throws
+    refs.browser.test.ts > refs, hydrated > should keep the elements of the rows when a new row throws
+fails | RD-21 17 | component has a value | 1 rows
+    bundle.node.test.ts > the built package > should name component when a module that was not compiled is linked
+fails | RD-3 1 | a copied field follows its prop | 8 rows
+    failed-places.browser.test.ts > a place that failed, fresh > should show a new row whose data is in a linked field, when the data is written first is false
+    failed-places.browser.test.ts > a place that failed, fresh > should show a new row whose data is in a linked field, when the data is written first is true
+    failed-places.browser.test.ts > a place that failed, hydrated > should show a new row whose data is in a linked field, when the data is written first is false
+fails | RD-22 2 | a later error goes on | 49 rows
+    errors.browser.test.ts > a later error > should be reported, and the place should show the next value
+    errors.browser.test.ts > a later error > should leave what a condition shows when the new branch fails
+    errors.browser.test.ts > a later error > should leave the rows when a new row fails after another new one
+fails | RD-22 2 | an error in a view is not reported | 27 rows
+    errors.browser.test.ts > a later error > should be reported, and the place should show the next value
+    errors.browser.test.ts > a later error > should leave what a condition shows when the new branch fails
+    errors.browser.test.ts > a later error > should leave the rows when a new row fails after another new one
+fails | RD-22 7 | a dropped repair is reported | 1 rows
+    mismatch.browser.test.ts > hydration of HTML that differs > should tell nothing of a part that is rendered again with the one outside
+fails | RD-23 1 | a dropped element gets the events | 1 rows
+    mismatch.browser.test.ts > hydration of HTML that differs > should tell nothing of a part that is rendered again with the one outside
+SURVIVED | RD-23 2 | the listener stays after the end | 0 rows
+fails | RD-21 3 | mount subscribes the effect around it | 3 rows
+    life.browser.test.ts > mount > should not subscribe the effect that calls it
+    life.browser.test.ts > mount > should not subscribe the effect that calls it to what a listener reads
+    life.browser.test.ts > runtime > should not run again when a signal that it reads changes
+fails | RD-21 3 | the end of a host is not a batch | 1 rows
+    life.browser.test.ts > the end of a mount > should run no effect of an instance that ends after the writer
+fails | RD-22 3 | a place that fails subscribes to nothing | 26 rows
+    failed-places.browser.test.ts > a place that failed, fresh > with a new row > should show it when an effect gives its data in the same update
+    failed-places.browser.test.ts > a place that failed, fresh > with a new branch > should show it when an effect gives its data in the same update
+    failed-places.browser.test.ts > a place that failed, fresh > with a new component > should show it when an effect gives its data in the same update
+fails | RD-22 3 | an instance notes no read | 4 rows
+    failed-places.browser.test.ts > a place that failed, fresh > with a new component > should show it when a later update changes a prop that init copied
+    failed-places.browser.test.ts > a place that failed, fresh > with a new component > should show it when a later update changes a signal that init read
+    failed-places.browser.test.ts > a place that failed, hydrated > with a new component > should show it when a later update changes a prop that init copied
+fails | RD-22 4 | the error of an effect stays after its end | 3 rows
+    errors.browser.test.ts > an error of an effect > should not be reported when it runs again in the same update
+    errors.browser.test.ts > an error of an effect > should not be reported when it ends in the same update
+    errors.browser.test.ts > an error of an effect > should wait for the end of its update when a field was written in the last one
+SURVIVED | RD-22 2 | the repairs are undone in the other order | 0 rows
+fails | RD-23 1 | a radio button that lost the choice gets the events | 4 rows
+    early-input.browser.test.ts > a choice among radio buttons > should be told once where it is now, when it is before the model's
+    early-input.browser.test.ts > a choice among radio buttons > should be told once where it is now, when it is after the model's
+    early-input.browser.test.ts > a choice among radio buttons > should be told at the first pageshow, fresh
+fails | RD-21 8 | a fragment subscribes its place | 2 rows
+    refs.browser.test.ts > refs, fresh > should keep the elements of the rows when a new row throws
+    refs.browser.test.ts > refs, hydrated > should keep the elements of the rows when a new row throws
+fails | RD-21 2 | runtime starts when the instance is made | 28 rows
+    errors.browser.test.ts > an error in the first render > should leave mount from a view, and end what was made
+    errors.browser.test.ts > an error in the first render > should leave hydrate from the third row, and end what was made
+    errors.browser.test.ts > a later error > should leave the rows when a new row fails after another new one
+fails | RD-21 2 | the count does not start again after a runtime | 1 rows
+    life.browser.test.ts > the runtimes of one later update > should show a parent what an effect of the engine makes of its child's write
+SURVIVED | RD-21 3 | the end of an update subscribes | 0 rows
+fails | RD-21 5, 6 | the returned function runs before the removal | 3 rows
+    life.browser.test.ts > the end of a mount > should not subscribe the effect that calls it
+    life.browser.test.ts > the life of an instance, fresh > should call the returned function once, after the nodes have gone, at the end of its mount
+    life.browser.test.ts > the life of an instance, hydrated > should call the returned function once, after the nodes have gone, at the end of its mount
+fails | RD-21 7 | a later runtime starts at once | 18 rows
+    errors.browser.test.ts > a later error > should leave the rows when a new row fails after another new one
+    life.browser.test.ts > the runtimes of one later update > should show a parent what an effect of the engine makes of its child's write
+    life.browser.test.ts > the life of an instance, fresh > should run a runtime when its root is in the document
+fails | RD-21 8, 11 | a kept row's item is not updated | 12 rows
+    models.browser.test.ts > random models > should give the DOM of the server after each update, fresh
+    models.browser.test.ts > random models > should give the DOM of the server after each update, hydrated
+    updates.browser.test.ts > code that the same update removes > should have no effect in a condition that depends on a row when the rows are written first is false
+fails | RD-21 8, 10 | a removed row gets the write of its value | 1 rows
+    updates.browser.test.ts > a property that the user can change > should get no write in a row that the same batch removes
+fails | RD-21 12, RD-22 3 | what threw does not end | 8 rows
+    errors.browser.test.ts > an error in the first render > should leave hydrate from the third row, and end what was made
+    errors.browser.test.ts > a later error > should leave what a condition shows when the new branch fails
+    mismatch.browser.test.ts > hydration of HTML that differs > should tell nothing of a part that is rendered again with the one outside
+fails | RD-21 12 | a component without a root element repairs itself | 1 rows
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the component outside again when one without a root element has no text
+fails | RD-21 12 | the end of the host is not compared | 3 rows
+    early-input.browser.test.ts > input before hydration > should give way to the model in a property that the server couldn't write
+    mismatch.browser.test.ts > hydration of HTML that differs > should render only the component again that differs
+    mismatch.browser.test.ts > hydration of HTML that differs > should render the root again when the server has a node after the last one
+fails | RD-21 13 | the order of the rows is not followed | 2 rows
+    refs.browser.test.ts > refs, fresh > should give a signal of the elements in a list by key, in the order of the rows
+    refs.browser.test.ts > refs, hydrated > should give a signal of the elements in a list by key, in the order of the rows
+fails | RD-21 16 | < is not escaped | 2 rows
+    bundle.node.test.ts > the built package > should load and render a string in Node without a DOM
+    stringify-props.browser.test.ts > stringifyProps > should give back "</script>" from a page
+fails | RD-21 21 | mount needs the mismatch | 13 rows
+    bundle.node.test.ts > a bundle > should have no hydration when it only mounts
+    errors.browser.test.ts > an error in the first render > after a repair > should leave hydrate, and leave the elements of the server after the repair of one component
+    errors.browser.test.ts > an error in the first render > after a repair > should leave hydrate, and leave the elements of the server after the repair of a component inside another one that is repaired too
+fails | RD-3 3 | a new key keeps the component | 14 rows
+    life.browser.test.ts > the life of an instance, fresh > should call the returned function once, after the nodes have gone, at the end of its key
+    life.browser.test.ts > the life of an instance, hydrated > should call the returned function once, after the nodes have gone, at the end of its key
+    props.browser.test.ts > a prop that init copies, fresh > should start again with a new key
+fails | RD-22 5 | an error stays after a later success | 11 rows
+    failed-places.browser.test.ts > a place that failed, fresh > with a new row > should show it when an effect gives its data in the same update
+    failed-places.browser.test.ts > a place that failed, fresh > with a new branch > should show it when an effect gives its data in the same update
+    failed-places.browser.test.ts > a place that failed, fresh > with a new component > should show it when an effect gives its data in the same update
+fails | RD-22 7 | a repair is not reported | 8 rows
+    mismatch.browser.test.ts > hydration of HTML that differs > should render only the component again that differs
+    mismatch.browser.test.ts > hydration of HTML that differs > should tell nothing of a part that is rendered again with the one outside
+    mismatch.browser.test.ts > hydration of HTML that differs > should leave nothing of the rows that matched before in a list
+fails | RD-23 1 | the events come before the last runtime | 7 rows
+    early-input.browser.test.ts > input before hydration > should stay, and be told after every runtime
+    early-input.browser.test.ts > input before hydration > should be told only for the field that differs
+    early-input.browser.test.ts > a choice among options > should be told once where it is now, when it is before the model's
+fails | RD-23 2 | nothing is told at pageshow | 6 rows
+    early-input.browser.test.ts > a choice among options > should be told at the first pageshow, fresh
+    early-input.browser.test.ts > a choice among options > should be told at the first pageshow, hydrated
+    early-input.browser.test.ts > a choice among radio buttons > should be told at the first pageshow, fresh
+fails | RD-11 1 | a signal of a context is wrapped | 2 rows
+    contexts.browser.test.ts > a context, fresh > should give the provided value itself, and a field its signal
+    contexts.browser.test.ts > a context, hydrated > should give the provided value itself, and a field its signal
+fails | RD-21 3 | hydrate subscribes the effect around it | 2 rows
+    life.browser.test.ts > hydrate > should not subscribe the effect that calls it
+    life.browser.test.ts > hydrate > should not subscribe the effect that calls it to what a listener reads
+fails | RD-21 2 | the runtimes run in the round of the writes | 1 rows
+    updates.browser.test.ts > a property that the user can change > should show a new runtime what its setter changes in the model
+fails | RD-22 3 | a place that fails subscribes only to the innermost read | 4 rows
+    failed-places.browser.test.ts > a place that failed, fresh > with a new component > should show it when a later update changes a prop that init copied
+    failed-places.browser.test.ts > a place that failed, fresh > with a new component > should show it when a later update changes the condition around the failed code
+    failed-places.browser.test.ts > a place that failed, hydrated > with a new component > should show it when a later update changes a prop that init copied
+fails | RD-22 3 | init does not subscribe to the props | 2 rows
+    failed-places.browser.test.ts > a place that failed, fresh > with a new component > should show it when a later update changes a prop that init copied
+    failed-places.browser.test.ts > a place that failed, hydrated > with a new component > should show it when a later update changes a prop that init copied
+fails | RD-22 2 | no repair is undone | 3 rows
+    errors.browser.test.ts > an error in the first render > after a repair > should leave hydrate, and leave the elements of the server after the repair of one component
+    errors.browser.test.ts > an error in the first render > after a repair > should leave hydrate, and leave the elements of the server after the repair of a component inside another one that is repaired too
+    errors.browser.test.ts > an error in the first render > after a repair > should leave hydrate, and leave the elements of the server after the repair of one component, and a second attempt of the host
+fails | RD-23 1 | each element that differs gets the events | 8 rows
+    early-input.browser.test.ts > a choice among options > should be told once where it is now, when it is before the model's
+    early-input.browser.test.ts > a choice among options > should be told once where it is now, when it is after the model's
+    early-input.browser.test.ts > a choice among options > should be told at the first pageshow, fresh
+fails | RD-23 1 | a select gets the events for each option | 4 rows
+    early-input.browser.test.ts > a choice among options > should be told once where it is now, when it is before the model's
+    early-input.browser.test.ts > a choice among options > should be told once where it is now, when it is after the model's
+    early-input.browser.test.ts > a choice among options > should be told at the first pageshow, fresh

@@ -1,0 +1,3 @@
+mount, a view with text         2860 bytes, without hydrate 2818, difference 42
+mount, a view with attributes   3014 bytes, without hydrate 2889, difference 125
+mount, every kind of hole       4185 bytes, without hydrate 3941, difference 244

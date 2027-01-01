@@ -1,0 +1,135 @@
+chromium
+  linked field, new row, fresh items written first: <div><p>one</p><p>two</p></div> | after another write of names <div><p>one</p><p>two</p></div> | server <div><p>one</p><p>two</p></div> | errors []
+  linked field, new row, fresh names written first: <div><p>one</p></div> | after another write of names <div><p>one</p></div> | server <div><p>one</p><p>two</p></div> | errors ["Cannot read properties of undefined (reading 'title')"]
+  linked field, new row, hydrated items written first: <div><p>one</p><p>two</p></div> | after another write of names <div><p>one</p><p>two</p></div> | server <div><p>one</p><p>two</p></div> | errors []
+  linked field, new row, hydrated names written first: <div><p>one</p></div> | after another write of names <div><p>one</p></div> | server <div><p>one</p><p>two</p></div> | errors ["Cannot read properties of undefined (reading 'title')"]
+  new branch, fresh: <main></main> | server <main><p>DETAILS 1</p></main> | errors ["Cannot read properties of undefined (reading 'toUpperCase')"]
+    then open = 2: <main></main> | server <main><p>DETAILS 2</p></main> | errors ["Cannot read properties of undefined (reading 'toUpperCase')","Cannot read properties of undefined (reading 'toUpperCase')"]
+  new branch, hydrated: <main></main> | server <main><p>DETAILS 1</p></main> | errors ["Cannot read properties of undefined (reading 'toUpperCase')"]
+    then open = 2: <main></main> | server <main><p>DETAILS 2</p></main> | errors ["Cannot read properties of undefined (reading 'toUpperCase')","Cannot read properties of undefined (reading 'toUpperCase')"]
+  repair, then an error in init: thrown Error: init | host <main><p>new</p><p>b</p></main> | first element stays false | errors []
+  effect fails, then its signal changes in the same runtime: errors []
+  effect of an instance that the same batch removes: errors []
+  select, fresh: first a (model b), after an update c (model c)
+  select, hydrated: first b (model b), after an update c (model c)
+  select with a listener, fresh: model b, after the first pageshow the model is a and the select shows a
+  select with a listener, hydrated: model b, after the first pageshow the model is b and the select shows b
+  select, options come later, fresh: shows a (model b), and the server's HTML for the same state, hydrated, b
+  select, options come later, hydrated: shows a (model b), and the server's HTML for the same state, hydrated, b
+  hydrate in an effect of the application: the effect ran 2 times after a signal changed that only the input listener reads
+  a changed field that a runtime removes: ["ended","input, connected false"]
+  the example of the README, a failed load and then a good one: <main><p>The text can't be read</p><p>Aamu</p></main>
+  effects of the engine inside an effect: alive adds 11 (11 is right), after the end 0
+  one of 1000 items changes: 1 mutations, 1 expressions
+  server has <ul><li>a</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  server has <ul><li>a</li><li>x</li><li>b</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  server has <ul><li>b</li><li>a</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 2 errors
+  server has <ul></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  server has <ul><b>a</b><li>b</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  select by value, server nothing, fresh: page and model ["a","b"] after pageshow ["a","a"]
+  select by value, server nothing, hydrated: page and model ["b","b"] after pageshow ["b","b"]
+  select by value, server nothing, hydrated after the user chose c: page and model ["b","b"] after pageshow ["b","b"]
+  select by value, server attribute, fresh: page and model ["a","b"] after pageshow ["a","a"]
+  select by value, server attribute, hydrated: page and model ["a","a"] after pageshow ["a","a"]
+  select by value, server attribute, hydrated after the user chose c: page and model ["c","c"] after pageshow ["c","c"]
+  select by selected of each option, fresh: page and model ["b","b"] after pageshow ["b","b"]
+  select by selected of each option, hydrated: page and model ["b","b"] after pageshow ["b","b"]
+  select by selected of each option, hydrated after the user chose c: page and model ["c","c"] after pageshow ["c","c"]
+  20 levels with a runtime that writes nothing, and one around them that writes: it shows written []
+  31 levels with a runtime that writes nothing, and one around them that writes: it shows written []
+  32 levels with a runtime that writes nothing, and one around them that writes: it shows written []
+  33 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  34 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  40 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  60 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  a function among the props of mount: called 1 times, and runtime gets saved
+firefox
+  linked field, new row, fresh items written first: <div><p>one</p><p>two</p></div> | after another write of names <div><p>one</p><p>two</p></div> | server <div><p>one</p><p>two</p></div> | errors []
+  linked field, new row, fresh names written first: <div><p>one</p></div> | after another write of names <div><p>one</p></div> | server <div><p>one</p><p>two</p></div> | errors ["can't access property \"title\", model.names.value[item.value.id] is undefined"]
+  linked field, new row, hydrated items written first: <div><p>one</p><p>two</p></div> | after another write of names <div><p>one</p><p>two</p></div> | server <div><p>one</p><p>two</p></div> | errors []
+  linked field, new row, hydrated names written first: <div><p>one</p></div> | after another write of names <div><p>one</p></div> | server <div><p>one</p><p>two</p></div> | errors ["can't access property \"title\", model.names.value[item.value.id] is undefined"]
+  new branch, fresh: <main></main> | server <main><p>DETAILS 1</p></main> | errors ["can't access property \"toUpperCase\", details.value[open.value] is undefined"]
+    then open = 2: <main></main> | server <main><p>DETAILS 2</p></main> | errors ["can't access property \"toUpperCase\", details.value[open.value] is undefined","can't access property \"toUpperCase\", details.value[open.value] is undefined"]
+  new branch, hydrated: <main></main> | server <main><p>DETAILS 1</p></main> | errors ["can't access property \"toUpperCase\", details.value[open.value] is undefined"]
+    then open = 2: <main></main> | server <main><p>DETAILS 2</p></main> | errors ["can't access property \"toUpperCase\", details.value[open.value] is undefined","can't access property \"toUpperCase\", details.value[open.value] is undefined"]
+  repair, then an error in init: thrown Error: init | host <main><p>new</p><p>b</p></main> | first element stays false | errors []
+  effect fails, then its signal changes in the same runtime: errors []
+  effect of an instance that the same batch removes: errors []
+  select, fresh: first a (model b), after an update c (model c)
+  select, hydrated: first b (model b), after an update c (model c)
+  select with a listener, fresh: model b, after the first pageshow the model is a and the select shows a
+  select with a listener, hydrated: model b, after the first pageshow the model is b and the select shows b
+  select, options come later, fresh: shows a (model b), and the server's HTML for the same state, hydrated, b
+  select, options come later, hydrated: shows a (model b), and the server's HTML for the same state, hydrated, b
+  hydrate in an effect of the application: the effect ran 2 times after a signal changed that only the input listener reads
+  a changed field that a runtime removes: ["ended","input, connected false"]
+  the example of the README, a failed load and then a good one: <main><p>The text can't be read</p><p>Aamu</p></main>
+  effects of the engine inside an effect: alive adds 11 (11 is right), after the end 0
+  one of 1000 items changes: 1 mutations, 1 expressions
+  server has <ul><li>a</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  server has <ul><li>a</li><li>x</li><li>b</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  server has <ul><li>b</li><li>a</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 2 errors
+  server has <ul></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  server has <ul><b>a</b><li>b</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  select by value, server nothing, fresh: page and model ["a","b"] after pageshow ["a","a"]
+  select by value, server nothing, hydrated: page and model ["b","b"] after pageshow ["b","b"]
+  select by value, server nothing, hydrated after the user chose c: page and model ["b","b"] after pageshow ["b","b"]
+  select by value, server attribute, fresh: page and model ["a","b"] after pageshow ["a","a"]
+  select by value, server attribute, hydrated: page and model ["a","a"] after pageshow ["a","a"]
+  select by value, server attribute, hydrated after the user chose c: page and model ["c","c"] after pageshow ["c","c"]
+  select by selected of each option, fresh: page and model ["b","b"] after pageshow ["b","b"]
+  select by selected of each option, hydrated: page and model ["b","b"] after pageshow ["b","b"]
+  select by selected of each option, hydrated after the user chose c: page and model ["c","c"] after pageshow ["c","c"]
+  20 levels with a runtime that writes nothing, and one around them that writes: it shows written []
+  31 levels with a runtime that writes nothing, and one around them that writes: it shows written []
+  32 levels with a runtime that writes nothing, and one around them that writes: it shows written []
+  33 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  34 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  40 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  60 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  a function among the props of mount: called 1 times, and runtime gets saved
+webkit
+  linked field, new row, fresh items written first: <div><p>one</p><p>two</p></div> | after another write of names <div><p>one</p><p>two</p></div> | server <div><p>one</p><p>two</p></div> | errors []
+  linked field, new row, fresh names written first: <div><p>one</p></div> | after another write of names <div><p>one</p></div> | server <div><p>one</p><p>two</p></div> | errors ["undefined is not an object (evaluating 'model.names.value[item.value.id].title')"]
+  linked field, new row, hydrated items written first: <div><p>one</p><p>two</p></div> | after another write of names <div><p>one</p><p>two</p></div> | server <div><p>one</p><p>two</p></div> | errors []
+  linked field, new row, hydrated names written first: <div><p>one</p></div> | after another write of names <div><p>one</p></div> | server <div><p>one</p><p>two</p></div> | errors ["undefined is not an object (evaluating 'model.names.value[item.value.id].title')"]
+  new branch, fresh: <main></main> | server <main><p>DETAILS 1</p></main> | errors ["undefined is not an object (evaluating 'details.value[open.value].toUpperCase')"]
+    then open = 2: <main></main> | server <main><p>DETAILS 2</p></main> | errors ["undefined is not an object (evaluating 'details.value[open.value].toUpperCase')","undefined is not an object (evaluating 'details.value[open.value].toUpperCase')"]
+  new branch, hydrated: <main></main> | server <main><p>DETAILS 1</p></main> | errors ["undefined is not an object (evaluating 'details.value[open.value].toUpperCase')"]
+    then open = 2: <main></main> | server <main><p>DETAILS 2</p></main> | errors ["undefined is not an object (evaluating 'details.value[open.value].toUpperCase')","undefined is not an object (evaluating 'details.value[open.value].toUpperCase')"]
+  repair, then an error in init: thrown Error: init | host <main><p>new</p><p>b</p></main> | first element stays false | errors []
+  effect fails, then its signal changes in the same runtime: errors []
+  effect of an instance that the same batch removes: errors []
+  select, fresh: first a (model b), after an update c (model c)
+  select, hydrated: first b (model b), after an update c (model c)
+  select with a listener, fresh: model b, after the first pageshow the model is a and the select shows a
+  select with a listener, hydrated: model b, after the first pageshow the model is b and the select shows b
+  select, options come later, fresh: shows a (model b), and the server's HTML for the same state, hydrated, b
+  select, options come later, hydrated: shows a (model b), and the server's HTML for the same state, hydrated, b
+  hydrate in an effect of the application: the effect ran 2 times after a signal changed that only the input listener reads
+  a changed field that a runtime removes: ["ended","input, connected false"]
+  the example of the README, a failed load and then a good one: <main><p>The text can't be read</p><p>Aamu</p></main>
+  effects of the engine inside an effect: alive adds 11 (11 is right), after the end 0
+  one of 1000 items changes: 1 mutations, 1 expressions
+  server has <ul><li>a</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  server has <ul><li>a</li><li>x</li><li>b</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  server has <ul><li>b</li><li>a</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 2 errors
+  server has <ul></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  server has <ul><b>a</b><li>b</li><li>c</li></ul> -> <ul><li>a</li><li>b</li><li>c</li></ul> 1 errors
+  select by value, server nothing, fresh: page and model ["a","b"] after pageshow ["a","a"]
+  select by value, server nothing, hydrated: page and model ["b","b"] after pageshow ["b","b"]
+  select by value, server nothing, hydrated after the user chose c: page and model ["b","b"] after pageshow ["b","b"]
+  select by value, server attribute, fresh: page and model ["a","b"] after pageshow ["a","a"]
+  select by value, server attribute, hydrated: page and model ["a","a"] after pageshow ["a","a"]
+  select by value, server attribute, hydrated after the user chose c: page and model ["c","c"] after pageshow ["c","c"]
+  select by selected of each option, fresh: page and model ["b","b"] after pageshow ["b","b"]
+  select by selected of each option, hydrated: page and model ["b","b"] after pageshow ["b","b"]
+  select by selected of each option, hydrated after the user chose c: page and model ["c","c"] after pageshow ["c","c"]
+  20 levels with a runtime that writes nothing, and one around them that writes: it shows written []
+  31 levels with a runtime that writes nothing, and one around them that writes: it shows written []
+  32 levels with a runtime that writes nothing, and one around them that writes: it shows written []
+  33 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  34 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  40 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  60 levels with a runtime that writes nothing, and one around them that writes: it shows - ["Cycle detected"]
+  a function among the props of mount: called 1 times, and runtime gets saved

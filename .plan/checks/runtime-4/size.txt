@@ -1,0 +1,10 @@
+                               minified brotli  has
+mount                              6426   2442  
+mount, a view with text            7712   2860  
+mount, a view with attributes      8272   3014  Mismatch
+mount, every kind of hole         12317   4269  Mismatch
+hydrate                           10532   3648  Mismatch, ServerCursor, ServerNodes
+hydrate, every kind of hole       15155   5057  Mismatch, ServerCursor, ServerNodes
+both, every kind of hole          15290   5085  Mismatch, ServerCursor, ServerNodes
+renderToString                     1432    710  
+renderToString, components         1640    795  

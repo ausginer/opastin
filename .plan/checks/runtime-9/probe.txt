@@ -1,0 +1,36 @@
+chromium
+  random views, fresh: 0 of 2262 states differ from the server, 249 of them after one that failed; 1238 states fail on the server too; an error for one write into a good state 0 ; runtimes and elements disagree 0 ; something runs after the end 0
+  random views, hydrated: 0 of 2260 states differ from the server, 272 of them after one that failed; 1240 states fail on the server too; an error for one write into a good state 0 ; runtimes and elements disagree 0 ; something runs after the end 0
+  refs of a failed list and branch, fresh: failed ["a",null] data for one ["a",true] all data ["b,a,c",true] <main><p>B</p><p>A</p><p>C</p><p>X</p></main>
+  refs of a failed list and branch, hydrated: failed ["a",null] data for one ["a",true] all data ["b,a,c",true] <main><p>B</p><p>A</p><p>C</p><p>X</p></main>
+  a tab that failed, and back, fresh: kept true the same field after true errors 1 then data:  <main><input></main> errors 1
+  a tab that failed, and back, hydrated: kept true the same field after true errors 1 then data:  <main><input></main> errors 1
+  a radio button without a hole that the user chose: page none model b change at []
+  two groups, a select with multiple and a checkbox: ["input input ga","change input ga","input input hc","change input hc","input select a","change select a","input input box","change input box"]
+  no option is selected, mounted after the page has loaded: page a model none events []
+  no option is selected, an update later: page a model none events []
+  typed in a part that was repaired, then an error: Error: view the same field true typed <main><section><input value=""><p>server</p></section></main> events [] errors []
+firefox
+  random views, fresh: 0 of 2213 states differ from the server, 269 of them after one that failed; 1287 states fail on the server too; an error for one write into a good state 0 ; runtimes and elements disagree 0 ; something runs after the end 0
+  random views, hydrated: 0 of 2147 states differ from the server, 279 of them after one that failed; 1353 states fail on the server too; an error for one write into a good state 0 ; runtimes and elements disagree 0 ; something runs after the end 0
+  refs of a failed list and branch, fresh: failed ["a",null] data for one ["a",true] all data ["b,a,c",true] <main><p>B</p><p>A</p><p>C</p><p>X</p></main>
+  refs of a failed list and branch, hydrated: failed ["a",null] data for one ["a",true] all data ["b,a,c",true] <main><p>B</p><p>A</p><p>C</p><p>X</p></main>
+  a tab that failed, and back, fresh: kept true the same field after true errors 1 then data:  <main><input></main> errors 1
+  a tab that failed, and back, hydrated: kept true the same field after true errors 1 then data:  <main><input></main> errors 1
+  a radio button without a hole that the user chose: page none model b change at []
+  two groups, a select with multiple and a checkbox: ["input input ga","change input ga","input input hc","change input hc","input select a","change select a","input input box","change input box"]
+  no option is selected, mounted after the page has loaded: page a model none events []
+  no option is selected, an update later: page a model none events []
+  typed in a part that was repaired, then an error: Error: view the same field true typed <main><section><input value=""><p>server</p></section></main> events [] errors []
+webkit
+  random views, fresh: 0 of 2262 states differ from the server, 249 of them after one that failed; 1238 states fail on the server too; an error for one write into a good state 0 ; runtimes and elements disagree 0 ; something runs after the end 0
+  random views, hydrated: 0 of 2260 states differ from the server, 272 of them after one that failed; 1240 states fail on the server too; an error for one write into a good state 0 ; runtimes and elements disagree 0 ; something runs after the end 0
+  refs of a failed list and branch, fresh: failed ["a",null] data for one ["a",true] all data ["b,a,c",true] <main><p>B</p><p>A</p><p>C</p><p>X</p></main>
+  refs of a failed list and branch, hydrated: failed ["a",null] data for one ["a",true] all data ["b,a,c",true] <main><p>B</p><p>A</p><p>C</p><p>X</p></main>
+  a tab that failed, and back, fresh: kept true the same field after true errors 1 then data:  <main><input></main> errors 1
+  a tab that failed, and back, hydrated: kept true the same field after true errors 1 then data:  <main><input></main> errors 1
+  a radio button without a hole that the user chose: page none model b change at []
+  two groups, a select with multiple and a checkbox: ["input input ga","change input ga","input input hc","change input hc","input select a","change select a","input input box","change input box"]
+  no option is selected, mounted after the page has loaded: page a model none events []
+  no option is selected, an update later: page a model none events []
+  typed in a part that was repaired, then an error: Error: view the same field true typed <main><section><input value=""><p>server</p></section></main> events [] errors []

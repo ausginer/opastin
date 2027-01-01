@@ -1,0 +1,40 @@
+With candidate.diff. Chromium, Firefox and WebKit print the same.
+
+selected, the user chose a of a, b, c (model b), listener reads currentTarget: page a model a events ["input at select","change at select"]
+selected, the user chose c of a, b, c (model b), listener reads currentTarget: page c model c events ["input at select","change at select"]
+selected, the user chose a of a, b, c (model b), listener reads target: page a model a events ["input at select","change at select"]
+selected, the user chose c of a, b, c (model b), listener reads target: page c model c events ["input at select","change at select"]
+selected, random options, orders, models and choices, fresh: 0 of 600 states wrong
+selected, random options, orders, models and choices, hydrated: 0 of 600 states wrong
+selected, options come later, fresh: page b after pageshow b model b
+selected, options come later, hydrated: page b after pageshow b model b
+selected, no option is the model's, fresh: page and model ["a","none"] after pageshow ["a","a"]
+selected, no option is the model's, hydrated: page and model ["a","a"] after pageshow ["a","a"]
+radio buttons, the user chose a of a, b, c (model b): page a model a change at ["a"]
+radio buttons, the user chose c of a, b, c (model b): page c model c change at ["c"]
+a new component fails, fresh, then the data changes in a later update: <main></main> -> <main><div><p>x</p></div></main> | server <main><div><p>x</p></div></main> | errors 1 then 0
+a new component fails, fresh, then a prop that init copied changes in a later update: <main></main> -> <main><div><p>y</p></div></main> | server <main><div><p>y</p></div></main> | errors 1 then 0
+a new component fails, fresh, then the condition inside changes in a later update: <main></main> -> <main><div></div></main> | server <main><div></div></main> | errors 1 then 0
+a new component fails, fresh, then a signal that init read changes in a later update: <main></main> -> <main><div><p>y</p></div></main> | server <main><div><p>y</p></div></main> | errors 1 then 0
+a new component fails, hydrated, then the data changes in a later update: <main></main> -> <main><div><p>x</p></div></main> | server <main><div><p>x</p></div></main> | errors 1 then 0
+a new component fails, hydrated, then a prop that init copied changes in a later update: <main></main> -> <main><div><p>y</p></div></main> | server <main><div><p>y</p></div></main> | errors 1 then 0
+a new component fails, hydrated, then the condition inside changes in a later update: <main></main> -> <main><div></div></main> | server <main><div></div></main> | errors 1 then 0
+a new component fails, hydrated, then a signal that init read changes in a later update: <main></main> -> <main><div><p>y</p></div></main> | server <main><div><p>y</p></div></main> | errors 1 then 0
+a branch with a real defect that reads the position, 5 changes of it: attempts 12 errors 6
+hydration throws after one repair: Error: init | host <main><p>old</p><p>b</p></main> | the same elements true | errors []
+hydration throws after a repair inside a repair: Error: init | host <main><section><p>old</p>other</section><p>b</p></main> | the same elements true | errors []
+hydration throws after the host is rendered again: Error: init | host <main><p>old</p><i></i></main> | the same elements true | errors []
+new rows with a list inside, whose data an effect sets: <main><div><p>b</p></div><div><p>a</p></div><div><p>c</p></div></main> | errors []
+
+The lines of ../runtime-6/probe.browser.test.ts that the candidate changes, in the three engines:
+
+linked field, new row, fresh items written first: <div><p>one</p><p>two</p></div> | after another write of names <div><p>one</p><p>two</p></div> | server <div><p>one</p><p>two</p></div> | errors []
+linked field, new row, fresh names written first: <div><p>one</p><p>two</p></div> | after another write of names <div><p>one</p><p>two</p></div> | server <div><p>one</p><p>two</p></div> | errors []
+linked field, new row, hydrated items written first: <div><p>one</p><p>two</p></div> | after another write of names <div><p>one</p><p>two</p></div> | server <div><p>one</p><p>two</p></div> | errors []
+linked field, new row, hydrated names written first: <div><p>one</p><p>two</p></div> | after another write of names <div><p>one</p><p>two</p></div> | server <div><p>one</p><p>two</p></div> | errors []
+new branch, fresh: <main><p>DETAILS 1</p></main> | server <main><p>DETAILS 1</p></main> | errors []
+  then open = 2: <main><p>DETAILS 2</p></main> | server <main><p>DETAILS 2</p></main> | errors []
+new branch, hydrated: <main><p>DETAILS 1</p></main> | server <main><p>DETAILS 1</p></main> | errors []
+  then open = 2: <main><p>DETAILS 2</p></main> | server <main><p>DETAILS 2</p></main> | errors []
+repair, then an error in init: thrown Error: init | host <main><p>old</p><p>b</p></main> | first element stays true | errors []
+hydrate in an effect of the application: the effect ran 1 times after a signal changed that only the input listener reads

@@ -1,0 +1,5 @@
+TypeScript 6.0.3 (tsc6) and the native 7.1.0-beta (tsrs) accept reader.tsx and examples.tsx with exit 0:
+each line marked @ts-expect-error is an error, and no other line is.
+
+With the props annotated in view and not in init, which comes first, both report TS2322 in examples.tsx:
+the props are {} then, and an annotation in view doesn't fit.

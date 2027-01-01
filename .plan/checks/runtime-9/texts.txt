@@ -1,0 +1,15 @@
+chromium
+  typed before hydrate, value in the view: page typed model typed events ["input","change"] after pageshow ["input","change"]
+  typed before hydrate, no value in the view: page typed model  events [] after pageshow []
+  radio buttons, each with checked, the user chose a : page a model a change ["a"]
+  radio buttons, each with checked, the user chose c : page c model c change ["c"]
+firefox
+  typed before hydrate, value in the view: page typed model typed events ["input","change"] after pageshow ["input","change"]
+  typed before hydrate, no value in the view: page typed model  events [] after pageshow []
+  radio buttons, each with checked, the user chose a : page a model a change ["a"]
+  radio buttons, each with checked, the user chose c : page c model c change ["c"]
+webkit
+  typed before hydrate, value in the view: page typed model typed events ["input","change"] after pageshow ["input","change"]
+  typed before hydrate, no value in the view: page typed model  events [] after pageshow []
+  radio buttons, each with checked, the user chose a : page a model a change ["a"]
+  radio buttons, each with checked, the user chose c : page c model c change ["c"]
