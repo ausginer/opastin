@@ -122,6 +122,8 @@ const end = hydrate(Reader, props, document.querySelector('#reader')!);
 
 What the user typed or checked before `hydrate` stays. When every `runtime` has run, such a field gets an `input` and a `change` event, so an ordinary listener tells the model. For a choice among options, the `select` gets the two events, and among radio buttons the one that is checked now. The same happens at the first `pageshow`, for a form that the browser filled in again. A click before `hydrate` is lost.
 
+The events come only for a field whose `value` or `checked` the view writes, or for a `select` with `selected` on its options. Any other field, and a group of radio buttons without `checked`, keeps what the user did, but no event tells the model, also not at the first `pageshow`.
+
 ### The life of an instance
 
 - **`runtime` runs when the nodes of its instance are in the document.** A child's runs before its parent's. An instance that ends before its turn never runs it.

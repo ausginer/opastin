@@ -21,7 +21,10 @@ const HOST: Template = { chunks: ['', ''], holes: [{ kind: 'place' }] };
  *
  * What the user changed in a field before the call stays. When every `runtime` has
  * run, the field gets one `input` and one `change` event. For a choice among options, the
- * `select` gets them, and among radio buttons the one that is checked.
+ * `select` gets them, and among radio buttons the one that is checked. The events come
+ * only for a field whose `value` or `checked` the view writes, or for a `select` with
+ * `selected` on its options. Any other field, and a group of radio buttons without
+ * `checked`, keeps what the user did, and no event tells the model.
  *
  * An error in `init` or in a view leaves the call, and the host has the elements that it
  * had before.
