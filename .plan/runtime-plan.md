@@ -97,11 +97,13 @@ The [review](reviews/runtime-1/feature-proof-reviewer.md) read `35cb6d2`. Each f
 | `reviewer-11` | The code stays. The text was too wide (`repo:RD-21` property 23) | The `README.md`: without a selected option the page shows the first one and the model can differ. The two events for it come only in `hydrate` and at the first `pageshow` |
 | `reviewer-12` | The code stays. Each radio button of a group has `checked`, or none has (`repo:RD-21` property 23) | The `README.md`, beside the `select`: the condition, with what happens without it |
 | `reviewer-13` | Accepted. The conditions on a view are in the JSDoc of `view` in `ComponentDefinition`, as one whole list, because whoever writes a view reads it there. The JSDoc of a call has the conditions of the call, and points to `view` for the rest | The JSDoc. In the list: the nesting, `noscript` and `shadowrootmode`, no expression in `script`, `style` or `template`, the characters, the URL, a value that the field reads back, the keys, and the two choices of property 23. `renderToString` gives up its copy of them. So the list in the `README.md` and this one say the same |
+| `reviewer-14` | The code stays. The texts were too wide (`repo:RD-23` property 1). Repaired before the merge, because this unit publishes both texts | The `README.md`, where it describes early input, and the JSDoc of `hydrate`. Both say that the events come only for a field whose `value` or `checked` the view writes, or a `select` with `selected` on its options. Both also say that any other field, and a group of radio buttons without `checked`, keeps what the user did while no event tells the model. In the `README.md` this covers the first `pageshow` too |
+| `reviewer-15` | `repo:RD-25` property 1 names the attributes and properties alone. It is for the compiler (#7) | Nothing |
 | The order of `value` after `max` | Not a finding. The compiler gives the order, and the `README.md` doesn't name it (`repo:RD-25`) | Nothing |
 
-No row is owed: no code changes, and the two conditions are the author's.
+No row is owed: no code changes, and the conditions are the author's.
 
-**The unit owes a recheck** of the findings and of what their repair changes, in the three engines: the events, the restored form, and the repair that is undone. The speed of a first render is read again, because each first step notes what it may have to read again.
+**The unit owes a recheck** of the findings and of what their repair changes, in the three engines: the events, the restored form, and the repair that is undone. The speed of a first render is read again, because each first step notes what it may have to read again. It accepted `6ccdbd3`. For the text of `reviewer-14`, the reviewer reads the difference against `repo:RD-23` property 1 and closes both findings in the review. This needs no probe and no run of the engines beside `verify`, as long as only comments and the `README.md` change.
 
 ## Order
 
