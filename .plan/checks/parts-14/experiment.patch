@@ -1,0 +1,3125 @@
+diff --git a/.plan/checks/parts-12/repair-none.mjs b/.plan/checks/parts-12/repair-none.mjs
+new file mode 100644
+index 0000000..27a7946
+--- /dev/null
++++ b/.plan/checks/parts-12/repair-none.mjs
+@@ -0,0 +1 @@
++export const withoutRepair = (c) => c; export const withoutRowRule = (c) => c;
+diff --git a/.plan/checks/parts-12/size.mjs b/.plan/checks/parts-12/size.mjs
+index 06527d0..21a5489 100644
+--- a/.plan/checks/parts-12/size.mjs
++++ b/.plan/checks/parts-12/size.mjs
+@@ -2,7 +2,7 @@
+ // minified and with Brotli, without the signal engine. Run it from the repository's root:
+ //   node .plan/checks/parts-12/size.mjs
+ import { brotliCompressSync } from 'node:zlib';
+-import { withoutRepair, withoutRowRule } from './repair.mjs';
++import { withoutRepair, withoutRowRule } from './repair-none.mjs';
+ import { bundle, getRoots } from './sources.mjs';
+ 
+ const roots = getRoots();
+@@ -39,8 +39,8 @@ const before = (root, { list, mount, hydrate, string }) => `
+   ${string ? 'export const render = (model) => renderToString({ template: ROOT, values: [model.title, model.rows.map((item) => ({ template: ROW, values: [item.cls, item.label, item.val] }))] });' : ''}`;
+ 
+ const after = (root, { list, mount, hydrate, string }) => `
+-  import { attribute, content, html, property${list ? ', keyed, list' : ''}${mount ? ', create' : ''}${hydrate ? ', hydrate as attach' : ''}${string ? ', renderToString' : ''} } from ${JSON.stringify(`${root}packages/parts/src/index.ts`)};
+-  const row = (item) => html\`<tr\${attribute('class', item.cls)}><td>\${content(item.label)}</td><td><input\${property('value', item.val, { attribute: 'value', editable: true })}></td></tr>\`;
++  import { attribute, content, html, field${list ? ', keyed, list' : ''}${mount ? ', create' : ''}${hydrate ? ', hydrate as attach' : ''}${string ? ', renderToString' : ''} } from ${JSON.stringify(`${root}packages/parts/src/index.ts`)};
++  const row = (item) => html\`<tr\${attribute('class', item.cls)}><td>\${content(item.label)}</td><td><input\${field('value', item.val)}></td></tr>\`;
+   const page = (model) => html\`<table><caption>\${content(model.title)}</caption><tbody>\${${list ? 'list(model.rows.map((item) => keyed(item.id, row(item))))' : 'content(row(model.rows[0]))'}}</tbody></table>\`;
+   ${mount ? 'export const mount = (host, model) => { const group = create(page(model)); host.replaceChildren(); group.insert(host); return (next) => group.write(page(next)); };' : ''}
+   ${hydrate ? 'export const hydrate = (host, model) => { const group = attach(host, page(model)); return (next) => group.write(page(next)); };' : ''}
+diff --git a/.plan/checks/parts-12/speed.mjs b/.plan/checks/parts-12/speed.mjs
+index bb5978b..2993bd3 100644
+--- a/.plan/checks/parts-12/speed.mjs
++++ b/.plan/checks/parts-12/speed.mjs
+@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
+ import { createServer } from 'node:http';
+ import { loadavg } from 'node:os';
+ import { chromium } from 'playwright';
+-import { withoutRowRule } from './repair.mjs';
++import { withoutRowRule } from './repair-none.mjs';
+ import { bundle, getRoots } from './sources.mjs';
+ 
+ const samples = Number(process.argv[2] ?? 40);
+diff --git a/.plan/checks/parts-13/fuzz.ts b/.plan/checks/parts-13/fuzz.ts
+index 216f032..eee3b64 100644
+--- a/.plan/checks/parts-13/fuzz.ts
++++ b/.plan/checks/parts-13/fuzz.ts
+@@ -1,5 +1,6 @@
+ // Random views, updated and hydrated, against fresh nodes. Run by run.mjs.
+-import { attribute, content, create, element, html, hydrate, keyed, list, property, renderToString, setup, Mismatch, type Template } from '@opastinjs/parts';
++import { attribute, content, create, element, html, hydrate, keyed, list, field as fieldHole, part, renderToString, setup, Mismatch, type Template } from '@opastinjs/parts';
++class Data { constructor(readonly e: Element) {} write(v: unknown) { (this.e as any).data = v; } }
+ let seed = 1; const rnd = (n: number) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; };
+ type M = null | string | { t: number; a: string; v: string; c: M; d: M; rows: { k: number; w: number; c: M }[] };
+ const word = () => ['', 'a', 'b', 'cc', 'a&<'][rnd(5)]!;
+@@ -9,15 +10,16 @@ const keys = (n: number) => { const s = new Set<number>(); while (s.size < n) s.
+ const mutate = (m: M, p: number): M => { if (rnd(100) < p) return gen(2); if (!m || typeof m === 'string') return rnd(100) < p ? 'text ' + rnd(3) : m;
+   let rows = m.rows.map((r) => ({ ...r, c: mutate(r.c, p) })); const q = rnd(100);
+   if (q < 15) rows = rows.slice(1); else if (q < 25) { rows = rows.slice(1); rows.push({ k: 10 + rnd(5), w: rows[0]?.w ?? 0, c: rows[0]?.c ?? null }); } else if (q < 35) rows = rows.toReversed(); else if (q < 45) rows = rows.toSorted((a, b) => a.k - b.k); else if (q < 50) rows = [{ k: 20, w: rnd(3), c: null }, ...rows];
++  rows = rows.filter((row, i) => rows.findIndex(({ k }) => k === row.k) === i);
+   return { ...m, a: rnd(100) < p ? word() : m.a, v: rnd(100) < p ? 'm3' : m.v, c: mutate(m.c, p), d: mutate(m.d, p), rows }; };
+ let owners = new Map<Element, string>();
+ let ended = 0, made = 0;
+-const field = (v: string, own: string) => setup(html`<span><input${element()}${property('value', v, { attribute: 'value', editable: true })}></span>`, ({ parts: [e] }) => { owners.set(e, own); made++; return () => { ended++; }; });
++const field = (v: string, own: string) => setup(html`<span><input${element()}${fieldHole('value', v)}></span>`, ({ parts: [e] }) => { owners.set(e, own); made++; return () => { ended++; }; });
+ const view = (m: M, own: string): any => { if (!m || typeof m === 'string') return m; const { a, v, d } = m; const c = view(m.c, own + 'c'), dd = view(d, own + 'd');
+   const rows = m.rows.map(({ k, w, c: x }) => { const o = own + '[' + k + ']'; const inner = view(x, o);
+     return keyed(k, w === 0 ? html`<section><b>${content('row ' + k)}</b>${content(field('', o))}${content(inner)}</section>` : w === 1 ? html`<b>${content('row ' + k)}</b>${content(field('', o))}${content(inner)}` : html`<section>row <u>${content(k)}</u>${content(inner)}${content(field('', o))}</section>`); });
+   switch (m.t) { case 0: return html`<span${attribute('title', a)}>${content(c)}</span>`; case 1: return html`${content(c)}<hr>${list(rows)}`; case 2: return html`<div>${list(rows)}</div>`;
+-    case 3: return html`<div>a${content(c)}<i${property('data', a)}></i>b${content(dd)}</div>`; case 4: return html`${content(c)}`; case 5: return html`<div>${content(field(v, own))}${list(rows)}<em${property('title', a, { attribute: 'title' })}></em></div>`;
++    case 3: return html`<div>a${content(c)}<i${part(a, Data)}></i>b${content(dd)}</div>`; case 4: return html`${content(c)}`; case 5: return html`<div>${content(field(v, own))}${list(rows)}<em${attribute('title', a)}></em></div>`;
+     default: return html`x${content(c)}y${content(dd)}`; } };
+ const page = (m: M) => html`<main>${content(view(m, ''))}</main>`;
+ const multi = (m: M) => html`<h1></h1>${content(view(m, ''))}`;
+@@ -30,15 +32,15 @@ export function main(n: number) {
+   for (let i = 0; i < n; i++) { seed = i * 7919 + 1; const p = rnd(3) ? page : multi;
+     let m = gen(3); const h = document.createElement('div'); document.body.append(h); made = ended = 0; const g = create(p(m)); g.insert(h);
+     for (let j = 0; j < 4; j++) { m = mutate(m, [5, 20, 50][rnd(3)]!); g.write(p(m)); count.updates++; if (look(h) !== fresh(m, p)) fail('update ' + i + '.' + j, look(h), fresh(m, p)); }
+-    g[Symbol.dispose](); if (h.childNodes.length) fail('dispose', h.innerHTML);
++    g.remove(); if (h.childNodes.length) fail('dispose', h.innerHTML);
+     // hydration
+     const a = gen(3), b = mutate(a, [0, 5, 20][rnd(3)]!); const html0 = renderToString(p(a)); const twin = document.createElement('div'); twin.innerHTML = html0; owners = new Map(); hydrate(twin, p(a)); const from = [...twin.querySelectorAll('input')].map((e) => owners.get(e)!);
+     h.innerHTML = html0; const fields = [...h.querySelectorAll('input')]; fields.forEach((f, x) => { f.value = 'typed' + x; }); const els = [...h.querySelectorAll('*')]; const attrs = h.innerHTML; owners = new Map(); made = ended = 0;
+     count.hydrations++; let group; const ds: any[] = [];
+-    try { group = hydrate(h, p(b), (d) => { ds.push(d); }); } catch (e) { if (!(e instanceof Mismatch)) { fail('threw ' + i, String(e)); continue; } count.mismatches++; if (p === page) fail('mismatch in a page with a root', String(e)); const now = [...h.querySelectorAll('*')]; if (now.length !== els.length || now.some((e2, x) => e2 !== els[x]) || h.innerHTML.replaceAll('<!---->', '') !== attrs) fail('mismatch changed ' + i, attrs, h.innerHTML); h.replaceChildren(); continue; }
++    try { group = hydrate(h, p(b), (d) => { ds.push(d); }); } catch (e) { if (!(e instanceof Mismatch)) { fail('threw ' + i, String(e)); continue; } count.mismatches++; if (p === page) fail('mismatch in a page with a root', String(e)); const now = [...h.querySelectorAll('*')]; if (now.length !== els.length || now.some((e2, x) => e2 !== els[x]) || h.innerHTML.replaceAll('<!---->', '') !== attrs.replaceAll('<!---->', '')) fail('mismatch changed ' + i, attrs, h.innerHTML); h.replaceChildren(); continue; }
+     for (const d of ds) { count[d.kind]++; if (!h.contains(d.element)) fail('difference of a dropped element ' + i, d.kind); }
+     if (noValues(look(h)) !== noValues(fresh(b, p))) fail('hydrate ' + i, html0, look(h), fresh(b, p));
+     fields.forEach((f, x) => { if (h.contains(f) && f.value === 'typed' + x) { const to = owners.get(f)!; const row = (s: string) => s.replace(/[cd]*$/, ''); if (!ds.some((d) => d.element === f && d.kind === 'kept')) fail('kept and not told ' + i); if (from[x] === to) count.keptSame++; else if (row(from[x]!) !== row(to)) { count.otherRow++; fail('typed text in another row ' + i, from[x], to, html0, look(h)); } else count.otherPlace++; } });
+-    const c = mutate(b, 20); group.write(p(c)); if (look(h) !== fresh(c, p)) fail('write after hydrate ' + i, look(h), fresh(c, p)); group[Symbol.dispose](); if (made !== ended) { /* fresh() also makes */ } h.remove(); document.body.replaceChildren(); }
++    const c = mutate(b, 20); group.write(p(c)); if (look(h) !== fresh(c, p)) fail('write after hydrate ' + i, look(h), fresh(c, p)); group.remove(); if (made !== ended) { /* fresh() also makes */ } h.remove(); document.body.replaceChildren(); }
+   return { count, bad };
+ }
+diff --git a/.plan/checks/parts-13/hydr.ts b/.plan/checks/parts-13/hydr.ts
+new file mode 100644
+index 0000000..08b421b
+--- /dev/null
++++ b/.plan/checks/parts-13/hydr.ts
+@@ -0,0 +1,15 @@
++import { content, html, hydrate, keyed, list, renderToString } from '@opastinjs/parts';
++const N = 1000;
++const data = Array.from({ length: N }, (_, i) => ({ id: i, name: 'Name ' + i, author: 'Author ' + (i * 7) % 90, count: i % 13, note: i % 3 ? 'note ' + i : '' }));
++const A = () => html`<ul>${list(data.map((d) => keyed(d.id, html`<li>${content(d.name)} · ${content(d.author)} <b>${content(d.count)}</b>${content(d.note)}</li>`)))}</ul>`;
++const B = () => html`<ul>${list(data.map((d) => keyed(d.id, html`<li><i>${content(d.name)}</i><i>${content(d.author)}</i><b>${content(d.count)}</b><i>${content(d.note)}</i></li>`)))}</ul>`;
++const q = (a: number[]) => a.sort((x, y) => x - y)[Math.floor(a.length / 4)]!.toFixed(2);
++export function main() {
++  const out: Record<string, unknown> = {};
++  for (const [n, v] of [['among', A], ['whole', B]] as const) {
++    const s = renderToString(v()); const p: number[] = [], h: number[] = [], r: number[] = [];
++    for (let i = 0; i < 60; i++) { const e = document.createElement('div'); let t = performance.now(); e.innerHTML = s; p.push(performance.now() - t); t = performance.now(); hydrate(e, v()); h.push(performance.now() - t); t = performance.now(); for (let k = 0; k < 3; k++) renderToString(v()); r.push((performance.now() - t) / 3); }
++    out[n] = { bytes: s.length, parse: q(p), hydrate: q(h), render: q(r) };
++  }
++  return out;
++}
+diff --git a/.plan/checks/parts-13/live.ts b/.plan/checks/parts-13/live.ts
+new file mode 100644
+index 0000000..5379e21
+--- /dev/null
++++ b/.plan/checks/parts-13/live.ts
+@@ -0,0 +1,10 @@
++export function main() {
++  const out: Record<string, unknown> = {};
++  const make = (h: string) => { const d = document.createElement('div'); d.innerHTML = h; document.body.append(d); return d.firstElementChild as any; };
++  // The user's change, as the browser marks it.
++  const type = (e: any, v: string) => { e.focus(); e.select?.(); document.execCommand('insertText', false, v); };
++  const i = make('<input value="a">'); i.setAttribute('value', 'b'); const untouched = i.value; type(i, 'typed'); const typed = i.value; i.setAttribute('value', 'c'); out['input: attribute'] = [untouched, typed, i.value]; i.value = 'c'; out['input: property'] = i.value;
++  const c = make('<input type="checkbox">'); c.setAttribute('checked', ''); const u2 = c.checked; c.click(); c.removeAttribute('checked'); c.setAttribute('checked', ''); out['checkbox: attribute before, after a click'] = [u2, c.checked];
++  const o = make('<select><option>1</option><option>2</option></select>'); const [x, y] = o.options; y.selected = true; x.setAttribute('selected', ''); out['option: attribute after a choice'] = o.value;
++  return out;
++}
+diff --git a/.plan/checks/parts-13/probe.ts b/.plan/checks/parts-13/probe.ts
+index 09ddb1f..31d2a68 100644
+--- a/.plan/checks/parts-13/probe.ts
++++ b/.plan/checks/parts-13/probe.ts
+@@ -1,5 +1,6 @@
+ // What the interface does where the rows don't look. Run by run.mjs.
+-import { attribute, content, create, element, html, hydrate, keyed, list, property, renderToString, setup, Mismatch, type Part, type Row, type Template } from '@opastinjs/parts';
++import { attribute, content, create, element, html, hydrate, keyed, list, field as fieldHole, part, renderToString, setup, Mismatch, type Part, type Row, type Template } from '@opastinjs/parts';
++class Data { constructor(readonly e: Element) {} write(v: unknown) { (this.e as any).data = v; } }
+ const out: Record<string, unknown> = {};
+ const host = (h = '') => { const d = document.createElement('div'); d.innerHTML = h; document.body.append(d); return d; };
+ const attempt = (name: string, f: () => unknown) => { try { out[name] = f(); } catch (e) { out[name] = 'THROWS ' + String(e); } document.body.replaceChildren(); };
+@@ -19,7 +20,7 @@ export function main() {
+   attempt('16c write to the list part during the group.write around it', () => {
+     const t = (s: string, rows: string[]) => html`<w-el${attribute('state', s)}>${list(rows.map((r) => keyed(r, html`<i>${content(r)}</i>`)))}</w-el>`;
+     const g = create(t('1', ['a'])); W.run = () => { g.parts[1].write([keyed('LAST', html`<i>${content('LAST')}</i>`)]); }; g.write(t('2', ['a', 'b'])); return g.root!.outerHTML; });
+-  const form = (id: number, name: string) => keyed(id, html`<form><b>${content(name)}</b><textarea${element<HTMLTextAreaElement>()}>${property('value', '', { text: true, editable: true })}</textarea></form>`);
++  const form = (id: number, name: string) => keyed(id, html`<form><b>${content(name)}</b><textarea${element<HTMLTextAreaElement>()}>${fieldHole('value', '', { text: true })}</textarea></form>`);
+   attempt('17a place with another key, typed text', () => {
+     const page = (id: number, name: string) => html`<main>${content(form(id, name))}</main>`;
+     const h = host(renderToString(page(1, 'Ann'))); h.querySelector('textarea')!.value = 'for Ann'; const d: string[] = [];
+@@ -29,7 +30,7 @@ export function main() {
+     const h = host(renderToString(page(1, 'Ann'))); h.querySelector('textarea')!.value = 'for Ann'; const d: string[] = [];
+     hydrate(h, page(2, 'Bob'), (x) => { d.push(x.kind); }); return [h.innerHTML, h.querySelector('textarea')!.value, d]; });
+   attempt('17c conditional fields that shift outside a list', () => {
+-    const field = (label: string) => html`<label><b>${content(label)}</b><input${property('value', '', { attribute: 'value', editable: true })}></label>`;
++    const field = (label: string) => html`<label><b>${content(label)}</b><input${fieldHole('value', '')}></label>`;
+     const page = (a: boolean, c: boolean) => html`<form>${content(a && field('Coupon'))}${content(field('Phone'))}${content(c && field('Note'))}</form>`;
+     const h = host(renderToString(page(true, false))); const f = [...h.querySelectorAll('input')]; f[0]!.value = 'SAVE10'; f[1]!.value = '+358'; const d: string[] = [];
+     hydrate(h, page(false, true), (x) => { d.push(x.kind); });
+@@ -46,24 +47,24 @@ export function main() {
+     return [names(g), names(g.parts[0])]; });
+   attempt('own class for an editable property, model is a number, nothing typed', () => {
+     class Num implements Part<number> { static toAttribute(v: number) { return String(v); } constructor(readonly e: Element) {} write(v: number) { if (Number((this.e as HTMLInputElement).value) !== v) (this.e as HTMLInputElement).value = String(v); } }
+-    const t = html`<input${property('value', 3, { attribute: 'value', editable: true }, Num)}>`; const h = host(renderToString(t)); const d: string[] = []; hydrate(h, t, (x) => { d.push(x.kind); }); return [h.innerHTML, d]; });
++    const t = html`<input${fieldHole('value', 3, {}, Num)}>`; const h = host(renderToString(t)); const d: string[] = []; hydrate(h, t, (x) => { d.push(x.kind); }); return [h.innerHTML, d]; });
+   attempt('own class writes after its group has ended', () => {
+     class C implements Part<string> { constructor(readonly e: Element) {} write(v: string) { this.e.className = v; } }
+-    const g = create(html`<i${attribute('class', 'a', C)}></i>`); const r = g.root!; g[Symbol.dispose](); g.parts[0].write('late'); g.write(html`<i${attribute('class', 'b', C)}></i>`); return r.outerHTML; });
++    const g = create(html`<i${attribute('class', 'a', C)}></i>`); const r = g.root!; g.remove(); g.parts[0].write('late'); g.write(html`<i${attribute('class', 'b', C)}></i>`); return r.outerHTML; });
+   attempt('a setter that throws once, then the same template object again', () => {
+-    const t = (d: string, x: string) => html`<t-el${property('data', d)}>${content(x)}</t-el>`;
++    const t = (d: string, x: string) => html`<t-el${part(d, Data)}>${content(x)}</t-el>`;
+     const g = create(html`<div>${content(t('ok', 'one'))}</div>`); const next = t('bad', 'two'); let e1 = ''; try { g.parts[0].write(next); } catch (e) { e1 = String(e); }
+     g.parts[0].write(next); return [e1, g.root!.outerHTML, (g.root!.firstElementChild as Thrower).seen]; });
+   attempt('a cleanup that throws at the end of a list', () => {
+     const log: number[] = []; const row = (k: number) => keyed(k, setup(html`<i></i>`, () => () => { log.push(k); if (k === 1) throw new Error('cleanup'); }));
+-    const g = create(html`<div>${list([1, 2, 3].map(row))}</div>`); g.insert(host()); let e1 = ''; try { g[Symbol.dispose](); } catch (e) { e1 = String(e); } return [e1, log]; });
+-  attempt('dispose, then insert', () => { const g = create(html`<i></i>`); const h = host(); g.insert(h); g[Symbol.dispose](); g.insert(h); return h.innerHTML; });
++    const g = create(html`<div>${list([1, 2, 3].map(row))}</div>`); g.insert(host()); let e1 = ''; try { g.remove(); } catch (e) { e1 = String(e); } return [e1, log]; });
++  attempt('dispose, then insert', () => { const g = create(html`<i></i>`); const h = host(); g.insert(h); g.remove(); g.insert(h); return h.innerHTML; });
+   attempt('onDifference wants the group', () => { const t = html`<i${attribute('title', 'a')}></i>`; const h = host('<i title="b"></i>'); const g: any = hydrate(h, t, () => { g.write(t); }); return h.innerHTML; });
+   attempt('a setup that throws: what was corrected and written', () => {
+     const t = setup(html`<p${attribute('title', 'new')}>${content('new')}</p>`, () => { throw new Error('setup'); }); const h = host('<p title="old">old</p>'); let e1 = ''; try { hydrate(h, t); } catch (e) { e1 = String(e); } return [e1, h.innerHTML]; });
+   attempt('an empty literal', () => { const g = create(html``); const h = host(); g.insert(h); return h.innerHTML; });
+   attempt('a footer after the list, one row missing', () => {
+-    const t = (n: number) => html`<main><h1>t</h1><ul>${list(Array.from({ length: n }, (_, i) => keyed(i, html`<li>${content(i)}</li>`)))}<li class="foot"><input${property('value', '', { attribute: 'value', editable: true })}></li></ul></main>`;
++    const t = (n: number) => html`<main><h1>t</h1><ul>${list(Array.from({ length: n }, (_, i) => keyed(i, html`<li>${content(i)}</li>`)))}<li class="foot"><input${fieldHole('value', '')}></li></ul></main>`;
+     const h = host(renderToString(t(2))); h.querySelector('input')!.value = 'typed'; const m = h.querySelector('h1'); const d: string[] = []; hydrate(h, t(3), (x) => { d.push(x.kind + ' ' + x.element.localName); }); return [h.innerHTML, d, h.querySelector('h1') === m, h.querySelector('input')!.value]; });
+   return out;
+ }
+diff --git a/html.ts b/html.ts
+new file mode 100644
+index 0000000..71e2938
+--- /dev/null
++++ b/html.ts
+@@ -0,0 +1,5 @@
++import { brotliCompressSync, gzipSync } from 'node:zlib';
++import { content, html, keyed, list, renderToString } from './packages/parts/src/index.ts';
++const data = Array.from({ length: 1000 }, (_, i) => ({ id: i, name: 'Name ' + i, author: 'Author ' + (i * 7) % 90, count: i % 13, note: i % 3 ? 'note ' + i : '' }));
++const s = renderToString(html`<ul>${list(data.map((d) => keyed(d.id, html`<li>${content(d.name)} · ${content(d.author)} <b>${content(d.count)}</b>${content(d.note)}</li>`)))}</ul>`);
++console.log(s.length, gzipSync(s).length, brotliCompressSync(s).length, 'without', ((t) => [t.length, gzipSync(t).length, brotliCompressSync(t).length])(s.replaceAll('<!---->', '')));
+\ No newline at end of file
+diff --git a/many.mjs b/many.mjs
+new file mode 100644
+index 0000000..b288e54
+--- /dev/null
++++ b/many.mjs
+@@ -0,0 +1,38 @@
++import { brotliCompressSync } from 'node:zlib';
++import { bundle, getRoots } from './.plan/checks/parts-12/sources.mjs';
++const B = getRoots().before, P = '/workspaces/worktrees/b/', V = new URL('./', import.meta.url).pathname;
++const TAGS = ['article','section','nav','aside','header','footer','fieldset','figure','main','details'];
++const WORDS = ['title','author','price','status','amount','city','street','phone','email','note','label','owner','state','total','color','size','date','time','unit','code'];
++const spec = (i) => { const w = (k) => WORDS[(i * 7 + k * 3) % WORDS.length] + (k + i); return { tag: TAGS[i % 10], a: w(0), b: w(1), c: w(2), d: w(3), e: w(4), attr: ['class','title','lang','id','dir'][i % 5] }; };
++const old = (n) => {
++  let s = `import { AttributePart, ContentPart, PropertyPart, ListPart, FreshNodes, ServerNodes, ServerCursor } from ${JSON.stringify(B + 'packages/parts/src/index.ts')};
++  const start = (part, value, cursor) => { cursor ? part.hydrate(value, cursor) : part.write(value); return part; };
++  const open = (template, cursor) => cursor ? new ServerNodes(template, cursor) : new FreshNodes(template);
++  const close = (nodes, cursor) => { if (cursor) nodes.end(); };\n`;
++  for (let i = 0; i < n; i++) { const { tag, a, b, c, d, e, attr } = spec(i); s += `
++  const T${i} = { chunks: ['<${tag}', '><h2>', '</h2><p class="${a}">', ' <b>', '</b></p><input name="${d}"', '><ul>', '</ul></${tag}>'], holes: [{ kind: 'attribute', name: '${attr}' }, { kind: 'content' }, { kind: 'content' }, { kind: 'content' }, { kind: 'property', name: 'value', server: { attribute: 'value' }, editable: true }, { kind: 'content' }] };
++  const R${i} = { chunks: ['<li class="${e}">', '</li>'], holes: [{ kind: 'content' }] };
++  const view${i} = (model, cursor) => { const nodes = open(T${i}, cursor);
++    const p0 = start(new AttributePart(nodes.element(), '${attr}'), model.${a}, cursor);
++    const p1 = start(new ContentPart(nodes.place()), model.${b}, cursor);
++    const p2 = start(new ContentPart(nodes.place()), model.${c}, cursor);
++    const p3 = start(new ContentPart(nodes.place()), model.${d}, cursor);
++    const p4 = start(new PropertyPart(nodes.element(), T${i}.holes[4]), model.${e}, cursor);
++    const p5 = start(new ListPart(nodes.place(), (item) => item.${a}, (item, inner) => { const row = open(R${i}, inner); const t = start(new ContentPart(row.place()), item.${b}, inner); close(row, inner); return { nodes: row, update(next) { t.write(next.${b}); }, dispose() {} }; }), model.rows, cursor);
++    close(nodes, cursor);
++    return { nodes, update(next) { p0.write(next.${a}); p1.write(next.${b}); p2.write(next.${c}); p3.write(next.${d}); p4.write(next.${e}); p5.write(next.rows); } }; };
++  export const mount${i} = (host, model) => { const { nodes, update } = view${i}(model); host.replaceChildren(nodes.root); return update; };
++  export const hydrate${i} = (host, model) => { const cursor = new ServerCursor(host); const { update } = view${i}(model, cursor); cursor.finish(); return update; };`; }
++  return s; };
++const now = (root, n) => {
++  let s = `import { attribute, content, html, property, keyed, list, create, hydrate } from ${JSON.stringify(root + 'packages/parts/src/index.ts')};
++  const FIELD = { attribute: 'value', editable: true };
++  const show = (host, view, model) => { const group = create(view(model)); host.replaceChildren(); group.insert(host); return (next) => group.write(view(next)); };
++  const attach = (host, view, model) => { const group = hydrate(host, view(model)); return (next) => group.write(view(next)); };\n`;
++  for (let i = 0; i < n; i++) { const { tag, a, b, c, d, e, attr } = spec(i); s += `
++  const view${i} = (model) => html\`<${tag}\${attribute('${attr}', model.${a})}><h2>\${content(model.${b})}</h2><p class="${a}">\${content(model.${c})} <b>\${content(model.${d})}</b></p><input name="${d}"\${property('value', model.${e}, FIELD)}><ul>\${list(model.rows.map((item) => keyed(item.${a}, html\`<li class="${e}">\${content(item.${b})}</li>\`)))}</ul></${tag}>\`;
++  export const mount${i} = (host, model) => show(host, view${i}, model);
++  export const hydrate${i} = (host, model) => attach(host, view${i}, model);`; }
++  return s; };
++const w = async (e) => { const c = await bundle({ entry: e }, 'entry'); return c.length + '/' + brotliCompressSync(c).length; };
++for (const n of [1, 3, 5, 10, 20]) console.log(String(n).padStart(3), 'components: before', await w(old(n)), ' prototype', await w(now(P, n)), ' variant', await w(now(V, n)));
+diff --git a/packages/parts/examples/shopping/class-names.ts b/packages/parts/examples/shopping/class-names.ts
+index 1857353..3316589 100644
+--- a/packages/parts/examples/shopping/class-names.ts
++++ b/packages/parts/examples/shopping/class-names.ts
+@@ -1,22 +1,18 @@
+-import type { Part, PartHole } from '@opastinjs/parts';
++import type { Part, NamedHole } from '@opastinjs/parts';
+ 
+ /** Writes a list of class names, and leaves the classes of others alone. */
+-export class ClassNames implements Part<readonly string[]> {
+-  /** What the server writes. */
+-  static toAttribute(names: readonly string[]): string {
+-    return names.join(' ');
+-  }
+-
++export class ClassNames implements Part<string> {
+   readonly #element: Element;
+   #names: readonly string[];
+ 
+   /** @param names - What the element has already, when the server wrote it. */
+-  constructor(target: Element, _hole: PartHole, names: readonly string[] = []) {
++  constructor(target: Element, _hole: NamedHole, names = '') {
+     this.#element = target;
+-    this.#names = names;
++    this.#names = names.split(' ');
+   }
+ 
+-  write(names: readonly string[]): void {
++  write(value: string): void {
++    const names = value.split(' ');
+     this.#element.classList.remove(...this.#names);
+     this.#element.classList.add(...names);
+     this.#names = names;
+diff --git a/packages/parts/examples/shopping/page.ts b/packages/parts/examples/shopping/page.ts
+index 84b7caf..09058bd 100644
+--- a/packages/parts/examples/shopping/page.ts
++++ b/packages/parts/examples/shopping/page.ts
+@@ -6,7 +6,7 @@ import {
+   html,
+   keyed,
+   list,
+-  property,
++  field,
+   setup,
+   type Row,
+   type Template,
+@@ -51,12 +51,12 @@ const createWantedRow = (
+   { addOne, toggle, remove }: RowActions,
+ ) =>
+   setup(
+-    html`<li${attribute('class', ['item', count > 1 ? 'many' : 'one'], ClassNames)}><span>${content(name)}</span> <b>${content(count)}</b> <button type="button"${element()}>One more</button> <button type="button"${element()}>Bought</button> <button type="button"${element()}>Remove</button></li>`,
++    html`<li${attribute('class', `item ${count > 1 ? 'many' : 'one'}`, ClassNames)}><span>${content(name)}</span> <b>${content(count)}</b> <button type="button"${element()}>One more</button> <button type="button"${element()}>Bought</button> <button type="button"${element()}>Remove</button></li>`,
+     ({ parts: [names, , number, more, bought, gone] }) => {
+       more.addEventListener('click', () => {
+         // Only this number and the class change, so nothing else is compared.
+         number.write(addOne(id));
+-        names.write(['item', 'many']);
++        names.write('item many');
+       });
+       bought.addEventListener('click', () => {
+         toggle(id);
+@@ -107,7 +107,7 @@ export const createPage = (
+   actions: Actions,
+ ): Template =>
+   setup(
+-    html`<section><h1>Shopping</h1><p><input aria-label="What to buy"${element<HTMLInputElement>()}${property('value', draft, { attribute: 'value', editable: true })}> <button type="button"${element()}>Add</button> <button type="button"${element()}>Reverse</button></p>${content(createItems(items, actions))}<p role="status">${content(createMessage(message, actions.putBack))}</p></section>`,
++    html`<section><h1>Shopping</h1><p><input aria-label="What to buy"${element<HTMLInputElement>()}${field('value', draft)}> <button type="button"${element()}>Add</button> <button type="button"${element()}>Reverse</button></p>${content(createItems(items, actions))}<p role="status">${content(createMessage(message, actions.putBack))}</p></section>`,
+     ({ parts: [field, , add, reverse] }) => {
+       field.addEventListener('input', () => {
+         actions.edit(field.value);
+diff --git a/packages/parts/src/attribute-part.ts b/packages/parts/src/attribute-part.ts
+index 5a0a590..c5d418a 100644
+--- a/packages/parts/src/attribute-part.ts
++++ b/packages/parts/src/attribute-part.ts
+@@ -1,27 +1,47 @@
+-import type { Part, PartHole } from './template.ts';
++import { OrderedWriter } from './ordered-writer.ts';
++import type { AttributeHole, Part, PartClass, NamedHole } from './template.ts';
+ import { toAttribute, writeAttribute, type AttributeValue } from './values.ts';
+ 
+ /** Writes one attribute of an element. */
+-export class AttributePart implements Part<AttributeValue> {
+-  /** Nothing after the end. */
+-  #element: Element | null;
++export class AttributePart extends OrderedWriter<AttributeValue> {
++  readonly #element: Element;
+   readonly #name: string;
+   #value: AttributeValue;
+ 
+-  constructor(element: Element, { name }: PartHole, value?: AttributeValue) {
++  constructor(element: Element, { name }: NamedHole, value?: AttributeValue) {
++    super();
+     this.#element = element;
+     this.#name = name;
+     this.#value = value;
+   }
+ 
+-  write(value: AttributeValue): void {
+-    if (value !== this.#value && this.#element) {
++  override apply(value: AttributeValue): void {
++    if (value !== this.#value) {
+       this.#value = value;
+       writeAttribute(this.#element, this.#name, toAttribute(value));
+     }
+   }
++}
+ 
+-  [Symbol.dispose](): void {
+-    this.#element = null;
+-  }
++/**
++ * An attribute's whole value.
++ *
++ * @param type - A class of your own that writes the value.
++ */
++export function attribute(
++  name: string,
++  value: AttributeValue,
++): AttributeHole<AttributeValue>;
++export function attribute<V extends AttributeValue, P extends Part<V>>(
++  name: string,
++  value: V,
++  type: PartClass<V, P>,
++): AttributeHole<V, P>;
++export function attribute(
++  name: string,
++  value: AttributeValue,
++  type: PartClass<any> = AttributePart,
++): AttributeHole {
++  return { kind: 'attribute', name, value, Part: type };
+ }
++
+diff --git a/packages/parts/src/blueprint.ts b/packages/parts/src/blueprint.ts
+index cc07d84..56df533 100644
+--- a/packages/parts/src/blueprint.ts
++++ b/packages/parts/src/blueprint.ts
+@@ -11,9 +11,11 @@ export type Blueprint = Readonly<{
+   nodes: readonly Node[];
+   /** For each hole the index among the child nodes, at each level from the root. */
+   paths: ReadonlyArray<readonly number[]>;
+-  /** The holes of the places at the two ends of several roots, or -1. */
+-  firstPlace: number;
+-  lastPlace: number;
++  /**
++   * An empty comment of the package's own, where several roots begin with a place. So the
++   * first node of a group never changes.
++   */
++  edge: Node | null;
+ }>;
+ 
+ const MARK = 'opastin:';
+@@ -25,7 +27,8 @@ function isInStartTag(hole: Hole): boolean {
+   return (
+     hole.kind === 'attribute' ||
+     hole.kind === 'element' ||
+-    (hole.kind === 'property' && !hole.text)
++    hole.kind === 'part' ||
++    (hole.kind === 'field' && !hole.text)
+   );
+ }
+ 
+@@ -109,10 +112,6 @@ function findPath(root: Node, node: Node): number[] {
+   return path;
+ }
+ 
+-function findPlace(nodes: readonly Node[], node: Node | null): number {
+-  return node instanceof Comment ? nodes.indexOf(node) : -1;
+-}
+-
+ /** Parses a literal once, and gives the same result each time. */
+ export function getBlueprint(template: Template): Blueprint {
+   let blueprint = cache.get(template.chunks);
+@@ -147,12 +146,22 @@ export function getBlueprint(template: Template): Blueprint {
+     // A getter, which reads the child nodes.
+     const only = content.firstChild;
+     const root = only instanceof Element && !only.nextSibling ? only : content;
++    const first = root.firstChild;
++    let edge: Node | null = null;
++
++    if (
++      root === content &&
++      (!first || (first instanceof Comment && nodes.includes(first)))
++    ) {
++      edge = document.createComment('');
++      content.prepend(edge);
++    }
++
+     blueprint = {
+       root,
+       nodes,
+       paths: nodes.map((node) => findPath(root, node)),
+-      firstPlace: findPlace(nodes, root.firstChild),
+-      lastPlace: findPlace(nodes, root.lastChild),
++      edge,
+     };
+     cache.set(template.chunks, blueprint);
+   }
+diff --git a/packages/parts/src/content-part.ts b/packages/parts/src/content-part.ts
+index 1077d74..befc121 100644
+--- a/packages/parts/src/content-part.ts
++++ b/packages/parts/src/content-part.ts
+@@ -22,11 +22,7 @@ export class ContentPart extends OrderedWriter<Content> {
+     this.#group = group;
+   }
+ 
+-  [Symbol.dispose](): void {
+-    this.finish();
+-  }
+-
+-  protected override apply(value: Content): void {
++  override apply(value: Content): void {
+     if (value === this.#value) {
+       return;
+     }
+@@ -35,45 +31,51 @@ export class ContentPart extends OrderedWriter<Content> {
+ 
+     if (!(value instanceof TemplateValue)) {
+       const text = toText(value);
+-      const oldText = group ? '' : toText(this.#value as TextValue);
++      const isSame = !group && text === toText(this.#value as TextValue);
+       this.#value = value;
+       this.#group = null;
++      group?.takeOut();
+ 
+-      if (group || text !== oldText) {
+-        this.#place.show(text, oldText !== '');
++      if (!isSame) {
++        this.#place.show(text);
+       }
+     } else if (
+       group?.template.chunks === value.chunks &&
+       group.template.key === value.key
+     ) {
+       this.#value = value;
+-      group.write(value);
++      group.apply(value);
+       return;
+     } else {
+       // It comes first, because it may throw. The part then keeps what it holds.
+       const next = createGroup(value);
+ 
+-      if (this.isEnded) {
+-        next.finish();
+-        return;
+-      }
+-
+-      // Getters, and the place reads the group that it holds.
+-      const { first, last } = this.#place;
+       this.#value = value;
+       this.#group = next;
+-      this.#place.replace(first, last, next.inserted, next);
++
++      if (group) {
++        group.takeOut();
++      } else {
++        this.#place.show('');
++      }
++
++      this.#place.insert(next.collect());
+     }
+ 
+     // Only after the nodes have gone.
+     group?.finish();
+-
+-    if (this.isEnded) {
+-      this.#place.remove();
+-    }
+   }
+ 
+   protected override end(): void {
+     this.#group?.finish();
+   }
+ }
++
++/**
++ * Nothing, text or a template, as the whole content of an element or among other
++ * nodes. It can change between them.
++ */
++export function content(value: Content): ContentHole {
++  return { kind: 'content', value, Part: ContentPart };
++}
++
+diff --git a/packages/parts/src/field-part.ts b/packages/parts/src/field-part.ts
+new file mode 100644
+index 0000000..666b73b
+--- /dev/null
++++ b/packages/parts/src/field-part.ts
+@@ -0,0 +1,35 @@
++import { OrderedWriter } from './ordered-writer.ts';
++import type { FieldHole, NamedHole, Part, PartClass } from './template.ts';
++import type { AttributeValue } from './values.ts';
++
++/** Writes a property that the user can change. */
++export class FieldPart extends OrderedWriter<AttributeValue> {
++  readonly #element: Element & Record<string, unknown>;
++  readonly #name: string;
++
++  constructor(element: Element, { name }: NamedHole) {
++    super();
++    this.#element = element as Element & Record<string, unknown>;
++    this.#name = name;
++  }
++
++  /** Writes a value that the element doesn't have yet. */
++  override apply(value: AttributeValue): void {
++    if (value !== this.#element[this.#name]) {
++      this.#element[this.#name] = value;
++    }
++  }
++}
++
++/**
++ * What the user can change, such as `value` of an `input`. The server writes the
++ * attribute, and the browser the property of the same name.
++ */
++export function field<V extends AttributeValue, P extends Part<V> = Part<V>>(
++  name: string,
++  value: V,
++  { text = false }: Readonly<{ text?: boolean }> = {},
++  type: PartClass<V, P> = FieldPart as unknown as PartClass<V, P>,
++): FieldHole<V, P> {
++  return { kind: 'field', name, value, text, Part: type };
++}
+diff --git a/packages/parts/src/group.ts b/packages/parts/src/group.ts
+index a79b58b..d6a1985 100644
+--- a/packages/parts/src/group.ts
++++ b/packages/parts/src/group.ts
+@@ -1,13 +1,6 @@
+ import { getBlueprint } from './blueprint.ts';
+-import { OrderedWriter } from './ordered-writer.ts';
+-import {
+-  firstNode,
+-  lastNode,
+-  Place,
+-  removeNodes,
+-  type NodeRange,
+-  type PlaceNodes,
+-} from './place.ts';
++import { applyTo, OrderedWriter, runInOrder } from './ordered-writer.ts';
++import { Place, takeOut } from './place.ts';
+ import type { Created, Hole, Part, Template } from './template.ts';
+ 
+ /**
+@@ -24,51 +17,26 @@ export type Group<H extends readonly Hole[] = readonly Hole[]> = Created<H> &
+     write(template: Template<H>): void;
+     /** Inserts the nodes, or moves them, before a child of the parent or at its end. */
+     insert(parent: Node, before?: Node | null): void;
+-  }> &
+-  // Removes the nodes, and then ends the groups inside and the parts.
+-  Disposable;
++    /** Removes the nodes, and then runs what each `setup` inside has returned. */
++    remove(): void;
++  }>;
+ 
+ /** A group as the modules of the package see it. */
+-export class TemplateGroup
+-  extends OrderedWriter<Template>
+-  implements NodeRange
+-{
++export class TemplateGroup extends OrderedWriter<Template> {
+   /** For a hole that is the element itself, the element. */
+   readonly parts: unknown[] = [];
+-  #template: Template;
+-  #root: Element | null = null;
+-  #first: PlaceNodes | undefined;
+-  #last: PlaceNodes | undefined;
+-  /** Holds several new roots until they are inserted, and is empty then. */
+-  #fragment: DocumentFragment | null = null;
++  template: Template;
++  root: Element | null = null;
++  /** The two ends, which never change. */
++  first!: ChildNode;
++  last!: ChildNode;
++  /** Holds several roots while they aren't in the document. */
++  #fragment: DocumentFragment | undefined;
+   #cleanups: Array<() => void> | undefined;
+ 
+   constructor(template: Template) {
+     super();
+-    this.#template = template;
+-  }
+-
+-  get template(): Template {
+-    return this.#template;
+-  }
+-
+-  get root(): Element | null {
+-    return this.#root;
+-  }
+-
+-  get first(): ChildNode {
+-    return firstNode(this.#first!);
+-  }
+-
+-  get last(): ChildNode {
+-    return lastNode(this.#last!);
+-  }
+-
+-  /** Takes the server's nodes. Their parts are in {@link parts} already. */
+-  adopt(root: Element | null, first: PlaceNodes, last: PlaceNodes): void {
+-    this.#root = root;
+-    this.#first = first;
+-    this.#last = last;
++    this.template = template;
+   }
+ 
+   /**
+@@ -79,8 +47,8 @@ export class TemplateGroup
+    * this call.
+    */
+   create(): void {
+-    const { holes } = this.#template;
+-    const { root, paths, firstPlace, lastPlace } = getBlueprint(this.#template);
++    const { holes } = this.template;
++    const { root, paths } = getBlueprint(this.template);
+     // `cloneNode` would leave custom elements without their class, because the
+     // template is in a document of its own.
+     const copy = document.importNode(root, true);
+@@ -106,14 +74,13 @@ export class TemplateGroup
+     });
+ 
+     if (copy instanceof Element) {
+-      this.adopt(copy, copy, copy);
++      this.root = copy;
++      this.first = copy;
++      this.last = copy;
+     } else {
+       this.#fragment = copy;
+-      this.adopt(
+-        null,
+-        targets[firstPlace] ?? copy.firstChild!,
+-        targets[lastPlace] ?? copy.lastChild!,
+-      );
++      this.first = copy.firstChild!;
++      this.last = copy.lastChild!;
+     }
+ 
+     try {
+@@ -126,7 +93,7 @@ export class TemplateGroup
+         } else {
+           const part: Part<unknown> = new hole.Part(target as any, hole as any);
+           this.parts.push(part);
+-          part.write(hole.value);
++          applyTo(part, hole.value);
+         }
+       }
+ 
+@@ -139,7 +106,7 @@ export class TemplateGroup
+ 
+   /** Runs the functions that want the parts. */
+   setUp(): void {
+-    for (const run of this.#template.setups) {
++    for (const run of this.template.setups) {
+       const cleanup = run(this);
+ 
+       if (cleanup) {
+@@ -148,66 +115,66 @@ export class TemplateGroup
+     }
+   }
+ 
+-  insert(parent: Node, before: Node | null = null): void {
+-    if (this.#fragment?.firstChild) {
+-      parent.insertBefore(this.#fragment, before);
+-      return;
++  /** The nodes as one. */
++  collect(): Node {
++    if (this.root) {
++      return this.root;
+     }
+ 
+-    // Getters, and a move changes the neighbors.
+-    const { first, last } = this;
+-    let node = first;
+-
+-    while (node !== last) {
+-      const next = node.nextSibling!;
+-      parent.insertBefore(node, before);
+-      node = next;
++    if (!this.#fragment?.firstChild) {
++      this.#fragment = takeOut(this.first, this.last);
+     }
+ 
+-    parent.insertBefore(last, before);
++    return this.#fragment;
+   }
+ 
+-  /** The new nodes as one, for a place that inserts them. */
+-  get inserted(): Node {
+-    return this.#fragment ?? this.#root!;
++  insert(parent: Node, before: Node | null = null): void {
++    parent.insertBefore(this.collect(), before);
+   }
+ 
+-  [Symbol.dispose](): void {
+-    if (!this.isEnded) {
+-      removeNodes(this.first, this.last);
+-      this.finish();
++  takeOut(): void {
++    if (this.root) {
++      this.root.remove();
++    } else {
++      this.collect();
+     }
+   }
+ 
+-  protected override apply(template: Template): void {
+-    this.#template = template;
++  remove(): void {
++    runInOrder(() => {
++      this.takeOut();
++      this.finish();
++    });
++  }
++
++  override apply(template: Template): void {
++    this.template = template;
+ 
+     const { holes } = template;
+ 
+     for (let index = 0; index < holes.length; index++) {
+-      if (this.isEnded) {
+-        return;
+-      }
+-
+       const hole = holes[index]!;
+ 
+       if (hole.kind !== 'element') {
+-        (this.parts[index] as Part<unknown>).write(hole.value);
++        applyTo(this.parts[index] as Part<unknown>, hole.value);
+       }
+     }
+   }
+ 
+   protected override end(): void {
+-    const { parts } = this;
+-
+-    for (let index = 0; index < parts.length; index++) {
+-      if (this.#template.holes[index]!.kind !== 'element') {
+-        (parts[index] as Part<unknown>)[Symbol.dispose]?.();
++    for (const part of this.parts) {
++      if (part instanceof OrderedWriter) {
++        part.finish();
+       }
+     }
+ 
+     for (const cleanup of this.#cleanups ?? []) {
+-      cleanup();
++      try {
++        cleanup();
++      } catch (error) {
++        // The others run too.
++        reportError(error);
++      }
+     }
+   }
+ }
+diff --git a/packages/parts/src/holes.ts b/packages/parts/src/holes.ts
+deleted file mode 100644
+index a369940..0000000
+--- a/packages/parts/src/holes.ts
++++ /dev/null
+@@ -1,128 +0,0 @@
+-import { AttributePart } from './attribute-part.ts';
+-import { ContentPart } from './content-part.ts';
+-import { ListPart } from './list-part.ts';
+-import { PropertyPart } from './property-part.ts';
+-import type {
+-  AttributeHole,
+-  Content,
+-  ContentHole,
+-  ElementHole,
+-  ListHole,
+-  Part,
+-  PartClass,
+-  PropertyHole,
+-  Row,
+-  ServerForm,
+-  UnwrittenProperty,
+-  WrittenProperty,
+-} from './template.ts';
+-import type { AttributeValue } from './values.ts';
+-
+-const ELEMENT: ElementHole = { kind: 'element' };
+-const UNWRITTEN: UnwrittenProperty = {};
+-
+-/**
+- * An attribute's whole value.
+- *
+- * @param type - A class of your own that writes the value. When an attribute can't take
+- *   the value as it is, the class has a static `toAttribute`.
+- */
+-export function attribute(
+-  name: string,
+-  value: AttributeValue,
+-): AttributeHole<AttributeValue>;
+-export function attribute<V, P extends Part<V>>(
+-  name: string,
+-  value: V,
+-  type: PartClass<V, P> & ServerForm<V>,
+-): AttributeHole<V, P>;
+-export function attribute(
+-  name: string,
+-  value: unknown,
+-  type: PartClass<any> = AttributePart,
+-): AttributeHole {
+-  return { kind: 'attribute', name, value, Part: type };
+-}
+-
+-/**
+- * A property of an element, such as `value` of an `input`:
+- *
+- * ```ts
+- * property('value', text, { attribute: 'value', editable: true });
+- * ```
+- *
+- * @param options - What the server writes for the property, and whether the user can
+- *   change it.
+- * @param type - A class of your own that writes the value. When the server writes the
+- *   property and an attribute can't take the value as it is, the class has a static
+- *   `toAttribute`. When the user can change the property, the class compares a value
+- *   with the element before it writes.
+- */
+-export function property<V>(
+-  name: string,
+-  value: V,
+-  options?: UnwrittenProperty,
+-): PropertyHole<V>;
+-export function property(
+-  name: string,
+-  value: AttributeValue,
+-  options: WrittenProperty,
+-): PropertyHole<AttributeValue>;
+-export function property<V, P extends Part<V>>(
+-  name: string,
+-  value: V,
+-  options: UnwrittenProperty,
+-  type: PartClass<V, P>,
+-): PropertyHole<V, P>;
+-export function property<V, P extends Part<V>>(
+-  name: string,
+-  value: V,
+-  options: WrittenProperty,
+-  type: PartClass<V, P> & ServerForm<V>,
+-): PropertyHole<V, P>;
+-export function property(
+-  name: string,
+-  value: unknown,
+-  {
+-    attribute: attributeName,
+-    editable,
+-    text,
+-  }: UnwrittenProperty | WrittenProperty = UNWRITTEN,
+-  type: PartClass<any> = PropertyPart,
+-): PropertyHole {
+-  return {
+-    kind: 'property',
+-    name,
+-    value,
+-    attribute: attributeName,
+-    text,
+-    editable,
+-    Part: type,
+-  };
+-}
+-
+-/**
+- * Nothing, text or a template, as the whole content of an element or among other
+- * nodes. It can change between them.
+- */
+-export function content(value: Content): ContentHole {
+-  return { kind: 'content', value, Part: ContentPart };
+-}
+-
+-/**
+- * A list, as the whole content of an element or among other nodes. A row whose key
+- * stays keeps its elements, and the fewest possible rows move.
+- *
+- * A row that is the same object as in the last write isn't compared. So a caller can
+- * keep the templates of the rows that didn't change.
+- *
+- * @param rows - Each from `keyed`. No two have the same key.
+- */
+-export function list(rows: readonly Row[]): ListHole {
+-  return { kind: 'list', value: rows, Part: ListPart };
+-}
+-
+-/** The element itself. Its part is the element, and the server writes nothing. */
+-export function element<E extends Element = Element>(): ElementHole<E> {
+-  return ELEMENT as ElementHole<E>;
+-}
+diff --git a/packages/parts/src/hydrate.ts b/packages/parts/src/hydrate.ts
+index 07c645c..0430025 100644
+--- a/packages/parts/src/hydrate.ts
++++ b/packages/parts/src/hydrate.ts
+@@ -1,65 +1,50 @@
+ import { getBlueprint } from './blueprint.ts';
+ import { TemplateGroup, type Group } from './group.ts';
+ import { Mismatch, type Difference } from './mismatch.ts';
+-import { Place, type PlaceNodes } from './place.ts';
+-import { getServerValue } from './server-value.ts';
++import { Place } from './place.ts';
+ import {
+   TemplateValue,
+-  type Template,
+-  type AttributeHole,
+   type Hole,
+-  type PropertyHole,
+-  type Row,
++  type Part,
++  type Template,
+ } from './template.ts';
+-import { toAttribute, toText, writeAttribute } from './values.ts';
+-
+-function isText(node: ChildNode | null): node is Text {
+-  return node?.nodeType === Node.TEXT_NODE;
+-}
++import {
++  toAttribute,
++  toText,
++  writeAttribute,
++  type AttributeValue,
++} from './values.ts';
+ 
+ function mismatch(expected: string, found: ChildNode | null): never {
+   throw new Mismatch(expected, found ? found.nodeName : 'nothing');
+ }
+ 
+-/** What waits for the end of the walk, because a {@link Mismatch} may come until then. */
+-type Step = Readonly<{
+-  /** What the caller is told. */
+-  difference?: Difference;
+-  /** Makes new nodes, and changes nothing in the page. */
+-  prepare?: () => void;
+-  /** Changes the page. */
+-  run?: () => void;
+-  /** Puts the server's element back. */
+-  undo?: () => void;
+-  /** Gives a property that keeps the user's value the one of the template. */
+-  reset?: () => void;
++/** A property that keeps what the user typed. */
++type Field = { kind: 'kept' | 'replaced'; element: Element; property: string };
++
++type Remake = Readonly<{
++  group: TemplateGroup;
++  old: Element;
++  difference: { element: Element };
+ }>;
+ 
+-/**
+- * Goes through the server's nodes of a host in document order, and compares them with
+- * a template. Each part is made when its nodes are known.
+- *
+- * Until {@link finish}, no element changes. Only a text that the parser joined is split,
+- * and an empty place is marked.
+- */
+ class Walk {
+-  #parent: Node;
+   #next: ChildNode | null;
+-  #steps: Step[] = [];
+-  /** Every group that took the server's nodes, from the inside out. */
++  /** Changes of the page wait, because a {@link Mismatch} can still come. */
++  readonly #writes: Array<() => void> = [];
++  readonly #remakes: Remake[] = [];
++  readonly #differences: Difference[] = [];
++  readonly #fields: Array<readonly [field: Field, reset: () => void]> = [];
+   readonly #groups: TemplateGroup[] = [];
+-  #isInRow = false;
+   /** How often something differed. */
+-  #differenceCount = 0;
++  #count = 0;
+ 
+   constructor(host: Element | ShadowRoot) {
+-    this.#parent = host;
+     this.#next = host.firstChild;
+   }
+ 
+-  /** Takes the nodes of the template, which are everything in the host. */
+-  start(template: Template): TemplateGroup {
+-    const group = this.#group(template);
++  start(template: Template, host: Node): TemplateGroup {
++    const group = this.#group(template, host);
+ 
+     if (this.#next) {
+       mismatch('the end', this.#next);
+@@ -68,518 +53,319 @@ class Walk {
+     return group;
+   }
+ 
+-  /** Makes every change that waited, and tells the caller of each difference. */
+   finish(report: (difference: Difference) => void): void {
+-    try {
+-      // New nodes come first, because their elements can throw.
+-      for (const { prepare } of this.#steps) {
+-        prepare?.();
+-      }
++    // New nodes come first, because their elements can throw.
++    for (const { group, difference } of this.#remakes) {
++      group.create();
++      difference.element = group.root!;
++    }
+ 
+-      for (const { run } of this.#steps) {
+-        run?.();
+-      }
++    for (const write of this.#writes) {
++      write();
++    }
+ 
+-      // Nobody has a part before, so no step overwrites a later write.
+-      for (const group of this.#groups) {
+-        group.setUp();
+-      }
++    for (const group of this.#groups) {
++      group.setUp();
++    }
+ 
+-      for (const { difference } of this.#steps) {
+-        if (difference) {
+-          report(difference);
+-        }
+-      }
+-    } catch (error) {
+-      for (const { undo } of this.#steps) {
+-        undo?.();
+-      }
++    for (const { group, old } of this.#remakes) {
++      old.replaceWith(group.root!);
++    }
+ 
+-      throw error;
++    for (const difference of this.#differences) {
++      report(difference);
+     }
+   }
+ 
+-  /** Ends every group that it has made since there were `count` of them. */
+-  end(count = 0): void {
+-    for (const group of this.#groups.splice(count)) {
++  end(): void {
++    for (const group of [...this.#groups, ...this.#remakes.map((remake) => remake.group)]) {
+       group.finish();
+     }
+   }
+ 
+   /**
+-   * Takes the nodes of a template. When they differ, the template is made again and
+-   * replaces its element. Without one root element, nothing tells which of the
+-   * server's nodes belong to it, so the template outside is made again.
++   * When something in a template with a key differs, the server may have had another
++   * record there, and what the user typed belongs to that one.
+    */
+-  #group(template: Template): TemplateGroup {
+-    // The walk changes them.
+-    const parent = this.#parent;
++  #group(template: Template, parent: Node): TemplateGroup {
++    const count = this.#count;
++    const fieldCount = this.#fields.length;
++    const group = this.#take(template, parent);
++
++    if (template.key !== undefined && this.#count > count) {
++      for (const [field, reset] of this.#fields.splice(fieldCount)) {
++        field.kind = 'replaced';
++        this.#writes.push(reset);
++      }
++    }
++
++    return group;
++  }
++
++  #take(template: Template, parent: Node): TemplateGroup {
+     const start = this.#next;
+-    const stepCount = this.#steps.length;
++    const lists = [this.#writes, this.#remakes, this.#differences, this.#fields];
++    const lengths = lists.map((list) => list.length);
+     const groupCount = this.#groups.length;
++    const { root, edge } = getBlueprint(template);
+     const group = new TemplateGroup(template);
+ 
+     try {
+-      this.#compareTemplate(group);
++      if (root instanceof Element) {
++        group.root = start as Element;
++        group.first = group.root;
++        group.last = group.root;
++        this.#node(root, parent, group);
++      } else {
++        group.first = edge ? this.#comment() : start!;
++        this.#children(root, parent, group);
++        group.last = this.#next ? this.#next.previousSibling! : parent.lastChild!;
++      }
++
+       this.#groups.push(group);
+       return group;
+     } catch (error) {
+-      group.finish();
+-      this.end(groupCount);
++      for (const made of [group, ...this.#groups.splice(groupCount)]) {
++        made.finish();
++      }
+ 
+       if (
+         !(error instanceof Mismatch) ||
+         !(start instanceof Element) ||
+-        !(getBlueprint(template).root instanceof Element)
++        !(root instanceof Element)
+       ) {
+         throw error;
+       }
+ 
+-      this.#steps.length = stepCount;
+-      this.#parent = parent;
++      for (const [index, list] of lists.entries()) {
++        list.length = lengths[index]!;
++      }
++
+       this.#next = start.nextSibling;
+-      return this.#remake(template, start, error);
++      const next = new TemplateGroup(template);
++      const difference = { kind: 'remade', element: start, reason: error } as const;
++      this.#remakes.push({ group: next, old: start, difference });
++      this.#count += 1;
++      this.#differences.push(difference);
++      return next;
+     }
+   }
+ 
+-  #remake(template: Template, old: Element, reason: Mismatch): TemplateGroup {
+-    const group = new TemplateGroup(template);
+-    this.#differenceCount += 1;
+-    this.#steps.push({
+-      difference: {
+-        kind: 'remade',
+-        get element() {
+-          return group.root!;
+-        },
+-        reason,
+-      },
+-      prepare() {
+-        group.create();
+-      },
+-      run() {
+-        old.replaceWith(group.root!);
+-      },
+-      undo() {
+-        group.root?.replaceWith(old);
+-        group.finish();
+-      },
+-    });
+-    return group;
++  #children(from: Node, parent: Node, group: TemplateGroup): void {
++    for (let node = from.firstChild; node; node = node.nextSibling) {
++      this.#node(node, parent, group);
++    }
+   }
+ 
+-  #compareTemplate(group: TemplateGroup): void {
+-    const { root, nodes } = getBlueprint(group.template);
+-    /** The template's node that was compared last. */
+-    let current: Node = root;
+-    /** The server's element that was entered last. */
+-    let element: Element | null = null;
+-    let first: PlaceNodes | undefined;
+-    let last: PlaceNodes | undefined;
+-
+-    /** Keeps the first and the last of the roots. */
+-    const markEnds = (node: Node, found: PlaceNodes) => {
+-      if (node === root || node.parentNode === root) {
+-        // For one root element, its child nodes don't count.
+-        if (root instanceof Element && node !== root) {
+-          return;
+-        }
+-
+-        first ??= found;
+-        last = found;
+-      }
+-    };
++  /** Takes what the server has for one node of the template, with everything in it. */
++  #node(node: Node, parent: Node, group: TemplateGroup): void {
++    const { parts } = group;
++    const { nodes, edge } = getBlueprint(group.template);
++    const { holes } = group.template;
++    const found = this.#next;
+ 
+-    const compare = (node: Node) => {
+-      if (node instanceof Element) {
+-        element = this.#enter(node.localName);
+-        markEnds(node, element);
+-      } else {
+-        markEnds(
+-          node,
+-          node instanceof Text ? this.#text(node.data) : this.#comment(),
+-        );
++    if (node instanceof Element) {
++      if (!(found instanceof Element) || found.localName !== node.localName) {
++        mismatch(`<${node.localName}>`, found);
+       }
+-    };
+-
+-    /**
+-     * Compares the nodes up to the next hole, or up to the end, in document order.
+-     * An element is entered when it is compared, and left after its last child.
+-     */
+-    const advance = (target: Node | null) => {
+-      while (current !== target) {
+-        let next: Node | null = current.firstChild;
+ 
+-        while (!next) {
+-          if (current instanceof Element) {
+-            this.#leave();
+-          }
++      this.#next = found.firstChild;
+ 
+-          if (current === root) {
+-            return;
+-          }
+-
+-          next = current.nextSibling;
+-
+-          if (!next) {
+-            current = current.parentNode!;
+-          }
+-        }
++      while (nodes[parts.length] === node) {
++        parts.push(this.#hole(holes[parts.length]!, found));
++      }
+ 
+-        current = next;
++      this.#children(node, found, group);
+ 
+-        if (next !== target || next instanceof Element) {
+-          compare(next);
+-        }
++      if (this.#next) {
++        mismatch('the end of an element', this.#next);
+       }
+-    };
+ 
+-    if (root instanceof Element) {
+-      compare(root);
++      this.#next = found.nextSibling;
++      return;
+     }
+ 
+-    const { holes } = group.template;
+-
+-    for (let index = 0; index < holes.length; index++) {
+-      const hole = holes[index]!;
+-      const node = nodes[index]!;
+-      advance(node);
+-
+-      if (hole.kind === 'content' || hole.kind === 'list') {
+-        const place = new Place(node instanceof Element ? element : null, null);
+-
+-        if (!place.element) {
+-          markEnds(node, place);
+-        }
+-
+-        group.parts.push(
+-          hole.kind === 'list'
+-            ? new hole.Part(
+-                place,
+-                hole,
+-                hole.value,
+-                this.#rows(hole.value, place),
+-              )
+-            : this.#content(hole, place),
+-        );
+-      } else {
+-        group.parts.push(this.#elementHole(hole, element!));
+-      }
++    if (node instanceof Text) {
++      this.#text(node.data);
++      return;
+     }
+ 
+-    advance(null);
+-    group.adopt(
+-      root instanceof Element ? (first as Element) : null,
+-      first!,
+-      last!,
+-    );
+-  }
++    if (nodes[parts.length] === node) {
++      const hole = holes[parts.length] as Extract<Hole, { kind: 'content' | 'list' }>;
++      parts.push(this.#place(hole, null, parent));
++      return;
++    }
+ 
+-  #elementHole(
+-    hole: Exclude<Hole, { kind: 'content' | 'list' }>,
+-    element: Element,
+-  ): unknown {
+-    return hole.kind === 'element'
+-      ? element
+-      : hole.kind === 'attribute'
+-        ? this.#attribute(hole, element)
+-        : this.#property(hole, element);
+-  }
++    if (node === edge) {
++      return;
++    }
+ 
+-  #attribute(hole: AttributeHole, element: Element): unknown {
+-    this.#compareAttribute(element, hole.name, hole);
+-    return new hole.Part(element, hole, hole.value);
++    this.#comment();
+   }
+ 
+-  /** @returns Whether the server wrote the same value. Another one is corrected. */
+-  #compareAttribute(
+-    element: Element,
+-    name: string,
+-    hole: AttributeHole | PropertyHole,
+-    write?: () => void,
+-  ): boolean {
+-    const expected = toAttribute(getServerValue(hole));
+-    const found = element.getAttribute(name);
+-
+-    if (found === expected) {
+-      return true;
++  #hole(hole: Hole, element: Element): unknown {
++    if (hole.kind === 'element') {
++      return element;
+     }
+ 
+-    this.#correct(
+-      element,
+-      new Mismatch(
+-        `${name}=${JSON.stringify(expected)}`,
+-        JSON.stringify(found),
+-      ),
+-      () => {
+-        writeAttribute(element, name, expected);
+-        write?.();
+-      },
+-    );
+-    return false;
+-  }
+-
+-  #property(hole: PropertyHole, element: Element): unknown {
+-    const { attribute, editable, name, text, value, Part } = hole;
++    if (hole.kind === 'content' || hole.kind === 'list') {
++      return this.#place(hole, element, element);
++    }
+ 
+-    if (!text && attribute === undefined) {
+-      const part = new Part(element, hole);
+-      this.#steps.push({
+-        run() {
+-          part.write(value);
+-        },
++    if (hole.kind === 'part') {
++      const part = new hole.Part(element);
++      this.#writes.push(() => {
++        part.write(hole.value);
+       });
+       return part;
+     }
+ 
+-    if (editable) {
+-      // The attribute or the text doesn't tell who changed the property, because
+-      // some elements write the user's change into the attribute.
+-      if (text) {
+-        this.#next = null;
+-      }
+-
+-      const part = new Part(element, hole, value);
+-
+-      if ((element as Element & Record<string, unknown>)[name] !== value) {
+-        this.#steps.push({
+-          difference: { kind: 'kept', element, property: name },
+-          reset() {
+-            part.write(value);
+-          },
+-        });
+-      }
++    const { name, value } = hole;
++    const part: Part<unknown> = new hole.Part(element, hole, value);
+ 
++    if (hole.kind === 'attribute') {
++      this.#attribute(element, name, value);
+       return part;
+     }
+ 
+-    let part = new Part(element, hole);
+-    const write = () => {
+-      part.write(value);
+-    };
+-    const isSame =
+-      attribute === undefined
+-        ? this.#compareText(element, toText(getServerValue(hole)), write) ===
+-          null
+-        : this.#compareAttribute(element, attribute, hole, write);
+-
+-    if (isSame) {
+-      part = new Part(element, hole, value);
++    if (hole.text) {
++      this.#next = null;
++    }
++
++    if ((element as Element & Record<string, unknown>)[name] !== value) {
++      const field: Field = { kind: 'kept', element, property: name };
++      this.#differences.push(field as Difference);
++      this.#fields.push([
++        field,
++        () => {
++          part.write(value);
++        },
++      ]);
+     }
+ 
+     return part;
+   }
+ 
+-  /**
+-   * Takes the whole content of an element, which should be a text or nothing. Another
+-   * text is corrected.
+-   *
+-   * @returns The other text, or `null`.
+-   */
+-  #compareText(
++  #attribute(
+     element: Element,
+-    expected: string,
+-    write: () => void,
+-  ): string | null {
+-    let found = '';
+-
+-    for (let node = this.#next; node; node = node.nextSibling) {
+-      if (!isText(node)) {
+-        mismatch(JSON.stringify(expected), node);
+-      }
+-
+-      found += node.data;
+-    }
+-
+-    this.#next = null;
++    name: string,
++    value: AttributeValue,
++  ): void {
++    const expected = toAttribute(value);
++    const found = element.getAttribute(name);
+ 
+-    if (found === expected) {
+-      return null;
++    if (found !== expected) {
++      this.#correct(element, `${name}=${JSON.stringify(expected)}`, found, () => {
++        writeAttribute(element, name, expected);
++      });
+     }
+-
+-    this.#correct(
+-      element,
+-      new Mismatch(JSON.stringify(expected), JSON.stringify(found)),
+-      () => {
+-        element.textContent = expected;
+-        write();
+-      },
+-    );
+-    return found;
+   }
+ 
+-  #correct(element: Element, reason: Mismatch, run: () => void): void {
+-    this.#differenceCount += 1;
+-    this.#steps.push({
+-      difference: { kind: 'corrected', element, reason },
+-      run,
+-    });
+-  }
+-
+-  #content(hole: Extract<Hole, { kind: 'content' }>, place: Place): unknown {
+-    const { Part, value } = hole;
+-
+-    if (value instanceof TemplateValue) {
+-      const group = this.#group(value);
+-      place.adopt(group);
+-      return new Part(place, hole, value, group);
++  #wholeText(element: Element, expected: string, write?: () => void): void {
++    for (; this.#next; this.#next = this.#next.nextSibling) {
++      if (!(this.#next instanceof Text)) {
++        mismatch(JSON.stringify(expected), this.#next);
++      }
+     }
+ 
+-    const text = toText(value);
++    const found = element.textContent;
+ 
+-    if (place.element) {
+-      this.#compareText(place.element, text, () => {});
+-    } else {
+-      place.adopt(text ? this.#text(text) : this.#empty());
++    if (found !== expected) {
++      this.#correct(element, JSON.stringify(expected), found, () => {
++        element.textContent = expected;
++        write?.();
++      });
+     }
+-
+-    return new Part(place, hole, value);
+   }
+ 
+-  #rows(rows: readonly Row[], place: Place): readonly TemplateGroup[] {
+-    if (rows.length === 0 && !place.element) {
+-      place.adopt(this.#empty());
+-    }
+-
+-    return rows.map((row) =>
+-      // A list inside a row can't shift without a difference in that row.
+-      this.#isInRow ? this.#group(row) : this.#outermostRow(row),
+-    );
++  #correct(
++    element: Element,
++    expected: string,
++    found: string | null,
++    write: () => void,
++  ): void {
++    this.#count += 1;
++    this.#writes.push(write);
++    this.#differences.push({
++      kind: 'corrected',
++      element,
++      reason: new Mismatch(expected, JSON.stringify(found)),
++    });
+   }
+ 
+-  /**
+-   * Takes a row. When something in it differs, its elements may be the ones of another
+-   * row, and then the user's values belong to that one.
+-   */
+-  #outermostRow(row: Row): TemplateGroup {
+-    const stepCount = this.#steps.length;
+-    const differenceCount = this.#differenceCount;
+-    this.#isInRow = true;
++  #place(
++    hole: Extract<Hole, { kind: 'content' | 'list' }>,
++    element: Element | null,
++    parent: Node,
++  ): unknown {
++    const start = this.#next;
++    let place: Place | undefined;
++    let groups: unknown;
++    let text = '';
++
++    if (hole.kind === 'list') {
++      groups = hole.value.map((row) => this.#group(row, parent));
++    } else if (hole.value instanceof TemplateValue) {
++      groups = this.#group(hole.value, parent);
++    } else {
++      text = toText(hole.value);
+ 
+-    try {
+-      return this.#group(row);
+-    } finally {
+-      this.#isInRow = false;
+-
+-      if (this.#differenceCount > differenceCount) {
+-        for (let index = stepCount; index < this.#steps.length; index++) {
+-          const { difference, reset } = this.#steps[index]!;
+-
+-          if (reset) {
+-            this.#steps[index] = {
+-              difference: {
+-                ...(difference as Extract<Difference, { property: string }>),
+-                kind: 'replaced',
+-              },
+-              run: reset,
+-            };
+-          }
+-        }
++      if (element) {
++        this.#wholeText(element, text, () => {
++          place!.text = element.firstChild;
++        });
++      } else {
++        this.#text(text);
+       }
+     }
+-  }
+-
+-  /** Takes an element and goes to its first child node. */
+-  #enter(localName: string): Element {
+-    // The field is written below.
+-    const element = this.#next;
+-
+-    if (!(element instanceof Element) || element.localName !== localName) {
+-      mismatch(`<${localName}>`, element);
+-    }
+-
+-    this.#parent = element;
+-    this.#next = element.firstChild;
+-    return element;
+-  }
+-
+-  /** Goes behind the element whose child nodes have all been taken. */
+-  #leave(): void {
+-    if (this.#next) {
+-      mismatch('the end of an element', this.#next);
+-    }
+ 
+-    this.#next = (this.#parent as Element).nextSibling;
+-    this.#parent = this.#parent.parentNode!;
++    place = new Place(
++      element,
++      element ? null : this.#comment(),
++      text ? start : null,
++    );
++    return new hole.Part(place, hole, hole.value, groups);
+   }
+ 
+   /**
+    * Takes a text. The parser joins neighboring texts into one node, and may split
+    * a long one into several.
+    */
+-  #text(text: string): PlaceNodes {
+-    const first = this.#next;
+-    let last = first;
++  #text(text: string): void {
+     let length = 0;
+ 
+-    for (;;) {
+-      if (!isText(last)) {
+-        mismatch(JSON.stringify(text), last);
+-      }
++    while (length < text.length) {
++      const node = this.#next;
+ 
+-      if (last.length > text.length - length) {
+-        last.splitText(text.length - length);
++      if (!(node instanceof Text)) {
++        mismatch(JSON.stringify(text), node);
+       }
+ 
+-      if (!text.startsWith(last.data, length)) {
+-        mismatch(JSON.stringify(text), last);
++      if (node.length > text.length - length) {
++        node.splitText(text.length - length);
+       }
+ 
+-      length += last.length;
+-
+-      if (length === text.length) {
+-        this.#next = last.nextSibling;
+-        return first === last ? last : { first: first!, last };
++      if (!text.startsWith(node.data, length)) {
++        mismatch(JSON.stringify(text), node);
+       }
+ 
+-      last = last.nextSibling;
++      length += node.length;
++      this.#next = node.nextSibling;
+     }
+   }
+ 
+-  /** Takes a comment that the template has. */
+   #comment(): ChildNode {
+-    // The field is written below.
+-    const comment = this.#next;
++    const found = this.#next;
+ 
+-    if (comment?.nodeType !== Node.COMMENT_NODE) {
+-      mismatch('a comment', comment);
++    if (found?.nodeType !== Node.COMMENT_NODE) {
++      mismatch('a comment', found);
+     }
+ 
+-    this.#next = comment.nextSibling;
+-    return comment;
+-  }
+-
+-  /** Marks an empty place here. */
+-  #empty(): Comment {
+-    const comment = document.createComment('');
+-    this.#parent.insertBefore(comment, this.#next);
+-    return comment;
++    this.#next = found.nextSibling;
++    return found;
+   }
+ }
+ 
+-/**
+- * Attaches a template to the HTML that `renderToString` gave for the same one. The host
+- * has nothing else in it, not even white space. Matching HTML keeps every element.
+- *
+- * What the user changed before the call stays, in a property with `editable`. A
+- * property that the server wrote nothing for is set.
+- *
+- * Where the HTML differs:
+- *
+- * - an attribute, a property that the user can't change, and a text that is the whole
+- *   content of an element get the value of the template;
+- * - for every other difference, the smallest template around it that has one root element
+- *   is made again. When there is none with an element of the server, the call throws
+- *   {@link Mismatch}, and has changed no element;
+- * - a row of a list that differs in any way gets the template's value in each of its
+- *   fields, because the HTML may have the rows in other places.
+- *
+- * Static attributes aren't compared, and neither are attributes that the template doesn't
+- * name. When the call throws, everything that it has made has ended, and the host has its
+- * elements. The custom elements in the host are defined before the call.
+- *
+- * @param onDifference - Gets each difference, when the page is right and the parts are
+- *   ready.
+- */
+ export function hydrate<H extends readonly Hole[]>(
+   host: Element | ShadowRoot,
+   template: Template<H>,
+@@ -588,7 +374,7 @@ export function hydrate<H extends readonly Hole[]>(
+   const walk = new Walk(host);
+ 
+   try {
+-    const group = walk.start(template);
++    const group = walk.start(template, host);
+     walk.finish(onDifference);
+     return group as unknown as Group<H>;
+   } catch (error) {
+diff --git a/packages/parts/src/index.ts b/packages/parts/src/index.ts
+index 25dfd6f..c942e0b 100644
+--- a/packages/parts/src/index.ts
++++ b/packages/parts/src/index.ts
+@@ -1,11 +1,16 @@
+ export { create, type Group } from './group.ts';
+-export { attribute, content, element, list, property } from './holes.ts';
++export { attribute } from './attribute-part.ts';
++export { content } from './content-part.ts';
++export { list } from './list-part.ts';
++export { field } from './field-part.ts';
+ export { hydrate } from './hydrate.ts';
+ export { Mismatch, type Difference } from './mismatch.ts';
+ export { renderToString } from './render-to-string.ts';
+ export {
++  element,
+   html,
+   keyed,
++  part,
+   setup,
+   type AttributeHole,
+   type Content,
+@@ -18,12 +23,10 @@ export {
+   type PartClass,
+   type PartHole,
+   type PartsOf,
+-  type PropertyHole,
+-  type ServerForm,
++  type FieldHole,
++  type NamedHole,
+   type Row,
+   type Setup,
+   type Template,
+-  type UnwrittenProperty,
+-  type WrittenProperty,
+ } from './template.ts';
+ export type { AttributeValue, TextValue } from './values.ts';
+diff --git a/packages/parts/src/list-part.ts b/packages/parts/src/list-part.ts
+index 62d4aa4..60aea2b 100644
+--- a/packages/parts/src/list-part.ts
++++ b/packages/parts/src/list-part.ts
+@@ -1,6 +1,6 @@
+ import { createGroup, type TemplateGroup } from './group.ts';
+ import { OrderedWriter } from './ordered-writer.ts';
+-import { removeNodes, type NodeRange, type Place } from './place.ts';
++import type { Place } from './place.ts';
+ import type { ListHole, Row } from './template.ts';
+ 
+ type KeyedRow = Readonly<{ group: TemplateGroup }> & {
+@@ -8,43 +8,6 @@ type KeyedRow = Readonly<{ group: TemplateGroup }> & {
+   index: number;
+ };
+ 
+-function isSameRow(row: KeyedRow, { key, chunks }: Row): boolean {
+-  const { template } = row.group;
+-  return template.key === key && template.chunks === chunks;
+-}
+-
+-/**
+- * Finds the rows between the ones that stay at the start and at the end, because most
+- * writes change few rows. Only the rows between them are looked up by key.
+- */
+-function findChange(
+-  before: readonly KeyedRow[],
+-  templates: readonly Row[],
+-): Readonly<{ start: number; endBefore: number; endAfter: number }> {
+-  let start = 0;
+-  let endBefore = before.length;
+-  let endAfter = templates.length;
+-
+-  while (
+-    start < endBefore &&
+-    start < endAfter &&
+-    isSameRow(before[start]!, templates[start]!)
+-  ) {
+-    start += 1;
+-  }
+-
+-  while (
+-    endBefore > start &&
+-    endAfter > start &&
+-    isSameRow(before[endBefore - 1]!, templates[endAfter - 1]!)
+-  ) {
+-    endBefore -= 1;
+-    endAfter -= 1;
+-  }
+-
+-  return { start, endBefore, endAfter };
+-}
+-
+ /**
+  * Finds the longest sequence of rows whose order is the same before and after the
+  * write, and gives every other row the index of a new one. So the fewest possible
+@@ -92,28 +55,23 @@ function releaseMovedRows(rows: readonly KeyedRow[]): void {
+   }
+ }
+ 
+-/**
+- * Inserts each row that isn't in place. At least one row is.
+- *
+- * @param isEnded - Whether code of a row that was inserted has ended the list.
+- */
+-function insertRows(rows: readonly KeyedRow[], isEnded: () => boolean): void {
+-  const { first } = rows.find(({ index }) => index >= 0)!.group;
+-  const parent = first.parentNode!;
+-  // The rows before the first one are not in place yet.
+-  const outside = first.previousSibling;
+-
+-  for (let position = 0; position < rows.length; position++) {
+-    if (isEnded()) {
+-      return;
+-    }
+-
+-    const { group, index } = rows[position]!;
++/** Inserts each row that isn't in place. */
++function insertRows(rows: readonly KeyedRow[], place: Place): void {
++  const inPlace = rows.find(({ index }) => index >= 0);
++  let previous: TemplateGroup | undefined;
+ 
++  for (const { group, index } of rows) {
+     if (index < 0) {
+-      const previous = position > 0 ? rows[position - 1]!.group.last : outside;
+-      group.insert(parent, previous ? previous.nextSibling : parent.firstChild);
++      const nodes = group.collect();
++
++      if (previous) {
++        previous.last.after(nodes);
++      } else {
++        place.insert(nodes, inPlace?.group.first);
++      }
+     }
++
++    previous = group;
+   }
+ }
+ 
+@@ -123,12 +81,7 @@ function insertRows(rows: readonly KeyedRow[], isEnded: () => boolean): void {
+  */
+ export class ListPart extends OrderedWriter<readonly Row[]> {
+   readonly #place: Place;
+-  /**
+-   * While the list writes, the rows that stay where they are, or all new ones. So
+-   * {@link #range} has an end at each side that is in place, whatever code runs.
+-   */
+   #rows: readonly KeyedRow[] = [];
+-  readonly #range: NodeRange;
+ 
+   constructor(
+     place: Place,
+@@ -138,24 +91,7 @@ export class ListPart extends OrderedWriter<readonly Row[]> {
+   ) {
+     super();
+     this.#place = place;
+-    const getRows = () => this.#rows;
+-    this.#range = {
+-      get first() {
+-        return getRows()[0]!.group.first;
+-      },
+-      get last() {
+-        return getRows().at(-1)!.group.last;
+-      },
+-    };
+-
+-    if (groups.length > 0) {
+-      this.#keep(groups.map((group) => ({ group, index: -1 })));
+-      place.adopt(this.#range);
+-    }
+-  }
+-
+-  [Symbol.dispose](): void {
+-    this.finish();
++    this.#keep(groups.map((group) => ({ group, index: -1 })));
+   }
+ 
+   /**
+@@ -163,46 +99,25 @@ export class ListPart extends OrderedWriter<readonly Row[]> {
+    * row throws, the place keeps its rows, and the other new ones have ended. Rows that
+    * stay may have their new values already.
+    */
+-  protected override apply(templates: readonly Row[]): void {
+-    const before = this.#rows;
+-    const { start, endBefore, endAfter } = findChange(before, templates);
+-    const middle = new Map<unknown, KeyedRow>();
+-
+-    if (endAfter > start) {
+-      for (let index = start; index < endBefore; index++) {
+-        const row = before[index]!;
+-        middle.set(row.group.template.key, row);
+-      }
+-    }
+-
+-    /** Which of the rows in the map stay. */
+-    const isKept: boolean[] = [];
++  override apply(templates: readonly Row[]): void {
++    const before = new Map(
++      this.#rows.map((row) => [row.group.template.key, row]),
++    );
+     const rows: KeyedRow[] = [];
+-    let kept = 0;
+     let lastIndex = -1;
+     let isOrdered = true;
+ 
+     try {
+-      for (let position = 0; position < templates.length; position++) {
+-        const template = templates[position]!;
+-        const isMiddle = position >= start && position < endAfter;
+-        let row = isMiddle
+-          ? middle.get(template.key)
+-          : before[
+-              position < start ? position : position - endAfter + endBefore
+-            ];
++      for (const template of templates) {
++        let row = before.get(template.key);
+ 
+         if (row?.group.template.chunks === template.chunks) {
+           // A caller can keep the template of a row that hasn't changed.
+           if (row.group.template !== template) {
+-            row.group.write(template);
++            row.group.apply(template);
+           }
+ 
+-          if (isMiddle) {
+-            isKept[row.index - start] = true;
+-          }
+-
+-          kept += 1;
++          before.delete(template.key);
+           isOrdered &&= row.index > lastIndex;
+           lastIndex = row.index;
+         } else {
+@@ -210,10 +125,6 @@ export class ListPart extends OrderedWriter<readonly Row[]> {
+         }
+ 
+         rows.push(row);
+-
+-        if (this.isEnded) {
+-          break;
+-        }
+       }
+     } catch (error) {
+       // Only the list knows the rows that it has made for this write.
+@@ -226,33 +137,23 @@ export class ListPart extends OrderedWriter<readonly Row[]> {
+       throw error;
+     }
+ 
+-    const removed = before
+-      .slice(start, endBefore)
+-      .filter((_, index) => !isKept[index]);
+-
+-    if (!this.isEnded) {
+-      if (kept === 0) {
+-        this.#replaceAll(rows);
+-      } else {
+-        this.#replaceSome(rows, removed, isOrdered);
++    if (lastIndex < 0 && this.#place.element) {
++      // One call removes many rows faster than a loop.
++      this.#place.element.textContent = '';
++    } else {
++      for (const { group } of before.values()) {
++        group.takeOut();
+       }
+     }
+ 
+-    if (this.isEnded) {
+-      // What ended the list didn't know every row that was in the document.
+-      this.#place.remove();
+-
+-      for (const { group } of [...before, ...rows]) {
+-        removeNodes(group.first, group.last);
+-        group.finish();
+-      }
+-
+-      return;
++    if (!isOrdered) {
++      releaseMovedRows(rows);
+     }
+ 
++    insertRows(rows, this.#place);
+     this.#keep(rows);
+ 
+-    for (const { group } of removed) {
++    for (const { group } of before.values()) {
+       group.finish();
+     }
+   }
+@@ -263,58 +164,6 @@ export class ListPart extends OrderedWriter<readonly Row[]> {
+     }
+   }
+ 
+-  #replaceAll(rows: readonly KeyedRow[]): void {
+-    if (rows.length === 0) {
+-      if (this.#rows.length > 0) {
+-        this.#place.show('', false);
+-      }
+-
+-      return;
+-    }
+-
+-    const { first, last } = this.#place;
+-    const fragment = document.createDocumentFragment();
+-
+-    for (const { group } of rows) {
+-      group.insert(fragment);
+-    }
+-
+-    this.#rows = rows;
+-    this.#place.replace(first, last, fragment, this.#range);
+-  }
+-
+-  /** Removes the rows that go, and puts the others in order around the ones that stay. */
+-  #replaceSome(
+-    rows: readonly KeyedRow[],
+-    removed: readonly KeyedRow[],
+-    isOrdered: boolean,
+-  ): void {
+-    if (removed.length > 0) {
+-      const gone = new Set(removed);
+-      this.#rows = this.#rows.filter((row) => !gone.has(row));
+-
+-      for (const { group } of removed) {
+-        removeNodes(group.first, group.last);
+-      }
+-    }
+-
+-    if (!isOrdered) {
+-      releaseMovedRows(rows);
+-      this.#rows = rows.filter(({ index }) => index >= 0);
+-    }
+-
+-    if (this.#rows.length < rows.length) {
+-      try {
+-        insertRows(rows, () => this.isEnded);
+-      } catch (error) {
+-        // A listener for `blur` of a moved row can remove the row after it.
+-        if (!this.isEnded) {
+-          throw error;
+-        }
+-      }
+-    }
+-  }
+-
+   #keep(rows: readonly KeyedRow[]): void {
+     this.#rows = rows;
+ 
+@@ -323,3 +172,17 @@ export class ListPart extends OrderedWriter<readonly Row[]> {
+     }
+   }
+ }
++
++/**
++ * A list, as the whole content of an element or among other nodes. A row whose key
++ * stays keeps its elements, and the fewest possible rows move.
++ *
++ * A row that is the same object as in the last write isn't compared. So a caller can
++ * keep the templates of the rows that didn't change.
++ *
++ * @param rows - Each from `keyed`. No two have the same key.
++ */
++export function list(rows: readonly Row[]): ListHole {
++  return { kind: 'list', value: rows, Part: ListPart };
++}
++
+diff --git a/packages/parts/src/ordered-writer.ts b/packages/parts/src/ordered-writer.ts
+index 6c2b6f9..f186057 100644
+--- a/packages/parts/src/ordered-writer.ts
++++ b/packages/parts/src/ordered-writer.ts
+@@ -1,43 +1,52 @@
++const waiting: Array<() => void> = [];
++let isWriting = false;
++
+ /**
+- * Writes values one after another. A write can run code of the page, such as a
+- * custom element or a listener for `blur`, and that code can write again or end the
+- * writer. A write that starts during another one waits for it, so the last one wins.
+- * After the end, no write does anything.
++ * Runs one write of the page after another. A write can run code of the page, such as a
++ * custom element or a listener for `blur`. What that code writes or ends waits until the
++ * present write is complete. So every write finds the document as the last one left it,
++ * and the last one wins.
+  */
++export function runInOrder(run: () => void): void {
++  if (isWriting) {
++    waiting.push(run);
++    return;
++  }
++
++  isWriting = true;
++
++  try {
++    run();
++  } finally {
++    // It can grow while it runs.
++    for (const next of waiting) {
++      try {
++        next();
++      } catch (error) {
++        // Its caller has gone on.
++        reportError(error);
++      }
++    }
++
++    waiting.length = 0;
++    isWriting = false;
++  }
++}
++
++/** Writes values in order, until it has ended. */
+ export abstract class OrderedWriter<V> {
+   #isEnded = false;
+-  #isWriting = false;
+-  /** The value of the last write that started during the present one. */
+-  #waiting: readonly [value: V] | null = null;
+ 
+   get isEnded(): boolean {
+     return this.#isEnded;
+   }
+ 
+   write(value: V): void {
+-    if (this.#isEnded) {
+-      return;
+-    }
+-
+-    if (this.#isWriting) {
+-      this.#waiting = [value];
+-      return;
+-    }
+-
+-    this.#isWriting = true;
+-
+-    try {
+-      this.apply(value);
+-    } finally {
+-      this.#isWriting = false;
+-      // The write below sets the field.
+-      const waiting = this.#waiting;
+-
+-      if (waiting) {
+-        this.#waiting = null;
+-        this.write(waiting[0]);
++    runInOrder(() => {
++      if (!this.#isEnded) {
++        this.apply(value);
+       }
+-    }
++    });
+   }
+ 
+   /** Ends the writer and what it holds, once. It removes no node. */
+@@ -48,11 +57,17 @@ export abstract class OrderedWriter<V> {
+     }
+   }
+ 
+-  /**
+-   * Writes a value. When {@link isEnded} changes while it runs, it stops, and ends what
+-   * it has made.
+-   */
+-  protected abstract apply(value: V): void;
++  /** Writes a value as a part of the present write. */
++  abstract apply(value: V): void;
+ 
+-  protected abstract end(): void;
++  protected end(): void {}
++}
++
++/** Writes a value as a part of the present write. */
++export function applyTo(part: { write(value: any): void }, value: unknown): void {
++  if (part instanceof OrderedWriter) {
++    part.apply(value);
++  } else {
++    part.write(value);
++  }
+ }
+diff --git a/packages/parts/src/place.ts b/packages/parts/src/place.ts
+index 7aa4941..8db6536 100644
+--- a/packages/parts/src/place.ts
++++ b/packages/parts/src/place.ts
+@@ -1,154 +1,64 @@
+-/**
+- * Neighboring nodes of one parent, from the first to the last. The ends are read
+- * when they are needed, because a place at an end changes its nodes.
+- */
+-export interface NodeRange {
+-  readonly first: ChildNode;
+-  readonly last: ChildNode;
+-}
+-
+-export type PlaceNodes = ChildNode | NodeRange;
+-
+-export function firstNode(nodes: PlaceNodes): ChildNode {
+-  return 'nodeType' in nodes ? nodes : nodes.first;
+-}
+-
+-export function lastNode(nodes: PlaceNodes): ChildNode {
+-  return 'nodeType' in nodes ? nodes : nodes.last;
+-}
+-
+-/**
+- * Removes the neighbors from `first` to `last`.
+- *
+- * Chromium fires `blur` while it removes the element with the focus, and a listener can
+- * remove the same nodes. So the next one is found before.
+- */
+-export function removeNodes(first: ChildNode, last: ChildNode): void {
++/** Takes the neighbors from `first` to `last` out of the document, as one. */
++export function takeOut(first: ChildNode, last: ChildNode): DocumentFragment {
++  const fragment = document.createDocumentFragment();
+   let node: ChildNode | null = first;
+ 
+   while (node) {
+     const next: ChildNode | null = node === last ? null : node.nextSibling;
+-
+-    try {
+-      node.remove();
+-    } catch {
+-      // Chromium throws when the listener has removed the node.
+-    }
+-
++    fragment.append(node);
+     node = next;
+   }
+-}
+ 
+-/** Whether the focus is inside, so that a removal can run a listener. */
+-function hasFocus(parent: Node): boolean {
+-  const { activeElement } =
+-    parent.getRootNode() as Partial<DocumentOrShadowRoot>;
+-  return !!activeElement && parent.contains(activeElement);
++  return fragment;
+ }
+ 
+ /**
+- * Where a part puts its nodes: among other nodes, or as the whole content of an
+- * element.
+- *
+- * A place among other nodes always has a node. When it is empty, that is an empty
+- * comment, which keeps its position. The comment isn't content: no slot is assigned it,
+- * and `:empty` still matches. An empty text node would be assigned to the slot and
+- * hide its fallback content.
++ * Where a part puts its nodes: as the whole content of an element, or among other
++ * nodes, before an empty comment that never leaves.
+  *
+- * Its nodes always have a parent too, also while they change. So code that runs in
+- * between can remove what is around the place.
++ * The comment isn't content: no slot is assigned it, and `:empty` still matches.
+  */
+-export class Place implements NodeRange {
++export class Place {
+   /** The element whose whole content the place is. */
+   readonly element: Element | null;
+-  /** What a place among other nodes holds. */
+-  #nodes: PlaceNodes | null;
+-
+-  constructor(element: Element | null, nodes: PlaceNodes | null) {
++  /** The comment after the nodes, among other nodes. */
++  readonly end: ChildNode | null;
++  /** The first node of the text that the place holds. */
++  text: ChildNode | null;
++
++  constructor(
++    element: Element | null,
++    end: ChildNode | null,
++    text: ChildNode | null = null,
++  ) {
+     this.element = element;
+-    this.#nodes = nodes;
+-  }
+-
+-  get first(): ChildNode {
+-    return this.element ? this.element.firstChild! : firstNode(this.#nodes!);
+-  }
+-
+-  get last(): ChildNode {
+-    return this.element ? this.element.lastChild! : lastNode(this.#nodes!);
++    this.end = end;
++    this.text = text;
+   }
+ 
+-  /** Takes the nodes that hydration found here. */
+-  adopt(nodes: PlaceNodes): void {
+-    this.#nodes = nodes;
++  insert(nodes: Node, before: ChildNode | null = this.end): void {
++    (this.element ?? this.end!.parentNode!).insertBefore(nodes, before);
+   }
+ 
+-  /**
+-   * Puts other nodes in the place of those from `first` to `last`.
+-   *
+-   * @param first - The first node until now. The caller reads the two ends before it
+-   *   changes what it holds.
+-   * @param last - The last node until now.
+-   * @param inserted - The new node, or a fragment of them.
+-   * @param nodes - What the place holds from now on.
+-   */
+-  replace(
+-    first: ChildNode,
+-    last: ChildNode,
+-    inserted: Node,
+-    nodes: PlaceNodes,
+-  ): void {
+-    if (this.element) {
+-      this.element.replaceChildren(inserted);
++  /** Shows a text or nothing, in place of the present text. */
++  show(text: string): void {
++    // The parser may have split the server's text into several nodes.
++    if (text && this.text && this.text.nextSibling === this.end) {
++      // This costs the browser less than another node.
++      (this.text as Text).data = text;
+       return;
+     }
+ 
+-    const parent = first.parentNode!;
+-    this.#nodes = nodes;
+-
+-    if (
+-      first !== last &&
+-      !first.previousSibling &&
+-      !last.nextSibling &&
+-      !hasFocus(parent)
+-    ) {
+-      // One call removes many rows faster than a loop. It would also remove what a
+-      // listener for `blur` has put there.
+-      parent.replaceChildren(inserted);
+-    } else {
+-      parent.insertBefore(inserted, first);
+-      removeNodes(first, last);
++    while (this.text && this.text !== this.end) {
++      const next: ChildNode | null = this.text.nextSibling;
++      this.text.remove();
++      this.text = next;
+     }
+-  }
+ 
+-  /** Removes the nodes, for a part that has ended while it changed them. */
+-  remove(): void {
+-    if (!this.element) {
+-      removeNodes(this.first, this.last);
+-    }
+-  }
+-
+-  /**
+-   * Shows a text or nothing.
+-   *
+-   * @param isText - Whether the place holds a text already.
+-   */
+-  show(text: string, isText: boolean): void {
+-    if (this.element && !(text && isText)) {
+-      this.element.textContent = text;
+-      return;
+-    }
+-
+-    const { first, last } = this;
++    this.text = text ? document.createTextNode(text) : null;
+ 
+-    // The parser may have split the server's text into several nodes.
+-    if (text && isText && first === last) {
+-      // This costs the browser less than another node.
+-      (first as Text).data = text;
+-    } else {
+-      const node = text
+-        ? document.createTextNode(text)
+-        : document.createComment('');
+-      this.replace(first, last, node, node);
++    if (this.text) {
++      this.insert(this.text);
+     }
+   }
+ }
+diff --git a/packages/parts/src/property-part.ts b/packages/parts/src/property-part.ts
+deleted file mode 100644
+index e1758a2..0000000
+--- a/packages/parts/src/property-part.ts
++++ /dev/null
+@@ -1,43 +0,0 @@
+-import type { Part, PartHole } from './template.ts';
+-
+-/** Writes one property of an element. */
+-export class PropertyPart implements Part<unknown> {
+-  /** Nothing after the end. */
+-  #element: (Element & Record<string, unknown>) | null;
+-  readonly #name: string;
+-  readonly #editable: boolean | undefined;
+-  #value: unknown;
+-
+-  constructor(element: Element, { name, editable }: PartHole, value?: unknown) {
+-    this.#element = element as Element & Record<string, unknown>;
+-    this.#name = name;
+-    this.#editable = editable;
+-    this.#value = value;
+-  }
+-
+-  /**
+-   * Writes a value that the property doesn't have yet. For a property that the
+-   * user can change, that is read from the element.
+-   */
+-  write(value: unknown): void {
+-    const element = this.#element;
+-
+-    if (
+-      element &&
+-      value !== (this.#editable ? element[this.#name] : this.#value)
+-    ) {
+-      this.#value = value;
+-      element[this.#name] = value;
+-
+-      // The setter of a custom element may have written another value, and set its own
+-      // field after that.
+-      if (this.#value !== value) {
+-        element[this.#name] = this.#value;
+-      }
+-    }
+-  }
+-
+-  [Symbol.dispose](): void {
+-    this.#element = null;
+-  }
+-}
+diff --git a/packages/parts/src/render-to-string.ts b/packages/parts/src/render-to-string.ts
+index c90661d..db9d76c 100644
+--- a/packages/parts/src/render-to-string.ts
++++ b/packages/parts/src/render-to-string.ts
+@@ -1,4 +1,3 @@
+-import { getServerValue } from './server-value.ts';
+ import {
+   TemplateValue,
+   type Content,
+@@ -29,6 +28,11 @@ function escape(text: string): string {
+ const DROPS_LINE_FEED =
+   /<(?:pre|listing|textarea)(?:[\s/](?:"[^"]*"|'[^']*'|[^"'<>])*)?>$/iu;
+ 
++// The start tag of an element that can have content.
++const OPENS =
++  /<(?![/!]|(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)\b)[^<]*>$/iu;
++const MARK = '<!---->';
++
+ type Output = {
+   html: string;
+   /**
+@@ -97,16 +101,14 @@ function appendHole(output: Output, hole: Hole): boolean {
+   }
+ 
+   if (hole.kind === 'attribute') {
+-    appendAttribute(output, hole.name, getServerValue(hole));
+-  } else if (hole.kind === 'property') {
++    appendAttribute(output, hole.name, hole.value);
++  } else if (hole.kind === 'field') {
+     if (hole.text) {
+-      appendText(output, getServerValue(hole));
++      appendText(output, hole.value);
+       return false;
+     }
+ 
+-    if (hole.attribute !== undefined) {
+-      appendAttribute(output, hole.attribute, getServerValue(hole));
+-    }
++    appendAttribute(output, hole.name, hole.value);
+   }
+ 
+   return true;
+@@ -115,13 +117,22 @@ function appendHole(output: Output, hole: Hole): boolean {
+ function appendTemplate(output: Output, { chunks, holes }: Template): void {
+   append(output, chunks[0]!, chunks[0]!);
+ 
++  if (!chunks[0] && (holes.length === 0 || holes[0]!.kind === 'content' || holes[0]!.kind === 'list')) {
++    append(output, MARK, '');
++  }
++
+   for (const [index, hole] of holes.entries()) {
+     const chunk = chunks[index + 1]!;
++    const isAlone = chunk.startsWith('</') && OPENS.test(output.end);
+ 
+     if (appendHole(output, hole)) {
+       output.html += chunk;
+       output.end += chunk;
+     } else {
++      if (!isAlone) {
++        append(output, MARK, '');
++      }
++
+       append(output, chunk, chunk);
+     }
+   }
+diff --git a/packages/parts/src/server-value.ts b/packages/parts/src/server-value.ts
+deleted file mode 100644
+index a2b6552..0000000
+--- a/packages/parts/src/server-value.ts
++++ /dev/null
+@@ -1,12 +0,0 @@
+-import type { AttributeHole, PropertyHole } from './template.ts';
+-import type { AttributeValue } from './values.ts';
+-
+-/** What the server writes for an attribute or a property. */
+-export function getServerValue({
+-  Part,
+-  value,
+-}: AttributeHole | PropertyHole): AttributeValue {
+-  return 'toAttribute' in Part
+-    ? (Part.toAttribute as (value: unknown) => AttributeValue)(value)
+-    : (value as AttributeValue);
+-}
+diff --git a/packages/parts/src/template.ts b/packages/parts/src/template.ts
+index f7ecdf6..3d2ee0d 100644
+--- a/packages/parts/src/template.ts
++++ b/packages/parts/src/template.ts
+@@ -9,48 +9,33 @@ import type { AttributeValue, TextValue } from './values.ts';
+  * HTML.
+  *
+  * ```ts
+- * class ClassNames implements Part<readonly string[]> {
+- *   static toAttribute(names: readonly string[]) {
+- *     return names.join(' ');
+- *   }
++ * class Classes implements Part<string> {
+  *   readonly #element: Element;
+  *   constructor(element: Element) {
+  *     this.#element = element;
+  *   }
+- *   write(names: readonly string[]) {
+- *     this.#element.className = names.join(' ');
++ *   write(names: string) {
++ *     this.#element.className = names;
+  *   }
+  * }
+  *
+- * html`<p${attribute('class', ['a', 'b'], ClassNames)}></p>`;
++ * html`<p${attribute('class', 'a b', Classes)}></p>`;
+  * ```
+  */
+ export interface Part<V> {
+   write(value: V): void;
+-  /** Runs once, when the group of the part has ended. */
+-  [Symbol.dispose]?(): void;
+ }
+ 
+-/** What a class says when an attribute can't take its values as they are. */
+-export type ServerForm<V> = [V] extends [AttributeValue]
+-  ? unknown
+-  : Readonly<{
+-      /** Gives what the server writes for a value. */
+-      toAttribute: (value: V) => AttributeValue;
+-    }>;
+-
+ /** What the class of a part gets of its hole. */
+-export type PartHole = Readonly<{
+-  /** The name of the attribute or the property. */
++export type NamedHole = Readonly<{
++  /** The name of the attribute. */
+   name: string;
+-  /** Whether the user can change the property. */
+-  editable?: boolean | undefined;
+ }>;
+ 
+-/** The class of a part for a property, and with its {@link ServerForm} for an attribute. */
++/** The class of a part. */
+ export type PartClass<V, P extends Part<V> = Part<V>> = new (
+   element: Element,
+-  hole: PartHole,
++  hole: NamedHole,
+   value?: V,
+ ) => P;
+ 
+@@ -61,42 +46,23 @@ export type AttributeHole<V = any, P extends Part<V> = Part<V>> = Readonly<{
+   Part: PartClass<V, P>;
+ }>;
+ 
+-type EditableOption = Readonly<{
+-  /**
+-   * Whether the user can change the property, as `value` of an `input`. Such a
+-   * property needs a value that it reads back unchanged: a string for `value`, and
+-   * not a number.
+-   */
+-  editable?: boolean;
+-}>;
+-
+-/** For a property that the server writes. */
+-export type WrittenProperty = EditableOption &
+-  (
+-    | Readonly<{
+-        /** The attribute that the server writes for the property. */
+-        attribute: string;
+-        text?: undefined;
+-      }>
+-    | Readonly<{
+-        /** The server writes the property as the element's whole text. */
+-        text: true;
+-        attribute?: undefined;
+-      }>
+-  );
++/** What the user can change: `value`, `checked`, `selected`, `open`. */
++export type FieldHole<V extends AttributeValue = any, P extends Part<V> = Part<V>> =
++  Readonly<{
++    kind: 'field';
++    /** The name of the attribute that the server writes, and of the property. */
++    name: string;
++    value: V;
++    /** The server writes the value as the element's whole text, as for a `textarea`. */
++    text: boolean;
++    Part: PartClass<V, P>;
++  }>;
+ 
+-/** For a property that the server writes nothing for. `hydrate` sets it. */
+-export type UnwrittenProperty = EditableOption &
+-  Readonly<{ attribute?: undefined; text?: undefined }>;
+-
+-export type PropertyHole<V = any, P extends Part<V> = Part<V>> = Readonly<{
+-  kind: 'property';
+-  name: string;
++/** A hole that the server leaves out, with a class of the user's own. */
++export type PartHole<V = any, P extends Part<V> = Part<V>> = Readonly<{
++  kind: 'part';
+   value: V;
+-  attribute: string | undefined;
+-  text: boolean | undefined;
+-  editable: boolean | undefined;
+-  Part: PartClass<V, P>;
++  Part: new (element: Element) => P;
+ }>;
+ 
+ /** What a place holds: nothing, text or a template. */
+@@ -122,7 +88,8 @@ export type ElementHole<E extends Element = Element> = Readonly<{
+ 
+ export type Hole =
+   | AttributeHole<any, any>
+-  | PropertyHole<any, any>
++  | FieldHole<any, any>
++  | PartHole<any, any>
+   | ContentHole
+   | ListHole
+   | ElementHole;
+@@ -154,6 +121,24 @@ export type Setup<H extends readonly Hole[]> = (
+   // oxlint-disable-next-line typescript/no-invalid-void-type -- as above
+ ) => void | (() => void);
+ 
++/**
++ * A hole for a class of your own. The server writes nothing for it, and `hydrate` writes
++ * the value.
++ */
++export function part<V, P extends Part<V>>(
++  value: V,
++  type: new (element: Element) => P,
++): PartHole<V, P> {
++  return { kind: 'part', value, Part: type };
++}
++
++const ELEMENT: ElementHole = { kind: 'element' };
++
++/** The element itself. Its part is the element, and the server writes nothing. */
++export function element<E extends Element = Element>(): ElementHole<E> {
++  return ELEMENT as ElementHole<E>;
++}
++
+ declare const IS_TEMPLATE: unique symbol;
+ declare const IS_KEYED: unique symbol;
+ 
+diff --git a/packages/parts/tests/interface.browser.test.ts b/packages/parts/tests/interface.browser.test.ts
+index 0c88628..e929baf 100644
+--- a/packages/parts/tests/interface.browser.test.ts
++++ b/packages/parts/tests/interface.browser.test.ts
+@@ -74,8 +74,8 @@ describe.each(WAYS)('setup, %s', (_, render) => {
+     host.querySelector('button')!.click();
+     expect(host.textContent).toBe('li 2a');
+     group.parts[0].write([row(1, 'a')]);
+-    group[Symbol.dispose]();
+-    group[Symbol.dispose]();
++    group.remove();
++    group.remove();
+     expect(log).toEqual(['made 1', 'made 2', 'gone 2', 'gone 1']);
+     expect(host.childNodes).toHaveLength(0);
+   });
+@@ -115,19 +115,15 @@ describe.each(WAYS)('a place with a template, %s', (_, render) => {
+ });
+ 
+ describe.each(WAYS)("a class of the user's own, %s", (_, render) => {
+-  class ClassNames implements Part<readonly string[]> {
+-    static toAttribute(names: readonly string[]): string {
+-      return names.join(' ');
+-    }
+-
++  class ClassNames implements Part<string> {
+     readonly #element: Element;
+ 
+     constructor(target: Element) {
+       this.#element = target;
+     }
+ 
+-    write(names: readonly string[]): void {
+-      this.#element.className = names.join(' ');
++    write(names: string): void {
++      this.#element.className = names;
+     }
+ 
+     [Symbol.dispose](): void {
+@@ -136,15 +132,15 @@ describe.each(WAYS)("a class of the user's own, %s", (_, render) => {
+   }
+ 
+   const template = (...names: readonly string[]) =>
+-    html`<p${attribute('class', names, ClassNames)}></p>`;
++    html`<p${attribute('class', names.join(' '), ClassNames)}></p>`;
+ 
+   it('should write, and end with its group', () => {
+     const { host, group } = render(template('a', 'b'));
+     const { root } = group;
+     expect(host.innerHTML).toBe('<p class="a b"></p>');
+-    group.parts[0].write(['c', 'd']);
++    group.parts[0].write('c d');
+     expect(host.innerHTML).toBe('<p class="c d"></p>');
+-    group[Symbol.dispose]();
++    group.remove();
+     expect(root!.className).toBe('ended');
+   });
+ });
+diff --git a/packages/parts/tests/support/item.ts b/packages/parts/tests/support/item.ts
+index f7aaa97..0696849 100644
+--- a/packages/parts/tests/support/item.ts
++++ b/packages/parts/tests/support/item.ts
+@@ -5,14 +5,14 @@ import {
+   html,
+   keyed,
+   list,
+-  property,
++  field,
++  part,
+   setup,
+   type AttributeValue,
+   type Hole,
+   type Row,
+   type Template,
+   type TextValue,
+-  type WrittenProperty,
+ } from '../../src/index.ts';
+ import type { HoleKind } from './holes.ts';
+ 
+@@ -52,11 +52,20 @@ function toHole(hole: HoleKind, value: unknown, log: Log): Hole {
+     case 'attribute':
+       return attribute(hole.name, value as AttributeValue);
+     case 'property':
+-      return property(
+-        hole.name,
+-        value as AttributeValue,
+-        hole as WrittenProperty,
+-      );
++      return hole.attribute !== undefined || hole.text
++        ? field(hole.name, value as AttributeValue, { text: !!hole.text })
++        : part(
++            value,
++            class {
++              readonly #element: Element;
++              constructor(target: Element) {
++                this.#element = target;
++              }
++              write(next: unknown): void {
++                (this.#element as any)[hole.name] = next;
++              }
++            },
++          );
+     case 'element':
+       return element();
+     case 'content':
+diff --git a/packages/parts/tests/types/templates.ts b/packages/parts/tests/types/templates.ts
+index dd55a60..5a7b9a4 100644
+--- a/packages/parts/tests/types/templates.ts
++++ b/packages/parts/tests/types/templates.ts
+@@ -49,11 +49,7 @@ keyed(
+       ),
+ );
+ 
+-class ClassNames implements Part<readonly string[]> {
+-  static toAttribute(names: readonly string[]): string {
+-    return names.join(' ');
+-  }
+-
++class ClassNames implements Part<string> {
+   readonly #element: Element;
+   readonly #name: string;
+ 
+@@ -62,8 +58,8 @@ class ClassNames implements Part<readonly string[]> {
+     this.#name = name;
+   }
+ 
+-  write(names: readonly string[]): void {
+-    this.#element.setAttribute(this.#name, ClassNames.toAttribute(names));
++  write(names: string): void {
++    this.#element.setAttribute(this.#name, names);
+   }
+ }
+ 
+@@ -79,9 +75,7 @@ class WithoutServerForm implements Part<readonly string[]> {
+   }
+ }
+ 
+-create(html`<i${attribute('class', ['a'], ClassNames)}></i>`).parts[0].write([
+-  'b',
+-]);
++create(html`<i${attribute('class', 'a', ClassNames)}></i>`).parts[0].write('b');
+ property('names', ['a'], {}, WithoutServerForm);
+ 
+ // @ts-expect-error the class doesn't say what the server writes
+diff --git a/packages/parts/tests/writes.browser.test.ts b/packages/parts/tests/writes.browser.test.ts
+index 0659cfb..dd1737d 100644
+--- a/packages/parts/tests/writes.browser.test.ts
++++ b/packages/parts/tests/writes.browser.test.ts
+@@ -8,7 +8,7 @@ import {
+   hydrate,
+   keyed,
+   list,
+-  property,
++  part,
+   renderToString,
+   setup,
+   type Row,
+@@ -176,6 +176,18 @@ describe.each(AROUND)('a list that is %s', (_, around) => {
+   });
+ });
+ 
++class Data {
++  readonly #element: any;
++
++  constructor(target: Element) {
++    this.#element = target;
++  }
++
++  write(value: unknown): void {
++    this.#element.data = value;
++  }
++}
++
+ describe('a group that an element writes while it is written', () => {
+   it('should have every value of the later write', () => {
+     const template = (state: string, title: string) =>
+@@ -211,7 +223,7 @@ describe('a part that an element writes while it is written', () => {
+ 
+     customElements.define('late-field', LateField);
+     const { parts } = create(
+-      html`<late-field${element<LateField>()}${property('data', 1)}></late-field>`,
++      html`<late-field${element<LateField>()}${part(1, Data)}></late-field>`,
+     );
+     const [field, data] = parts;
+     field.onWrite = () => {
+@@ -230,7 +242,7 @@ describe('a write after the end', () => {
+     const group = create(template('a'));
+     group.insert(host);
+     const [text, title, icon, rows] = group.parts;
+-    group[Symbol.dispose]();
++    group.remove();
+     expect(host.childNodes).toHaveLength(0);
+     group.write(template('b'));
+     text.write(null);
+@@ -243,7 +255,7 @@ describe('a write after the end', () => {
+ 
+ describe('a property that the server left out', () => {
+   it('should keep what its setup writes', () => {
+-    const template = setup(html`<i${property('data', 1)}></i>`, ({ parts }) => {
++    const template = setup(html`<i${part(1, Data)}></i>`, ({ parts }) => {
+       parts[0].write(2);
+     });
+     const host = createHost(renderToString(template));
+diff --git a/packages/runtime/src/bindings.ts b/packages/runtime/src/bindings.ts
+index 3e0f19b..e0378c9 100644
+--- a/packages/runtime/src/bindings.ts
++++ b/packages/runtime/src/bindings.ts
+@@ -2,16 +2,14 @@ import {
+   attribute as attributeHole,
+   content as contentHole,
+   element,
++  field as fieldHole,
+   list as listHole,
+-  property as propertyHole,
+   type AttributeValue,
+   type Content,
+   type Hole,
+   type Part,
+   type Row,
+   type TextValue,
+-  type UnwrittenProperty,
+-  type WrittenProperty,
+ } from '@opastinjs/parts';
+ import { connect, PLAIN, type Source, type Target } from './connect.ts';
+ import { EditableTarget, FieldPart } from './editable-property.ts';
+@@ -48,21 +46,15 @@ export function attribute(
+ export function property(
+   block: Block,
+   name: string,
+-  source: Source<unknown>,
+-  options: UnwrittenProperty | WrittenProperty = {},
++  source: Source<AttributeValue>,
++  options?: Readonly<{ text?: boolean }>,
+ ): Hole {
+-  return options.editable
+-    ? propertyHole(
+-        name,
+-        connect(block, source, new EditableTarget(block)),
+-        options as UnwrittenProperty,
+-        FieldPart,
+-      )
+-    : propertyHole(
+-        name,
+-        connect(block, source, PLAIN) as unknown,
+-        options as UnwrittenProperty,
+-      );
++  return fieldHole(
++    name,
++    connect(block, source, new EditableTarget(block)) as AttributeValue,
++    options,
++    FieldPart,
++  );
+ }
+ 
+ /** The element itself. The function gets it when it is there. */
+diff --git a/packages/runtime/src/editable-property.ts b/packages/runtime/src/editable-property.ts
+index a7a5be6..02c6f9c 100644
+--- a/packages/runtime/src/editable-property.ts
++++ b/packages/runtime/src/editable-property.ts
+@@ -1,4 +1,4 @@
+-import type { Part, PartHole } from '@opastinjs/parts';
++import type { NamedHole, Part } from '@opastinjs/parts';
+ import type { Target } from './connect.ts';
+ import type { Block, EditableProperty } from './scope.ts';
+ import { writeLater, type WaitingWrite } from './updates.ts';
+@@ -8,7 +8,7 @@ export class FieldPart implements Part<unknown> {
+   readonly element: Element;
+   readonly #name: string;
+ 
+-  constructor(target: Element, { name }: PartHole) {
++  constructor(target: Element, { name }: NamedHole) {
+     this.element = target;
+     this.#name = name;
+   }
+diff --git a/packages/runtime/src/generated.ts b/packages/runtime/src/generated.ts
+index 8471694..8f21bd7 100644
+--- a/packages/runtime/src/generated.ts
++++ b/packages/runtime/src/generated.ts
+@@ -12,7 +12,7 @@ export {
+   html,
+   keyed as serverRow,
+   list as serverList,
+-  property as serverProperty,
++  field as serverProperty,
+   type Template,
+ } from '@opastinjs/parts';
+ export {
+diff --git a/packages/runtime/src/root.ts b/packages/runtime/src/root.ts
+index c7f937c..d7d4434 100644
+--- a/packages/runtime/src/root.ts
++++ b/packages/runtime/src/root.ts
+@@ -119,7 +119,7 @@ export class Root implements Mount {
+       listening.abort();
+       batch(() => {
+         untracked(() => {
+-          group[Symbol.dispose]();
++          group.remove();
+           this.#host.replaceChildren();
+           this.scope.end();
+         });
+diff --git a/packages/runtime/tests/mismatch.browser.test.ts b/packages/runtime/tests/mismatch.browser.test.ts
+index 446e2b0..c28b743 100644
+--- a/packages/runtime/tests/mismatch.browser.test.ts
++++ b/packages/runtime/tests/mismatch.browser.test.ts
+@@ -224,10 +224,10 @@ describe('hydration of HTML that differs', () => {
+       );
+       const expected = renderToString(page.server, {});
+       const host = createHost(
+-        expected.replace('<li>c</li><hr>', '<li>c</li><br>'),
++        expected.replace('<li>c</li><!----><hr>', '<li>c</li><!----><br>'),
+       );
+       const end = hydrate(page.browser, {}, host);
+-      expect(readHtml(host)).toBe(expected);
++      expect(readHtml(host)).toBe(expected.replaceAll('<!---->', ''));
+       expect(log.started).toEqual(['a', 'b', 'c', 'page']);
+       expect(findLive()).toEqual(['a', 'b', 'c']);
+       expect(errors).toHaveLength(1);
+@@ -275,7 +275,7 @@ describe('hydration of HTML that differs', () => {
+       const host = createHost(expected.replace('text', found));
+       const before = [...host.querySelectorAll('*')];
+       hydrate(page.browser, {}, host);
+-      expect(readHtml(host)).toBe(expected);
++      expect(readHtml(host)).toBe(expected.replaceAll('<!---->', ''));
+       // `main`, `ul` and its `li` stay, and `ol` and its `li` are new.
+       expect(before.map((element) => element.isConnected)).toEqual([
+         true,
+diff --git a/packages/runtime/tests/support/connect.ts b/packages/runtime/tests/support/connect.ts
+index 9d5273f..556dfe3 100644
+--- a/packages/runtime/tests/support/connect.ts
++++ b/packages/runtime/tests/support/connect.ts
+@@ -54,18 +54,8 @@ function add(block: Block, hole: GeneratedHole): void {
+   holesByBlock.get(block)!.push(hole);
+ }
+ 
+-function toOptions({ editable = false, server }: PropertyHole): {
+-  attribute: string;
+-} {
+-  // The type has only one of the forms, and each of the functions takes all.
+-  return {
+-    editable,
+-    ...(server === 'nothing'
+-      ? {}
+-      : server === 'text'
+-        ? { text: true }
+-        : server),
+-  } as unknown as { attribute: string };
++function toOptions({ server }: PropertyHole): { text: boolean } {
++  return { text: server === 'text' };
+ }
+ 
+ /** Runs `connect`, and gives the literal with the holes that it has added. */
+@@ -147,7 +137,7 @@ export function attribute(
+ export function property(
+   block: Block,
+   hole: PropertyHole,
+-  source: Source<unknown>,
++  source: Source<any>,
+ ): void {
+   add(block, generated.property(block, hole.name, source, toOptions(hole)));
+ }
+diff --git a/packages/runtime/tests/support/reader.ts b/packages/runtime/tests/support/reader.ts
+index bcc3ca8..76aa37f 100644
+--- a/packages/runtime/tests/support/reader.ts
++++ b/packages/runtime/tests/support/reader.ts
+@@ -177,7 +177,7 @@ export function createReader(
+     {
+       init,
+       view: (_, { text, notes, query, failed, subtitles, position }, use) =>
+-        html`<main><h1>${serverContent(text?.title)}</h1><input${serverRef()}${serverProperty('value', query, { attribute: 'value', editable: true })}>${serverContent(
++        html`<main><h1>${serverContent(text?.title)}</h1><input${serverRef()}${serverProperty('value', query)}>${serverContent(
+           failed && html`<p${serverRef()}>The text can't be read</p>`,
+         )}${serverContent(
+           renderComponent(
+@@ -263,7 +263,7 @@ export function createReader(
+           (element: HTMLInputElement) => {
+             refs['field'] = element;
+           },
+-        )}${property(block, 'value', () => query.value, { attribute: 'value', editable: true })}>${content(block, () => failed.value && failed0)}${content(
++        )}${property(block, 'value', () => query.value)}>${content(block, () => failed.value && failed0)}${content(
+           block,
+           instance(toBrowser(Panel), {
+             heading: () => query.value,
+diff --git a/packages/runtime/tests/views.browser.test.ts b/packages/runtime/tests/views.browser.test.ts
+index 5b9089b..ccff9b2 100644
+--- a/packages/runtime/tests/views.browser.test.ts
++++ b/packages/runtime/tests/views.browser.test.ts
+@@ -210,7 +210,7 @@ describe.each(WAYS)('a view of any kind, %s', (_, render) => {
+         },
+       });
+       const { host } = render(page, {});
+-      const before = [...host.firstElementChild!.childNodes].slice(0, -1);
++      const before = [...host.firstElementChild!.childNodes].slice(0, -2);
+       key.value = 2;
+       expect(describeNodes(host)).toEqual(describeServer(page.server, {}));
+       expect(before.some((node) => node.isConnected)).toBe(false);
+diff --git a/size1.mjs b/size1.mjs
+new file mode 100644
+index 0000000..e9c4dfe
+--- /dev/null
++++ b/size1.mjs
+@@ -0,0 +1,9 @@
++import { readFileSync } from 'node:fs'; import { brotliCompressSync } from 'node:zlib';
++import { bundle, getRoots } from './.plan/checks/parts-12/sources.mjs';
++const src = readFileSync(new URL('./.plan/checks/parts-12/size.mjs', import.meta.url), 'utf8');
++const grab = (name) => { const s = src.indexOf('const ' + name + ' = (root'); const e = src.indexOf('`;\n', src.indexOf("${string ?", src.indexOf("${hydrate ? 'export const hydrate", s))) + 2; return src.slice(s, e); };
++const after = new Function(grab('after') + '; return after;')(); const before = new Function(grab('before') + '; return before;')();
++const roots = getRoots(); const base = process.argv[2] ?? '/workspaces/worktrees/b/';
++const w = async (e) => { const c = await bundle({ entry: e }, 'entry'); return c.length + '/' + brotliCompressSync(c).length; };
++for (const [n, o] of [['creates, list', { mount: true, list: true }], ['creates, no list', { mount: true }], ['both, list', { mount: true, hydrate: true, list: true }], ['both, no list', { mount: true, hydrate: true }], ['hydrates, list', { hydrate: true, list: true }], ['string', { string: true, list: true }]])
++  console.log(n.padEnd(18), 'before', await w(before(roots.before, o).replace(', ServerNodes', o.mount ? ', ServerNodes' : ', FreshNodes, ServerNodes')), ' prototype', await w(after(base, o)), ' variant', await w(after(new URL('./', import.meta.url).pathname, o)));
