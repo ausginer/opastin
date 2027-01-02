@@ -1,0 +1,19 @@
+creates, with a list                2425, decided 2443; each alone: nearest 0, held 24, same 7, text 0, no part() 2, ends 0
+creates, without a list             1969, decided 2008; each alone: nearest 0, held 31, same 8, text 0, no part() -8, ends 0
+creates and hydrates, with a list   3485, decided 3489; each alone: nearest 6, held 9, same 3, text 5, no part() -22, ends 0
+creates and hydrates, without a list3049, decided 3070; each alone: nearest 2, held 31, same 7, text 4, no part() -22, ends 0
+hydrates, with a list               3443, decided 3463; each alone: nearest 2, held 31, same 4, text 4, no part() -25, ends 0
+renders a string                    2862, decided 2877; each alone: nearest 0, held 16, same -2, text 0, no part() -6, ends 8
+runtime: mount, effect, every hole  4798, decided 4817; each alone: nearest 0, held 25, same -3, text 0, no part() -2, ends 0
+runtime: hydrate, effect, every hole5864, decided 5876; each alone: nearest 9, held 20, same -5, text 5, no part() -18, ends 0
+
+runtime without parts, Brotli (minified)
+mount, effect                       before 2433 (6544), experiment 2777 (7806)
+hydrate, effect                     before 2728 (7425), experiment 2874 (7994)
+
+the string bundle, Brotli (minified)
+renderToString alone                671 (1374)
+and html, keyed                     721 (1496)
+and attribute, field                1005 (2310)
+and content                         2358 (6343)
+and list                            2787 (7580)

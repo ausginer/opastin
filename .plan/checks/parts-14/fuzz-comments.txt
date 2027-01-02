@@ -1,0 +1,9 @@
+== experiment with all, chromium 158.0.8127.18
+count: {"updates":12000,"hydrations":3000,"mismatches":156,"kept":1776,"replaced":131,"corrected":144,"remade":1267,"otherRow":0,"otherPlace":0,"keptSame":1776}
+bad: []
+== experiment with all, firefox 159.0
+count: {"updates":12000,"hydrations":3000,"mismatches":156,"kept":1776,"replaced":131,"corrected":144,"remade":1267,"otherRow":0,"otherPlace":0,"keptSame":1776}
+bad: []
+== experiment with all, webkit 27.2
+count: {"updates":12000,"hydrations":3000,"mismatches":156,"kept":1776,"replaced":131,"corrected":144,"remade":1267,"otherRow":0,"otherPlace":0,"keptSame":1776}
+bad: []

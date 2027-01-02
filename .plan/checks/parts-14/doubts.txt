@@ -1,0 +1,174 @@
+== experiment, chromium 158.0.8127.18
+key 1: a text outside the keyed rows differs: ["typed",["corrected","kept"]]
+key 2: a keyed form, and a text in a keyed row inside it differs: ["",["replaced","corrected"]]
+queue 1: hydrate replaces a row, and the blur of the old one writes the list: {"blurs":1,"rows after hydrate":2,"rows after an empty list":0}
+queue 2: insert moves several roots, and a blur writes the list among them: "THROWS NotFoundError: Failed to execute 'append' on 'DocumentFragment': The node to be removed is no longer a child of this node. Perhaps it was moved in a 'blur' event handler?"
+queue 3: setup of a new row writes its own part, and reads the element: [["second","first"],"firstsecond"]
+own class: the page writes its part while the group writes: "<w-el state=\"2\" title=\"two\"></w-el>"
+field: a number, and nobody typed: ["kept"]
+string and DOM: svg, after an element that ends itself, "": ["<svg><g><path/></g></svg>","<svg><g><path></path><!----></g></svg>",["remade"]]
+string and DOM: svg, after an element that ends itself, "text": ["<svg><g><path/>text</g></svg>","<svg><g><path></path>text<!----></g></svg>",["remade"]]
+string and DOM: svg, whole content, "": "same"
+string and DOM: svg, whole content, "text": "same"
+string and DOM: after br, "": "same"
+string and DOM: after br, "text": "same"
+string and DOM: after param, "": ["<object><param name=\"a\"></object>","<object><param name=\"a\"><!----></object>",["remade"]]
+string and DOM: after param, "text": ["<object><param name=\"a\">text</object>","<object><param name=\"a\">text<!----></object>",["remade"]]
+string and DOM: in a select, "": "same"
+string and DOM: in a select, "text": "same"
+string and DOM: in a table, "": "same"
+string and DOM: in a table, "text": "same"
+string and DOM: in a colgroup, "": "same"
+string and DOM: in a colgroup, "text": "same"
+string and DOM: after a static comment, "": "same"
+string and DOM: after a static comment, "text": "same"
+string and DOM: title, beside text, "": ["<title><!----> a</title>","<title><!----> a</title>",["remade"]]
+string and DOM: title, beside text, "text": ["<title>text<!----> a</title>","<title>text<!----> a</title>",["remade"]]
+string and DOM: svg title, beside text, "": "same"
+string and DOM: svg title, beside text, "text": "same"
+errors: []
+== experiment, firefox 159.0
+key 1: a text outside the keyed rows differs: ["typed",["corrected","kept"]]
+key 2: a keyed form, and a text in a keyed row inside it differs: ["",["replaced","corrected"]]
+queue 1: hydrate replaces a row, and the blur of the old one writes the list: {"blurs":0,"rows after hydrate":2,"rows after an empty list":0}
+queue 2: insert moves several roots, and a blur writes the list among them: {"blurs":0,"from":"","to":"<h1></h1><input><input><!----><hr>"}
+queue 3: setup of a new row writes its own part, and reads the element: [["second","first"],"firstsecond"]
+own class: the page writes its part while the group writes: "<w-el state=\"2\" title=\"two\"></w-el>"
+field: a number, and nobody typed: ["kept"]
+string and DOM: svg, after an element that ends itself, "": ["<svg><g><path/></g></svg>","<svg><g><path></path><!----></g></svg>",["remade"]]
+string and DOM: svg, after an element that ends itself, "text": ["<svg><g><path/>text</g></svg>","<svg><g><path></path>text<!----></g></svg>",["remade"]]
+string and DOM: svg, whole content, "": "same"
+string and DOM: svg, whole content, "text": "same"
+string and DOM: after br, "": "same"
+string and DOM: after br, "text": "same"
+string and DOM: after param, "": ["<object><param name=\"a\"></object>","<object><param name=\"a\"><!----></object>",["remade"]]
+string and DOM: after param, "text": ["<object><param name=\"a\">text</object>","<object><param name=\"a\">text<!----></object>",["remade"]]
+string and DOM: in a select, "": "same"
+string and DOM: in a select, "text": "same"
+string and DOM: in a table, "": "same"
+string and DOM: in a table, "text": "same"
+string and DOM: in a colgroup, "": "same"
+string and DOM: in a colgroup, "text": "same"
+string and DOM: after a static comment, "": "same"
+string and DOM: after a static comment, "text": "same"
+string and DOM: title, beside text, "": ["<title><!----> a</title>","<title><!----> a</title>",["remade"]]
+string and DOM: title, beside text, "text": ["<title>text<!----> a</title>","<title>text<!----> a</title>",["remade"]]
+string and DOM: svg title, beside text, "": "same"
+string and DOM: svg title, beside text, "text": "same"
+errors: []
+== experiment, webkit 27.2
+key 1: a text outside the keyed rows differs: ["typed",["corrected","kept"]]
+key 2: a keyed form, and a text in a keyed row inside it differs: ["",["replaced","corrected"]]
+queue 1: hydrate replaces a row, and the blur of the old one writes the list: {"blurs":0,"rows after hydrate":2,"rows after an empty list":0}
+queue 2: insert moves several roots, and a blur writes the list among them: {"blurs":0,"from":"","to":"<h1></h1><input><input><!----><hr>"}
+queue 3: setup of a new row writes its own part, and reads the element: [["second","first"],"firstsecond"]
+own class: the page writes its part while the group writes: "<w-el state=\"2\" title=\"two\"></w-el>"
+field: a number, and nobody typed: ["kept"]
+string and DOM: svg, after an element that ends itself, "": ["<svg><g><path/></g></svg>","<svg><g><path></path><!----></g></svg>",["remade"]]
+string and DOM: svg, after an element that ends itself, "text": ["<svg><g><path/>text</g></svg>","<svg><g><path></path>text<!----></g></svg>",["remade"]]
+string and DOM: svg, whole content, "": "same"
+string and DOM: svg, whole content, "text": "same"
+string and DOM: after br, "": "same"
+string and DOM: after br, "text": "same"
+string and DOM: after param, "": ["<object><param name=\"a\"></object>","<object><param name=\"a\"><!----></object>",["remade"]]
+string and DOM: after param, "text": ["<object><param name=\"a\">text</object>","<object><param name=\"a\">text<!----></object>",["remade"]]
+string and DOM: in a select, "": "same"
+string and DOM: in a select, "text": "same"
+string and DOM: in a table, "": "same"
+string and DOM: in a table, "text": "same"
+string and DOM: in a colgroup, "": "same"
+string and DOM: in a colgroup, "text": "same"
+string and DOM: after a static comment, "": "same"
+string and DOM: after a static comment, "text": "same"
+string and DOM: title, beside text, "": ["<title><!----> a</title>","<title><!----> a</title>",["remade"]]
+string and DOM: title, beside text, "text": ["<title>text<!----> a</title>","<title>text<!----> a</title>",["remade"]]
+string and DOM: svg title, beside text, "": "same"
+string and DOM: svg title, beside text, "text": "same"
+errors: []
+== experiment with all, chromium 158.0.8127.18
+key 1: a text outside the keyed rows differs: ["typed",["corrected","kept"]]
+key 2: a keyed form, and a text in a keyed row inside it differs: ["typed",["kept","corrected"]]
+queue 1: hydrate replaces a row, and the blur of the old one writes the list: {"blurs":1,"rows after hydrate":1,"rows after an empty list":0}
+queue 2: insert moves several roots, and a blur writes the list among them: {"blurs":1,"from":"","to":"<h1></h1><!----><hr>"}
+queue 3: setup of a new row writes its own part, and reads the element: [["first","first"],"firstsecond"]
+own class: the page writes its part while the group writes: "<w-el state=\"2\" title=\"two\"></w-el>"
+field: a number, and nobody typed: []
+string and DOM: svg, after an element that ends itself, "": "same"
+string and DOM: svg, after an element that ends itself, "text": "same"
+string and DOM: svg, whole content, "": "same"
+string and DOM: svg, whole content, "text": "same"
+string and DOM: after br, "": "same"
+string and DOM: after br, "text": "same"
+string and DOM: after param, "": "same"
+string and DOM: after param, "text": "same"
+string and DOM: in a select, "": "same"
+string and DOM: in a select, "text": "same"
+string and DOM: in a table, "": "same"
+string and DOM: in a table, "text": "same"
+string and DOM: in a colgroup, "": "same"
+string and DOM: in a colgroup, "text": "same"
+string and DOM: after a static comment, "": "same"
+string and DOM: after a static comment, "text": "same"
+string and DOM: title, beside text, "": ["<title><!----> a</title>","<title><!----> a</title>",["remade"]]
+string and DOM: title, beside text, "text": ["<title>text<!----> a</title>","<title>text<!----> a</title>",["remade"]]
+string and DOM: svg title, beside text, "": "same"
+string and DOM: svg title, beside text, "text": "same"
+errors: []
+== experiment with all, firefox 159.0
+key 1: a text outside the keyed rows differs: ["typed",["corrected","kept"]]
+key 2: a keyed form, and a text in a keyed row inside it differs: ["typed",["kept","corrected"]]
+queue 1: hydrate replaces a row, and the blur of the old one writes the list: {"blurs":0,"rows after hydrate":2,"rows after an empty list":0}
+queue 2: insert moves several roots, and a blur writes the list among them: {"blurs":0,"from":"","to":"<h1></h1><input><input><!----><hr>"}
+queue 3: setup of a new row writes its own part, and reads the element: [["first","first"],"firstsecond"]
+own class: the page writes its part while the group writes: "<w-el state=\"2\" title=\"two\"></w-el>"
+field: a number, and nobody typed: []
+string and DOM: svg, after an element that ends itself, "": "same"
+string and DOM: svg, after an element that ends itself, "text": "same"
+string and DOM: svg, whole content, "": "same"
+string and DOM: svg, whole content, "text": "same"
+string and DOM: after br, "": "same"
+string and DOM: after br, "text": "same"
+string and DOM: after param, "": "same"
+string and DOM: after param, "text": "same"
+string and DOM: in a select, "": "same"
+string and DOM: in a select, "text": "same"
+string and DOM: in a table, "": "same"
+string and DOM: in a table, "text": "same"
+string and DOM: in a colgroup, "": "same"
+string and DOM: in a colgroup, "text": "same"
+string and DOM: after a static comment, "": "same"
+string and DOM: after a static comment, "text": "same"
+string and DOM: title, beside text, "": ["<title><!----> a</title>","<title><!----> a</title>",["remade"]]
+string and DOM: title, beside text, "text": ["<title>text<!----> a</title>","<title>text<!----> a</title>",["remade"]]
+string and DOM: svg title, beside text, "": "same"
+string and DOM: svg title, beside text, "text": "same"
+errors: []
+== experiment with all, webkit 27.2
+key 1: a text outside the keyed rows differs: ["typed",["corrected","kept"]]
+key 2: a keyed form, and a text in a keyed row inside it differs: ["typed",["kept","corrected"]]
+queue 1: hydrate replaces a row, and the blur of the old one writes the list: {"blurs":0,"rows after hydrate":2,"rows after an empty list":0}
+queue 2: insert moves several roots, and a blur writes the list among them: {"blurs":0,"from":"","to":"<h1></h1><input><input><!----><hr>"}
+queue 3: setup of a new row writes its own part, and reads the element: [["first","first"],"firstsecond"]
+own class: the page writes its part while the group writes: "<w-el state=\"2\" title=\"two\"></w-el>"
+field: a number, and nobody typed: []
+string and DOM: svg, after an element that ends itself, "": "same"
+string and DOM: svg, after an element that ends itself, "text": "same"
+string and DOM: svg, whole content, "": "same"
+string and DOM: svg, whole content, "text": "same"
+string and DOM: after br, "": "same"
+string and DOM: after br, "text": "same"
+string and DOM: after param, "": "same"
+string and DOM: after param, "text": "same"
+string and DOM: in a select, "": "same"
+string and DOM: in a select, "text": "same"
+string and DOM: in a table, "": "same"
+string and DOM: in a table, "text": "same"
+string and DOM: in a colgroup, "": "same"
+string and DOM: in a colgroup, "text": "same"
+string and DOM: after a static comment, "": "same"
+string and DOM: after a static comment, "text": "same"
+string and DOM: title, beside text, "": ["<title><!----> a</title>","<title><!----> a</title>",["remade"]]
+string and DOM: title, beside text, "text": ["<title>text<!----> a</title>","<title>text<!----> a</title>",["remade"]]
+string and DOM: svg title, beside text, "": "same"
+string and DOM: svg title, beside text, "text": "same"
+errors: []

@@ -1,0 +1,72 @@
+== before, chromium 158.0.8127.18
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Uncaught Error: Expected \"Tuesday\", found #text"]
+== before, firefox 159.0
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Error: Expected \"Tuesday\", found #text"]
+== before, webkit 27.2
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Script error."]
+== prototype, chromium 158.0.8127.18
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Uncaught Error: Expected \"Tuesday\", found \"Monday\""]
+== prototype, firefox 159.0
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Error: Expected \"Tuesday\", found \"Monday\""]
+== prototype, webkit 27.2
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Script error."]
+== experiment, chromium 158.0.8127.18
+html: "<main><input value=\"\"><p>Tuesday</p><!----></main>"
+typed: ""
+errors: ["Uncaught Error: Expected \"Tuesday\", found \"Monday\""]
+== experiment, firefox 159.0
+html: "<main><input value=\"\"><p>Tuesday</p><!----></main>"
+typed: ""
+errors: ["Error: Expected \"Tuesday\", found \"Monday\""]
+== experiment, webkit 27.2
+html: "<main><input value=\"\"><p>Tuesday</p><!----></main>"
+typed: ""
+errors: ["Script error."]
+== before with all, chromium 158.0.8127.18
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Uncaught Error: Expected \"Tuesday\", found #text"]
+== before with all, firefox 159.0
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Error: Expected \"Tuesday\", found #text"]
+== before with all, webkit 27.2
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Script error."]
+== prototype with all, chromium 158.0.8127.18
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Uncaught Error: Expected \"Tuesday\", found \"Monday\""]
+== prototype with all, firefox 159.0
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Error: Expected \"Tuesday\", found \"Monday\""]
+== prototype with all, webkit 27.2
+html: "<main><input value=\"\"><p>Tuesday</p></main>"
+typed: "typed"
+errors: ["Script error."]
+== experiment with all, chromium 158.0.8127.18
+html: "<main><input value=\"\"><p>Tuesday</p><!----></main>"
+typed: "typed"
+errors: ["Uncaught Error: Expected \"Tuesday\", found \"Monday\""]
+== experiment with all, firefox 159.0
+html: "<main><input value=\"\"><p>Tuesday</p><!----></main>"
+typed: "typed"
+errors: ["Error: Expected \"Tuesday\", found \"Monday\""]
+== experiment with all, webkit 27.2
+html: "<main><input value=\"\"><p>Tuesday</p><!----></main>"
+typed: "typed"
+errors: ["Script error."]
